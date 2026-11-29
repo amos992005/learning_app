@@ -5,6 +5,7 @@ import { Compass, ListChecks } from 'lucide-react';
 import { useLearningOS } from '@/context/LearningOSContext';
 import { ResumeHeroCard } from '@/components/dashboard/ResumeHeroCard';
 import { ProgressOverviewGrid } from '@/components/dashboard/ProgressOverviewGrid';
+import { SRSReviewWidget } from '@/components/dashboard/SRSReviewWidget';
 import { GuidedQueueView } from '@/components/navigation/GuidedQueueView';
 import { FreeExplorerView } from '@/components/navigation/FreeExplorerView';
 import type { LearningMode } from '@/types/curriculum';
@@ -58,6 +59,9 @@ export function DashboardClient({ initialView, initialCourse }: DashboardClientP
 
       {/* Global + Per-Course Progress Bars */}
       <ProgressOverviewGrid onSelectCourse={handleJumpToCourseInExplorer} />
+
+      {/* SM-2 Spaced Repetition (SRS) Review & Mastery Reinforcement Widget */}
+      <SRSReviewWidget />
 
       {/* Dual Navigation Hub (Guided Queue <-> Free Explorer) */}
       <section id="navigation-hub" className="scroll-mt-20 space-y-4">

@@ -18,8 +18,11 @@
   - כרטיס **1-Click Atomic Resume**, לוח התקדמות (שכבה 0 + 4 קורסי סמסטר א' + 138 יחידות + Tier 1/2/3), מנוע **Guided Queue** מבוסס 71 קשרי DAG, ו-**Free Explorer** לכל 10 הקורסים כולל תגיות השלמת פערים.
   - **סביבת לימוד אטומית (`/workspace/[unitId]`)** עם 3 לשוניות: תיאוריה + נגן YouTube IFrame API מסונכרן (החלפת הרצאה/תרגול בלחיצה ושמירת חותמת זמן אוטומטית), תרגול מדורג 3-Tier + טיוטות Markdown/C99 מסונכרנות, וספריית Google Drive + נוסחאון + מחברת אישית (`ee_unit_progress.notes_md`).
   - תמיכת Windows Desktop PWA (`public/manifest.webmanifest` + אייקונים) וסקריפט הפעלה `start-ee-prep.bat` הפותח חלון אפליקציה נקי (`chrome --app=http://localhost:3000` / Edge fallback).
-- **Sprint 3 — Interactive Practice Studio (Live GCC C99 Sandbox, AI Grader) & SRS (`הבא בתור`)**
-- **Sprint 4 — Exam Mode, Google Drive Sync & Analytics**
+- **Sprint 3 — C99 Live GCC IDE & Auto-Grader, Quick LaTeX Toolbar, Academic Proof/Physics Grader & SM-2 SRS (`הושלם ✅`)**
+  - **מעבדת C99 חיה (`/api/c-runner` + `C99IdePanel`):** קומפילציה אמיתית בשרת עם `gcc -std=c99 -O2 -Wall -Wextra -pedantic-errors -lm` בתיקייה זמנית מבודדת (`/tmp/ee-c-runner-*`), Timeout קשיח של `3000ms`, הגבלת פלט וניקוי אוטומטי; הרצה מול קלט חופשי (`run_custom`) ו-Auto-Grader מלא מול `test_cases_json` (`run_tests`) כולל סימון Tier אוטומטי ושמירה ל-`ee_submissions`.
+  - **מקלדת מתמטית מהירה (`MathLatexToolbar`) ומנוע בדיקה אקדמי (`/api/grade-submission`):** הכנסת סמלי לוגיקה, חדו״א, אלגברה ופיזיקה בלחיצה אחת במיקום הסמן + מנוע הערכה היברידי מול `grading_rubric` ו-`official_solution_md` (עם תמיכה אופציונלית ב-LLM API) המחזיר ציון `0–100`, חוזקות, נקודות לשיפור ופירוט סעיפי רובריקה.
+  - **מערכת חזרה מרווחת SM-2 SRS (`src/lib/engine/srsEngine.ts` + `SRSReviewWidget`) והיסטוריית הגשות (`ee_submissions`):** חישוב אוטומטי של `mastery_score` ו-`next_review_at` (1 → 3 → 7 → 14 → 30 ימים), ווידג'ט חזרה חכמה בדשבורד עם דירוג `קשה / בינוני / קל`, והצגת היסטוריית הגשות תחת כל תרגיל עם טעינה חוזרת לעורך.
+- **Sprint 4 — Mass Exercise Expansion (42 Modules), Technion Exam Simulator & Final Polish (`הבא בתור`)**
 
 ---
 

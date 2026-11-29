@@ -10,6 +10,7 @@ export type ExerciseType =
 export type ActiveTab = 'theory' | 'video' | 'worked_example' | 'practice' | 'c_lab' | 'notes';
 export type LearningMode = 'guided_queue' | 'free_explorer';
 export type UnitProgressStatus = 'not_started' | 'in_progress' | 'completed';
+export type SRSRating = 'hard' | 'medium' | 'easy';
 
 export interface PlaylistMeta {
   instructor: string;
@@ -123,8 +124,10 @@ export interface ExerciseOption {
 }
 
 export interface ExerciseTestCase {
-  input: string;
-  expected_output: string;
+  input?: string;
+  expected_output?: string;
+  stdin?: string;
+  expected_stdout?: string;
   is_hidden?: boolean;
 }
 
@@ -176,6 +179,80 @@ export interface EEUnitProgress {
   last_studied_at: string | null;
   notes_md?: string;
   updated_at?: string;
+}
+
+export interface CRunnerTestResult {
+  index: number;
+  passed: boolean;
+  stdin: string;
+  expected_stdout: string;
+  actual_stdout: string;
+  stderr: string;
+  exitCode: number | null;
+  timedOut: boolean;
+  executionTimeMs: number;
+  isHidden: boolean;
+}
+
+export interface CRunnerResponse {
+  mode: 'run_custom' | 'run_tests';
+  compileSuccess: boolean;
+  compilerOutput: string;
+  compileTimeMs: number;
+  stdout?: string;
+  stderr?: string;
+  exitCode?: number | null;
+  timedOut?: boolean;
+  executionTimeMs?: number;
+  testResults?: CRunnerTestResult[];
+  passedCount?: number;
+  totalCount?: number;
+  score?: number;
+  passed?: boolean;
+}
+
+export interface RubricBreakdownItem {
+  criterion: string;
+  weight: number;
+  earned: number;
+  status: 'met' | 'partial' | 'missing';
+  evidence: string;
+}
+
+export interface GradeSubmissionResponse {
+  score: number;
+  passed: boolean;
+  engineMode: 'rubric_academic_engine' | 'llm_hybrid';
+  strengths: string[];
+  improvements: string[];
+  rubricBreakdown: RubricBreakdownItem[];
+  feedbackMd: string;
+}
+
+export interface EESubmission {
+  id?: number;
+  user_key: string;
+  exercise_id: string;
+  module_id: string;
+  atomic_unit_id: string | null;
+  submission_type: ExerciseType;
+  answer_md: string | null;
+  submitted_c_code: string | null;
+  compile_output: string | null;
+  test_results_json: unknown;
+  score: number;
+  is_passed: boolean;
+  feedback_md: string | null;
+  created_at: string;
+}
+
+export interface SRSDueItem {
+  unit: EEAtomicUnit;
+  module: EEModule;
+  course: EECourse;
+  progress: EEUnitProgress;
+  reason: 'due_review' | 'low_mastery';
+  overdueDays: number;
 }
 
 export interface DriveFolderInfo {

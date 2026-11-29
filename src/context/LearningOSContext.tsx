@@ -11,10 +11,11 @@ import React, {
 } from 'react';
 import {
   buildDefaultProgressRow,
-  computeMasteryScore,
   fetchCurriculumAndLearner,
+  persistSubmission,
   persistUnitProgress,
   persistUserState,
+  readLocalSubmissions,
   readLocalUnitProgress,
   readLocalUserState,
 } from '@/lib/data/curriculumRepository';
@@ -25,28 +26,52 @@ import {
   getNextRecommendedUnit,
   type GlobalProgressStats,
 } from '@/lib/engine/guidedQueue';
+import {
+  applyManualSRSRating,
+  buildSRSDueQueue,
+  computeNextSRSState,
+  computeWeightedMasteryScore,
+} from '@/lib/engine/srsEngine';
 import type {
   ActiveTab,
   CurriculumDataset,
   EEAtomicUnit,
+  EEExercise,
+  EESubmission,
   EEUnitProgress,
   EEUserState,
   EvaluatedModule,
   GuidedQueueEntry,
   LearningMode,
   SaveIndicatorState,
+  SRSDueItem,
+  SRSRating,
   SyncSource,
 } from '@/types/curriculum';
 
 type ThemeMode = 'dark' | 'light';
 
+export interface RecordSubmissionInput {
+  exercise: EEExercise;
+  unitId: string;
+  answerMd?: string | null;
+  submittedCCode?: string | null;
+  compileOutput?: string | null;
+  testResultsJson?: unknown;
+  score: number;
+  isPassed: boolean;
+  feedbackMd?: string | null;
+}
+
 interface LearningOSContextValue {
   dataset: CurriculumDataset;
   userState: EEUserState;
   progressMap: Record<string, EEUnitProgress>;
+  submissions: EESubmission[];
   evaluatedModules: Map<string, EvaluatedModule>;
   globalStats: GlobalProgressStats;
   guidedQueue: GuidedQueueEntry[];
+  srsDueUnits: SRSDueItem[];
   syncSource: SyncSource;
   syncError: string | null;
   isHydrating: boolean;
@@ -64,6 +89,8 @@ interface LearningOSContextValue {
   toggleUnitCompleted: (unitId: string) => Promise<void>;
   toggleUnitTier: (unitId: string, tier: 1 | 2 | 3) => Promise<void>;
   saveUnitNotes: (unitId: string, notesMd: string) => Promise<void>;
+  recordExerciseSubmission: (input: RecordSubmissionInput) => Promise<EESubmission>;
+  rateUnitSRS: (unitId: string, rating: SRSRating) => Promise<void>;
   setLearningMode: (mode: LearningMode) => Promise<void>;
 }
 
@@ -81,6 +108,7 @@ export function LearningOSProvider({
   const [dataset, setDataset] = useState<CurriculumDataset>(initialDataset);
   const [userState, setUserState] = useState<EEUserState>(initialDataset.defaultUserState);
   const [progressMap, setProgressMap] = useState<Record<string, EEUnitProgress>>({});
+  const [submissions, setSubmissions] = useState<EESubmission[]>([]);
   const [syncSource, setSyncSource] = useState<SyncSource>('local_fallback');
   const [syncError, setSyncError] = useState<string | null>(null);
   const [isHydrating, setIsHydrating] = useState<boolean>(true);
@@ -92,6 +120,8 @@ export function LearningOSProvider({
   userStateRef.current = userState;
   const progressMapRef = useRef(progressMap);
   progressMapRef.current = progressMap;
+  const submissionsRef = useRef(submissions);
+  submissionsRef.current = submissions;
   const datasetRef = useRef(dataset);
   datasetRef.current = dataset;
 
@@ -120,13 +150,13 @@ export function LearningOSProvider({
     });
   }, []);
 
-  // Immediate local cache read + live Supabase cloud hydration
   const refreshFromCloud = useCallback(async () => {
     setIsHydrating(true);
     const result = await fetchCurriculumAndLearner(datasetRef.current);
     setDataset(result.dataset);
     setUserState(result.userState);
     setProgressMap(result.progressMap);
+    setSubmissions(result.submissions);
     setSyncSource(result.syncSource);
     setSyncError(result.syncError);
     setIsHydrating(false);
@@ -137,9 +167,9 @@ export function LearningOSProvider({
   }, []);
 
   useEffect(() => {
-    // Hydrate cached local state immediately before cloud round-trip completes
     setUserState(readLocalUserState(initialDataset.defaultUserState));
     setProgressMap(readLocalUnitProgress());
+    setSubmissions(readLocalSubmissions());
     void refreshFromCloud();
   }, [initialDataset.defaultUserState, refreshFromCloud]);
 
@@ -186,7 +216,8 @@ export function LearningOSProvider({
         last_course_id: mod.course_id,
         last_module_id: mod.id,
         last_atomic_unit_id: unit.id,
-        last_active_tab: options?.tab ?? (isSameUnit ? userStateRef.current.last_active_tab : 'theory'),
+        last_active_tab:
+          options?.tab ?? (isSameUnit ? userStateRef.current.last_active_tab : 'theory'),
         video_id: shouldKeepTimestamp ? userStateRef.current.video_id : null,
         video_timestamp_seconds: shouldKeepTimestamp
           ? userStateRef.current.video_timestamp_seconds
@@ -205,7 +236,7 @@ export function LearningOSProvider({
         const nextProg = buildDefaultProgressRow(mod.id, unit.id, {
           ...existingProg,
           status: 'in_progress',
-          mastery_score: computeMasteryScore({
+          mastery_score: computeWeightedMasteryScore({
             status: 'in_progress',
             tier1_completed: existingProg?.tier1_completed ?? false,
             tier2_completed: existingProg?.tier2_completed ?? false,
@@ -232,24 +263,32 @@ export function LearningOSProvider({
       const existing = progressMapRef.current[unitId];
       const nextStatus = existing?.status === 'completed' ? 'in_progress' : 'completed';
       const now = new Date();
-      const nextReview =
-        nextStatus === 'completed'
-          ? new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString()
-          : existing?.next_review_at ?? null;
 
-      const updated = buildDefaultProgressRow(unit.module_id, unit.id, {
+      const baseRow = buildDefaultProgressRow(unit.module_id, unit.id, {
         ...existing,
         status: nextStatus,
-        srs_interval_days: nextStatus === 'completed' ? Math.max(1, existing?.srs_interval_days ?? 0) : 0,
-        next_review_at: nextReview,
-        last_studied_at: now.toISOString(),
-        mastery_score: computeMasteryScore({
-          status: nextStatus,
-          tier1_completed: existing?.tier1_completed ?? false,
-          tier2_completed: existing?.tier2_completed ?? false,
-          tier3_completed: existing?.tier3_completed ?? false,
-        }),
       });
+
+      const srs =
+        nextStatus === 'completed'
+          ? computeNextSRSState(baseRow, { completedUnit: true }, now)
+          : {
+              mastery_score: computeWeightedMasteryScore({
+                status: nextStatus,
+                tier1_completed: baseRow.tier1_completed,
+                tier2_completed: baseRow.tier2_completed,
+                tier3_completed: baseRow.tier3_completed,
+              }),
+              srs_ease_factor: baseRow.srs_ease_factor,
+              srs_interval_days: baseRow.srs_interval_days,
+              next_review_at: baseRow.next_review_at,
+            };
+
+      const updated: EEUnitProgress = {
+        ...baseRow,
+        ...srs,
+        last_studied_at: now.toISOString(),
+      };
 
       const nextMap = { ...progressMapRef.current, [unitId]: updated };
       setProgressMap(nextMap);
@@ -268,19 +307,17 @@ export function LearningOSProvider({
 
       const existing = progressMapRef.current[unitId];
       const now = new Date();
-      const completedRow = buildDefaultProgressRow(unit.module_id, unit.id, {
+      const baseRow = buildDefaultProgressRow(unit.module_id, unit.id, {
         ...existing,
         status: 'completed',
-        srs_interval_days: Math.max(1, existing?.srs_interval_days ?? 0),
-        next_review_at: new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString(),
-        last_studied_at: now.toISOString(),
-        mastery_score: computeMasteryScore({
-          status: 'completed',
-          tier1_completed: existing?.tier1_completed ?? false,
-          tier2_completed: existing?.tier2_completed ?? false,
-          tier3_completed: existing?.tier3_completed ?? false,
-        }),
       });
+      const srs = computeNextSRSState(baseRow, { completedUnit: true }, now);
+
+      const completedRow: EEUnitProgress = {
+        ...baseRow,
+        ...srs,
+        last_studied_at: now.toISOString(),
+      };
 
       const nextMap = { ...progressMapRef.current, [unitId]: completedRow };
       setProgressMap(nextMap);
@@ -327,26 +364,29 @@ export function LearningOSProvider({
       const unit = datasetRef.current.atomicUnits.find((u) => u.id === unitId);
       if (!unit) return;
       const existing = progressMapRef.current[unitId];
-      const nextT1 = tier === 1 ? !(existing?.tier1_completed ?? false) : existing?.tier1_completed ?? false;
-      const nextT2 = tier === 2 ? !(existing?.tier2_completed ?? false) : existing?.tier2_completed ?? false;
-      const nextT3 = tier === 3 ? !(existing?.tier3_completed ?? false) : existing?.tier3_completed ?? false;
-      const nextStatus =
-        existing?.status === 'completed' ? 'completed' : 'in_progress';
+      const nextT1 =
+        tier === 1 ? !(existing?.tier1_completed ?? false) : existing?.tier1_completed ?? false;
+      const nextT2 =
+        tier === 2 ? !(existing?.tier2_completed ?? false) : existing?.tier2_completed ?? false;
+      const nextT3 =
+        tier === 3 ? !(existing?.tier3_completed ?? false) : existing?.tier3_completed ?? false;
+      const nextStatus = existing?.status === 'completed' ? 'completed' : 'in_progress';
+      const now = new Date();
 
-      const updated = buildDefaultProgressRow(unit.module_id, unit.id, {
+      const baseRow = buildDefaultProgressRow(unit.module_id, unit.id, {
         ...existing,
         status: nextStatus,
         tier1_completed: nextT1,
         tier2_completed: nextT2,
         tier3_completed: nextT3,
-        mastery_score: computeMasteryScore({
-          status: nextStatus,
-          tier1_completed: nextT1,
-          tier2_completed: nextT2,
-          tier3_completed: nextT3,
-        }),
-        last_studied_at: new Date().toISOString(),
       });
+
+      const srs = computeNextSRSState(baseRow, {}, now);
+      const updated: EEUnitProgress = {
+        ...baseRow,
+        ...srs,
+        last_studied_at: now.toISOString(),
+      };
 
       const nextMap = { ...progressMapRef.current, [unitId]: updated };
       setProgressMap(nextMap);
@@ -380,6 +420,114 @@ export function LearningOSProvider({
     [applySaveResult]
   );
 
+  /**
+   * Records a graded C99 / Proof / Math / Physics / MCQ submission to `ee_submissions`,
+   * automatically marks the matching Tier (1/2/3) on pass, and updates SM-2 SRS + mastery_score
+   * in `ee_unit_progress`.
+   */
+  const recordExerciseSubmission = useCallback(
+    async (input: RecordSubmissionInput): Promise<EESubmission> => {
+      const { exercise, unitId } = input;
+      const targetUnitId = exercise.atomic_unit_id || unitId;
+      const now = new Date();
+
+      setSaveState('saving');
+
+      const subResult = await persistSubmission(
+        {
+          exercise_id: exercise.id,
+          module_id: exercise.module_id,
+          atomic_unit_id: targetUnitId,
+          submission_type: exercise.exercise_type,
+          answer_md: input.answerMd ?? null,
+          submitted_c_code: input.submittedCCode ?? null,
+          compile_output: input.compileOutput ?? null,
+          test_results_json: input.testResultsJson ?? null,
+          score: input.score,
+          is_passed: input.isPassed,
+          feedback_md: input.feedbackMd ?? null,
+        },
+        submissionsRef.current
+      );
+
+      const nextSubs = [subResult.saved, ...submissionsRef.current];
+      setSubmissions(nextSubs);
+      submissionsRef.current = nextSubs;
+
+      // Update ee_unit_progress for the exercise's atomic unit (auto-mark Tier if passed + SM-2 update)
+      const targetUnit = datasetRef.current.atomicUnits.find((u) => u.id === targetUnitId);
+      let progSynced = true;
+      if (targetUnit) {
+        const existing = progressMapRef.current[targetUnit.id];
+        const nextT1 =
+          existing?.tier1_completed || (input.isPassed && exercise.tier === 1);
+        const nextT2 =
+          existing?.tier2_completed || (input.isPassed && exercise.tier === 2);
+        const nextT3 =
+          existing?.tier3_completed || (input.isPassed && exercise.tier === 3);
+        const nextStatus =
+          existing?.status === 'completed' ? 'completed' : 'in_progress';
+
+        const baseRow = buildDefaultProgressRow(targetUnit.module_id, targetUnit.id, {
+          ...existing,
+          status: nextStatus,
+          tier1_completed: nextT1,
+          tier2_completed: nextT2,
+          tier3_completed: nextT3,
+        });
+
+        const srs = computeNextSRSState(
+          baseRow,
+          { score: input.score, passed: input.isPassed },
+          now
+        );
+
+        const updatedProg: EEUnitProgress = {
+          ...baseRow,
+          ...srs,
+          last_studied_at: now.toISOString(),
+        };
+
+        const nextMap = { ...progressMapRef.current, [targetUnit.id]: updatedProg };
+        setProgressMap(nextMap);
+        progressMapRef.current = nextMap;
+
+        const progRes = await persistUnitProgress(updatedProg, nextMap);
+        progSynced = progRes.syncedToCloud;
+      }
+
+      applySaveResult(subResult.syncedToCloud && progSynced);
+      return subResult.saved;
+    },
+    [applySaveResult]
+  );
+
+  const rateUnitSRS = useCallback(
+    async (unitId: string, rating: SRSRating) => {
+      const unit = datasetRef.current.atomicUnits.find((u) => u.id === unitId);
+      if (!unit) return;
+      const existing =
+        progressMapRef.current[unitId] ??
+        buildDefaultProgressRow(unit.module_id, unit.id, { status: 'in_progress' });
+      const now = new Date();
+      const nextSrs = applyManualSRSRating(existing, rating, now);
+
+      const updated: EEUnitProgress = {
+        ...existing,
+        ...nextSrs,
+        last_studied_at: now.toISOString(),
+      };
+
+      const nextMap = { ...progressMapRef.current, [unitId]: updated };
+      setProgressMap(nextMap);
+      progressMapRef.current = nextMap;
+      setSaveState('saving');
+      const res = await persistUnitProgress(updated, nextMap);
+      applySaveResult(res.syncedToCloud);
+    },
+    [applySaveResult]
+  );
+
   const setLearningMode = useCallback(
     async (mode: LearningMode) => {
       await updateUserState({ learning_mode: mode });
@@ -402,14 +550,21 @@ export function LearningOSProvider({
     [dataset, progressMap, userState, evaluatedModules]
   );
 
+  const srsDueUnits = useMemo(
+    () => buildSRSDueQueue(dataset, progressMap),
+    [dataset, progressMap]
+  );
+
   const value = useMemo<LearningOSContextValue>(
     () => ({
       dataset,
       userState,
       progressMap,
+      submissions,
       evaluatedModules,
       globalStats,
       guidedQueue,
+      srsDueUnits,
       syncSource,
       syncError,
       isHydrating,
@@ -424,15 +579,19 @@ export function LearningOSProvider({
       toggleUnitCompleted,
       toggleUnitTier,
       saveUnitNotes,
+      recordExerciseSubmission,
+      rateUnitSRS,
       setLearningMode,
     }),
     [
       dataset,
       userState,
       progressMap,
+      submissions,
       evaluatedModules,
       globalStats,
       guidedQueue,
+      srsDueUnits,
       syncSource,
       syncError,
       isHydrating,
@@ -447,6 +606,8 @@ export function LearningOSProvider({
       toggleUnitCompleted,
       toggleUnitTier,
       saveUnitNotes,
+      recordExerciseSubmission,
+      rateUnitSRS,
       setLearningMode,
     ]
   );

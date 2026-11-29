@@ -7,6 +7,7 @@ import type {
   EEExercise,
   EEModule,
   EEModuleDependency,
+  EESubmission,
   EEUnitProgress,
   EEUserState,
   SyncSource,
@@ -15,6 +16,7 @@ import type {
 
 const LS_USER_STATE_KEY = 'ee_prep_os_user_state_v1';
 const LS_UNIT_PROGRESS_KEY = 'ee_prep_os_unit_progress_v1';
+const LS_SUBMISSIONS_KEY = 'ee_prep_os_submissions_v1';
 const SUPABASE_TIMEOUT_MS = 5500;
 
 function withTimeout<T>(promise: PromiseLike<T>, ms: number): Promise<T> {
@@ -73,18 +75,40 @@ export function writeLocalUnitProgress(progressMap: Record<string, EEUnitProgres
   }
 }
 
+export function readLocalSubmissions(): EESubmission[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(LS_SUBMISSIONS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as EESubmission[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function writeLocalSubmissions(submissions: EESubmission[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(LS_SUBMISSIONS_KEY, JSON.stringify(submissions.slice(0, 200)));
+  } catch {
+    // Ignore quota errors
+  }
+}
+
 export interface HydratedAppPayload {
   dataset: CurriculumDataset;
   userState: EEUserState;
   progressMap: Record<string, EEUnitProgress>;
+  submissions: EESubmission[];
   syncSource: SyncSource;
   syncError: string | null;
 }
 
 /**
- * Loads curriculum & learner state live from Supabase (`ee_*` tables ONLY),
- * automatically falling back to `initialFallback` / `/api/curriculum` (`data/curriculum-lock.json`)
- * if offline or temporarily unreachable.
+ * Loads curriculum, learner state, progress, and submission history live from Supabase
+ * (`ee_*` tables ONLY), automatically falling back to `initialFallback` / `/api/curriculum`
+ * (`data/curriculum-lock.json`) + localStorage if offline or temporarily unreachable.
  */
 export async function fetchCurriculumAndLearner(
   initialFallback: CurriculumDataset
@@ -92,31 +116,45 @@ export async function fetchCurriculumAndLearner(
   const supabase = getSupabaseClient();
 
   try {
-    const [coursesRes, modulesRes, depsRes, unitsRes, exercisesRes, stateRes, progressRes] =
-      await withTimeout(
-        Promise.all([
-          supabase.from('ee_courses').select('*').order('display_order', { ascending: true }),
-          supabase
-            .from('ee_modules')
-            .select('*')
-            .order('course_id', { ascending: true })
-            .order('order_index', { ascending: true }),
-          supabase.from('ee_module_dependencies').select('*'),
-          supabase
-            .from('ee_atomic_units')
-            .select('*')
-            .order('module_id', { ascending: true })
-            .order('order_index', { ascending: true }),
-          supabase.from('ee_exercises').select('*').order('tier', { ascending: true }),
-          supabase
-            .from('ee_user_state')
-            .select('*')
-            .eq('user_key', DEFAULT_USER_KEY)
-            .maybeSingle(),
-          supabase.from('ee_unit_progress').select('*').eq('user_key', DEFAULT_USER_KEY),
-        ]),
-        SUPABASE_TIMEOUT_MS
-      );
+    const [
+      coursesRes,
+      modulesRes,
+      depsRes,
+      unitsRes,
+      exercisesRes,
+      stateRes,
+      progressRes,
+      submissionsRes,
+    ] = await withTimeout(
+      Promise.all([
+        supabase.from('ee_courses').select('*').order('display_order', { ascending: true }),
+        supabase
+          .from('ee_modules')
+          .select('*')
+          .order('course_id', { ascending: true })
+          .order('order_index', { ascending: true }),
+        supabase.from('ee_module_dependencies').select('*'),
+        supabase
+          .from('ee_atomic_units')
+          .select('*')
+          .order('module_id', { ascending: true })
+          .order('order_index', { ascending: true }),
+        supabase.from('ee_exercises').select('*').order('tier', { ascending: true }),
+        supabase
+          .from('ee_user_state')
+          .select('*')
+          .eq('user_key', DEFAULT_USER_KEY)
+          .maybeSingle(),
+        supabase.from('ee_unit_progress').select('*').eq('user_key', DEFAULT_USER_KEY),
+        supabase
+          .from('ee_submissions')
+          .select('*')
+          .eq('user_key', DEFAULT_USER_KEY)
+          .order('created_at', { ascending: false })
+          .limit(200),
+      ]),
+      SUPABASE_TIMEOUT_MS
+    );
 
     const firstError =
       coursesRes.error ||
@@ -125,7 +163,8 @@ export async function fetchCurriculumAndLearner(
       unitsRes.error ||
       exercisesRes.error ||
       stateRes.error ||
-      progressRes.error;
+      progressRes.error ||
+      submissionsRes.error;
 
     if (firstError) {
       throw new Error(firstError.message);
@@ -137,7 +176,6 @@ export async function fetchCurriculumAndLearner(
     const atomicUnits = (unitsRes.data ?? []) as EEAtomicUnit[];
     const exercises = (exercisesRes.data ?? []) as EEExercise[];
 
-    // Sanity check: only accept live catalog if populated
     if (courses.length === 0 || modules.length === 0 || atomicUnits.length === 0) {
       throw new Error('Supabase ee_* catalog returned empty result');
     }
@@ -175,18 +213,26 @@ export async function fetchCurriculumAndLearner(
       };
     }
 
+    const submissions: EESubmission[] = ((submissionsRes.data ?? []) as EESubmission[]).map(
+      (s) => ({
+        ...s,
+        score: Number(s.score ?? 0),
+      })
+    );
+
     writeLocalUserState(userState);
     writeLocalUnitProgress(progressMap);
+    writeLocalSubmissions(submissions);
 
     return {
       dataset: normalizedDataset,
       userState,
       progressMap,
+      submissions,
       syncSource: 'supabase',
       syncError: null,
     };
   } catch (err) {
-    // Graceful automatic fallback to local curriculum-lock.json + localStorage
     let fallbackDataset = initialFallback;
     if (typeof window !== 'undefined' && fallbackDataset.atomicUnits.length === 0) {
       try {
@@ -203,6 +249,7 @@ export async function fetchCurriculumAndLearner(
       dataset: fallbackDataset,
       userState: readLocalUserState(fallbackDataset.defaultUserState),
       progressMap: readLocalUnitProgress(),
+      submissions: readLocalSubmissions(),
       syncSource: 'local_fallback',
       syncError: err instanceof Error ? err.message : String(err),
     };
@@ -261,7 +308,7 @@ export async function persistUserState(nextState: EEUserState): Promise<PersistR
 }
 
 /**
- * Upserts a single atomic unit's progress & personal notes to `public.ee_unit_progress`.
+ * Upserts a single atomic unit's progress, SRS state & personal notes to `public.ee_unit_progress`.
  */
 export async function persistUnitProgress(
   progress: EEUnitProgress,
@@ -311,6 +358,69 @@ export async function persistUnitProgress(
     return { syncedToCloud: true };
   } catch (err) {
     return {
+      syncedToCloud: false,
+      error: err instanceof Error ? err.message : String(err),
+    };
+  }
+}
+
+/**
+ * Inserts a graded submission into `public.ee_submissions` and mirrors to localStorage.
+ */
+export async function persistSubmission(
+  submission: Omit<EESubmission, 'id' | 'user_key' | 'created_at'>,
+  existingSubmissions: EESubmission[]
+): Promise<{ saved: EESubmission; syncedToCloud: boolean; error?: string }> {
+  const nowIso = new Date().toISOString();
+  const optimistic: EESubmission = {
+    ...submission,
+    user_key: DEFAULT_USER_KEY,
+    created_at: nowIso,
+  };
+
+  try {
+    const supabase = getSupabaseClient();
+    const { data, error } = await withTimeout(
+      supabase
+        .from('ee_submissions')
+        .insert({
+          user_key: optimistic.user_key,
+          exercise_id: optimistic.exercise_id,
+          module_id: optimistic.module_id,
+          atomic_unit_id: optimistic.atomic_unit_id,
+          submission_type: optimistic.submission_type,
+          answer_md: optimistic.answer_md,
+          submitted_c_code: optimistic.submitted_c_code,
+          compile_output: optimistic.compile_output,
+          test_results_json: optimistic.test_results_json,
+          score: optimistic.score,
+          is_passed: optimistic.is_passed,
+          feedback_md: optimistic.feedback_md,
+        })
+        .select('*')
+        .single(),
+      SUPABASE_TIMEOUT_MS
+    );
+
+    if (error || !data) {
+      writeLocalSubmissions([optimistic, ...existingSubmissions]);
+      return {
+        saved: optimistic,
+        syncedToCloud: false,
+        error: error?.message ?? 'Failed to insert ee_submissions',
+      };
+    }
+
+    const persisted: EESubmission = {
+      ...(data as EESubmission),
+      score: Number((data as EESubmission).score ?? optimistic.score),
+    };
+    writeLocalSubmissions([persisted, ...existingSubmissions]);
+    return { saved: persisted, syncedToCloud: true };
+  } catch (err) {
+    writeLocalSubmissions([optimistic, ...existingSubmissions]);
+    return {
+      saved: optimistic,
       syncedToCloud: false,
       error: err instanceof Error ? err.message : String(err),
     };
