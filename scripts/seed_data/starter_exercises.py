@@ -676,6 +676,8 @@ STARTER_EXERCISES = [
         "test_cases_json": [
             {"input": "4\n10 -3 5 8\n", "expected_output": "20\n", "is_hidden": False},
             {"input": "0\n", "expected_output": "0\n", "is_hidden": False},
+            {"input": "1\n-42\n", "expected_output": "-42\n", "is_hidden": False},
+            {"input": "5\n100 200 -50 -25 75\n", "expected_output": "300\n", "is_hidden": True},
         ],
         "is_gap_filler": True,
     },

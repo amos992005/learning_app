@@ -10,6 +10,7 @@ interface GradeRequestBody {
   exerciseId?: string;
   exercise?: EEExercise;
   answerMd?: string;
+  studentAnswerMd?: string;
   selectedOptionId?: string;
 }
 
@@ -112,7 +113,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const answerMd = typeof body.answerMd === 'string' ? body.answerMd : '';
+  const answerMd =
+    typeof body.answerMd === 'string'
+      ? body.answerMd
+      : typeof body.studentAnswerMd === 'string'
+        ? body.studentAnswerMd
+        : '';
   const selectedOptionId =
     typeof body.selectedOptionId === 'string' ? body.selectedOptionId : undefined;
 

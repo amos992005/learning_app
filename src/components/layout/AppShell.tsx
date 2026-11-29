@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -9,18 +9,23 @@ import {
   Cloud,
   CloudOff,
   Compass,
+  GraduationCap,
   LayoutDashboard,
   ListChecks,
   Loader2,
   Moon,
   RefreshCw,
+  Sigma,
   Sun,
 } from 'lucide-react';
 import { useLearningOS } from '@/context/LearningOSContext';
+import { FormulaSheetDrawer } from '@/components/layout/FormulaSheetDrawer';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [formulaDrawerOpen, setFormulaDrawerOpen] = useState(false);
   const {
+    dataset,
     userState,
     syncSource,
     saveState,
@@ -32,6 +37,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const activeUnitId = userState.last_atomic_unit_id || 'BRG-01-U1';
   const isWorkspace = pathname?.startsWith('/workspace');
+  const isExamSimulator = pathname?.startsWith('/exam-simulator');
 
   const renderSyncPill = () => {
     if (isHydrating || saveState === 'saving') {
@@ -133,14 +139,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <BookOpenCheck className="w-4 h-4" />
               <span>סביבת לימוד</span>
-              <span className="hidden lg:inline font-mono text-[11px] opacity-80" dir="ltr">
+              <span className="hidden xl:inline font-mono text-[11px] opacity-80" dir="ltr">
                 {activeUnitId}
               </span>
             </Link>
+
+            <Link
+              href="/exam-simulator"
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ${
+                isExamSimulator
+                  ? 'bg-amber-400 text-slate-950 shadow-sm'
+                  : 'text-amber-700 dark:text-amber-300 hover:bg-amber-500/15'
+              }`}
+            >
+              <GraduationCap className="w-4 h-4" />
+              <span className="hidden sm:inline">סימולטור מבחנים</span>
+              <span className="sm:hidden">מבחן</span>
+            </Link>
           </nav>
 
-          {/* Status & Theme */}
+          {/* Status, Formula Sheet & Theme */}
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setFormulaDrawerOpen(true)}
+              title="פתח נוסחאון טכניוני מהיר מעל המסך (שומר טיוטות)"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold border border-amber-500/40 bg-amber-500/12 text-amber-800 dark:text-amber-300 hover:bg-amber-500/20 transition-colors cursor-pointer"
+            >
+              <Sigma className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">📐 נוסחאון טכניוני</span>
+              <span className="md:hidden">נוסחאון</span>
+            </button>
+
             {renderSyncPill()}
 
             {syncSource === 'supabase' && (
@@ -172,13 +202,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <footer className="border-t border-slate-200/70 dark:border-slate-800/80 py-4 px-4 sm:px-6 text-xs text-slate-500 dark:text-slate-400">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2">
           <span>
-            Technion EE Prep OS · הפקולטה להנדסת חשמל ומחשבים ע״ש ויטרבי · Sprint 2 Active
+            Technion EE Prep OS · הפקולטה להנדסת חשמל ומחשבים ע״ש ויטרבי · Sprint 4 Release
           </span>
           <span className="font-mono text-[11px]" dir="ltr">
-            42 Modules · 71 DAG Edges · 138 Atomic Units · Supabase ee_* Sync
+            {dataset.modules.length} Modules · {dataset.dependencies.length} DAG Edges ·{' '}
+            {dataset.atomicUnits.length} Atomic Units · {dataset.exercises.length} Exercises ·
+            Supabase ee_* Sync
           </span>
         </div>
       </footer>
+
+      {/* Global Slide-Over Technion Formula Sheet Drawer (Preserves Page Draft State) */}
+      <FormulaSheetDrawer
+        isOpen={formulaDrawerOpen}
+        onClose={() => setFormulaDrawerOpen(false)}
+      />
     </div>
   );
 }

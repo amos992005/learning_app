@@ -33,6 +33,10 @@ sys.path.insert(0, str(ROOT))
 from scripts.seed_data.courses_and_deps import COURSES, DEPENDENCIES, DRIVE_FOLDERS, PLAYLISTS
 from scripts.seed_data import bridge_and_algebra, calculus, cs_c, physics
 from scripts.seed_data.starter_exercises import DEFAULT_USER_STATE, STARTER_EXERCISES
+from scripts.seed_data.exercises_brg_alg import EXERCISES_BRG_ALG
+from scripts.seed_data.exercises_calc import EXERCISES_CALC
+from scripts.seed_data.exercises_cs import EXERCISES_CS
+from scripts.seed_data.exercises_phys import EXERCISES_PHYS
 
 
 def sql_str(val: str | None) -> str:
@@ -142,10 +146,13 @@ def validate_and_toposort(courses, modules, deps, exercises):
         f"Sorted {len(topo_order)}/{len(modules)}; remaining: {set(module_ids) - set(topo_order)}"
     )
 
-    # 4. Exercises check + C compile/run verification
+    # 4. Exercises check + 100% 3-Tier coverage + strict C99 GCC compile/run verification
     ex_ids = set()
     gcc_path = shutil.which("gcc")
     c_verified = 0
+    c_tests_passed = 0
+    mod_tiers = defaultdict(set)
+
     for ex in exercises:
         eid = ex["id"]
         assert eid not in ex_ids, f"Duplicate exercise ID: {eid}"
@@ -157,19 +164,36 @@ def validate_and_toposort(courses, modules, deps, exercises):
                 f"Unit {ex['atomic_unit_id']} does not belong to {ex['module_id']}"
             )
         assert ex["tier"] in (1, 2, 3), f"Invalid tier in {eid}"
+        mod_tiers[ex["module_id"]].add(ex["tier"])
         assert ex["exercise_type"] in {"math_proof", "math_calc", "physics_problem", "c_code", "multiple_choice"}
+        assert ex.get("prompt_md", "").strip(), f"Empty prompt_md in {eid}"
+        assert ex.get("official_solution_md", "").strip(), f"Empty official_solution_md in {eid}"
+        assert ex.get("hints_json") and len(ex["hints_json"]) >= 1, f"Missing hints_json in {eid}"
 
         if ex["exercise_type"] == "c_code":
             assert ex.get("starter_code") and ex.get("reference_solution") and ex.get("test_cases_json"), (
                 f"C exercise {eid} missing starter_code / reference_solution / test_cases_json"
             )
+            assert len(ex["test_cases_json"]) >= 3, f"C exercise {eid} must have at least 3 test cases"
             if gcc_path:
                 with tempfile.TemporaryDirectory() as td:
                     src = Path(td) / "sol.c"
                     exe = Path(td) / "sol"
                     src.write_text(ex["reference_solution"], encoding="utf-8")
                     comp = subprocess.run(
-                        [gcc_path, "-std=c99", "-Wall", "-Werror", "-pedantic-errors", str(src), "-o", str(exe)],
+                        [
+                            gcc_path,
+                            "-std=c99",
+                            "-O2",
+                            "-Wall",
+                            "-Wextra",
+                            "-Werror",
+                            "-pedantic-errors",
+                            str(src),
+                            "-o",
+                            str(exe),
+                            "-lm",
+                        ],
                         capture_output=True,
                         text=True,
                     )
@@ -186,14 +210,24 @@ def validate_and_toposort(courses, modules, deps, exercises):
                         assert run.stdout == tc["expected_output"], (
                             f"Mismatch on {eid} tc#{idx}: expected {tc['expected_output']!r}, got {run.stdout!r}"
                         )
+                        c_tests_passed += 1
                 c_verified += 1
+
+    # Verify 100% Tier 1, 2, 3 coverage across all 42 modules
+    missing_coverage = []
+    for mid in sorted(module_ids):
+        missing = {1, 2, 3} - mod_tiers[mid]
+        if missing:
+            missing_coverage.append((mid, sorted(missing)))
+    assert not missing_coverage, f"Incomplete 3-tier coverage: {missing_coverage}"
+    assert len(exercises) >= 126, f"Expected >= 126 exercises, got {len(exercises)}"
 
     # 5. Default user state check
     assert DEFAULT_USER_STATE["last_course_id"] in course_ids
     assert DEFAULT_USER_STATE["last_module_id"] in module_ids
     assert DEFAULT_USER_STATE["last_atomic_unit_id"] in unit_ids
 
-    return topo_order, len(unit_ids), c_verified
+    return topo_order, len(unit_ids), c_verified, c_tests_passed
 
 
 def build_courses_sql(courses) -> str:
@@ -269,8 +303,8 @@ def build_units_sql(modules, label: str) -> str:
     return "\n".join(lines)
 
 
-def build_exercises_and_state_sql(exercises, user_state) -> str:
-    lines = [f"-- Seed: ee_exercises ({len(exercises)} starter exercises) + default ee_user_state"]
+def build_exercises_sql(exercises, label: str = "exercises") -> str:
+    lines = [f"-- Seed: ee_exercises ({len(exercises)} {label})"]
     for ex in exercises:
         lines.append(
             "INSERT INTO public.ee_exercises "
@@ -290,8 +324,12 @@ def build_exercises_and_state_sql(exercises, user_state) -> str:
             "starter_code = EXCLUDED.starter_code, reference_solution = EXCLUDED.reference_solution, "
             "test_cases_json = EXCLUDED.test_cases_json, is_gap_filler = EXCLUDED.is_gap_filler;"
         )
+    return "\n".join(lines)
 
-    lines.append(
+
+def build_user_state_sql(user_state) -> str:
+    return (
+        "-- Seed: default ee_user_state\n"
         "INSERT INTO public.ee_user_state "
         "(user_key, last_course_id, last_module_id, last_atomic_unit_id, last_active_tab, "
         "video_id, video_timestamp_seconds, draft_answer_md, draft_c_code, learning_mode) VALUES ("
@@ -302,7 +340,6 @@ def build_exercises_and_state_sql(exercises, user_state) -> str:
         f"{sql_str(user_state['draft_c_code'])}, {sql_str(user_state['learning_mode'])}"
         ") ON CONFLICT (user_key) DO NOTHING;"
     )
-    return "\n".join(lines)
 
 
 def main() -> None:
@@ -312,9 +349,15 @@ def main() -> None:
         + cs_c.MODULES
         + physics.MODULES
     )
+    mod_rank = {m["id"]: i for i, m in enumerate(all_modules)}
 
-    topo_order, total_units, c_verified = validate_and_toposort(
-        COURSES, all_modules, DEPENDENCIES, STARTER_EXERCISES
+    all_exercises = sorted(
+        STARTER_EXERCISES + EXERCISES_BRG_ALG + EXERCISES_CALC + EXERCISES_CS + EXERCISES_PHYS,
+        key=lambda ex: (mod_rank.get(ex["module_id"], 999), ex["tier"], ex["id"]),
+    )
+
+    topo_order, total_units, c_verified, c_tests_passed = validate_and_toposort(
+        COURSES, all_modules, DEPENDENCIES, all_exercises
     )
 
     # Emit Single Source of Truth JSON
@@ -322,7 +365,7 @@ def main() -> None:
     data_dir.mkdir(parents=True, exist_ok=True)
 
     lock_payload = {
-        "schema_version": "1.0.0",
+        "schema_version": "1.4.0",
         "project": "Technion EE Prep OS",
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "supabase_project_ref": "rkazsjjlhfshltfvywyz",
@@ -334,7 +377,11 @@ def main() -> None:
             "modules_total": len(all_modules),
             "dependencies_total": len(DEPENDENCIES),
             "atomic_units_total": total_units,
-            "starter_exercises_total": len(STARTER_EXERCISES),
+            "starter_exercises_total": len(all_exercises),
+            "exercises_total": len(all_exercises),
+            "c_code_exercises_total": c_verified,
+            "c_code_test_cases_total": c_tests_passed,
+            "tier_coverage_pct": 100,
             "gap_filler_modules": [m["id"] for m in all_modules if m["has_gap_filler"]],
             "dag_is_acyclic": True,
         },
@@ -360,7 +407,7 @@ def main() -> None:
             for m in all_modules
             for u in m["units"]
         ],
-        "starter_exercises": STARTER_EXERCISES,
+        "starter_exercises": all_exercises,
         "default_user_state": DEFAULT_USER_STATE,
     }
 
@@ -378,13 +425,21 @@ def main() -> None:
         "-- ============================================================================\n"
     )
 
+    ex_brg_alg = [e for e in all_exercises if e["module_id"].startswith(("BRG-", "ALG-"))]
+    ex_calc = [e for e in all_exercises if e["module_id"].startswith("CALC-")]
+    ex_cs = [e for e in all_exercises if e["module_id"].startswith("CS-")]
+    ex_phys = [e for e in all_exercises if e["module_id"].startswith("PHYS-")]
+
     b1 = header + "\n" + build_courses_sql(COURSES) + "\n\n" + build_modules_sql(all_modules) + "\n"
     b2 = header + "\n" + build_deps_sql(DEPENDENCIES) + "\n"
     b3 = header + "\n" + build_units_sql(bridge_and_algebra.MODULES, "BRG-01..03 & ALG-01..07") + "\n"
     b4 = header + "\n" + build_units_sql(calculus.MODULES, "CALC-01..10") + "\n"
     b5 = header + "\n" + build_units_sql(cs_c.MODULES, "CS-01..11") + "\n"
     b6 = header + "\n" + build_units_sql(physics.MODULES, "PHYS-01..11") + "\n"
-    b7 = header + "\n" + build_exercises_and_state_sql(STARTER_EXERCISES, DEFAULT_USER_STATE) + "\n"
+    b7a = header + "\n" + build_exercises_sql(ex_brg_alg, "BRG-01..03 & ALG-01..07") + "\n"
+    b7b = header + "\n" + build_exercises_sql(ex_calc, "CALC-01..10") + "\n"
+    b7c = header + "\n" + build_exercises_sql(ex_cs, "CS-01..11") + "\n"
+    b7d = header + "\n" + build_exercises_sql(ex_phys, "PHYS-01..11") + "\n\n" + build_user_state_sql(DEFAULT_USER_STATE) + "\n"
 
     batch_files = [
         ("01_courses_and_modules.sql", b1),
@@ -393,7 +448,11 @@ def main() -> None:
         ("04_units_calc.sql", b4),
         ("05_units_cs.sql", b5),
         ("06_units_phys.sql", b6),
-        ("07_exercises_and_state.sql", b7),
+        ("07_exercises_and_state.sql", header + "\n" + build_exercises_sql(all_exercises, "ALL 42 modules") + "\n\n" + build_user_state_sql(DEFAULT_USER_STATE) + "\n"),
+        ("07a_exercises_brg_alg.sql", b7a),
+        ("07b_exercises_calc.sql", b7b),
+        ("07c_exercises_cs.sql", b7c),
+        ("07d_exercises_phys_and_state.sql", b7d),
     ]
     for fname, content in batch_files:
         (batches_dir / fname).write_text(content, encoding="utf-8")
@@ -405,19 +464,21 @@ def main() -> None:
         + build_modules_sql(all_modules) + "\n\n"
         + build_deps_sql(DEPENDENCIES) + "\n\n"
         + build_units_sql(all_modules, f"All {total_units} Atomic Units") + "\n\n"
-        + build_exercises_and_state_sql(STARTER_EXERCISES, DEFAULT_USER_STATE) + "\n\n"
+        + build_exercises_sql(all_exercises, f"All {len(all_exercises)} Exercises") + "\n\n"
+        + build_user_state_sql(DEFAULT_USER_STATE) + "\n\n"
         + "COMMIT;\n"
     )
     (ROOT / "supabase" / "ee_seed.sql").write_text(full_seed_sql, encoding="utf-8")
 
-    print("✅ Curriculum Lock validation PASSED!")
-    print(f"   Courses:           {len(COURSES)} (L0=1, L1=4 [18.0 cr], L2=5 [22.0 cr])")
-    print(f"   Modules:           {len(all_modules)}")
-    print(f"   Dependencies:      {len(DEPENDENCIES)} (DAG strictly acyclic! Topo length={len(topo_order)})")
-    print(f"   Atomic Units:      {total_units}")
-    print(f"   Starter Exercises: {len(STARTER_EXERCISES)} (C solutions compiled & passed gcc -Wall -Werror: {c_verified})")
-    print(f"   Gap-filler mods:   {lock_payload['summary']['gap_filler_modules']}")
-    print(f"   Emitted:           {lock_path.relative_to(ROOT)}, supabase/ee_seed.sql, and 7 batches in supabase/seed_batches/")
+    print("✅ Curriculum Lock validation PASSED (100% 3-Tier Coverage Across All 42 Modules)!")
+    print(f"   Courses:        {len(COURSES)} (L0=1, L1=4 [18.0 cr], L2=5 [22.0 cr])")
+    print(f"   Modules:        {len(all_modules)}")
+    print(f"   Dependencies:   {len(DEPENDENCIES)} (DAG strictly acyclic! Topo length={len(topo_order)})")
+    print(f"   Atomic Units:   {total_units}")
+    print(f"   Exercises:      {len(all_exercises)} (BRG+ALG={len(ex_brg_alg)}, CALC={len(ex_calc)}, CS={len(ex_cs)}, PHYS={len(ex_phys)})")
+    print(f"   C99 Verified:   {c_verified} C exercises compiled (-std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -lm), {c_tests_passed} test cases 100% PASSED!")
+    print(f"   Gap-filler mods:{lock_payload['summary']['gap_filler_modules']}")
+    print(f"   Emitted:        {lock_path.relative_to(ROOT)}, supabase/ee_seed.sql, and chunked batches in supabase/seed_batches/")
 
 
 if __name__ == "__main__":

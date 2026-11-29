@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useLearningOS } from '@/context/LearningOSContext';
 import { MathMarkdown } from '@/components/common/MathMarkdown';
+import { DriveBackupButton } from '@/components/common/DriveBackupButton';
 import type { EEAtomicUnit, EECourse, EEModule } from '@/types/curriculum';
 
 interface ResourcesNotesTabProps {
@@ -263,6 +264,9 @@ export function ResourcesNotesTab({ unit, moduleData, course }: ResourcesNotesTa
           </div>
         </div>
       </div>
+
+      {/* Google Drive Cloud Backup & Notebook Compiler */}
+      <DriveBackupButton variant="card" />
 
       {/* Personal Unit Notebook (Autosaved to ee_unit_progress.notes_md) */}
       <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1A33] p-5 space-y-4 shadow-sm">
