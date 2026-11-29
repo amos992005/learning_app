@@ -12,9 +12,33 @@
   - סכמת Supabase מבודדת (`ee_*`, 8 טבלאות עם RLS וטריגרים) בפרויקט `rkazsjjlhfshltfvywyz` ללא כל פגיעה בטבלאות קיימות.
   - מאגר קבצים מאורגן ב-Google Drive (`Technion_EE_Prep_Hub` + 6 תיקיות משנה).
   - קובץ `data/curriculum-lock.json` (גרסה `1.0.0`) מאומת אוטומטית + זריעה מלאה ואידמפוטנטית לענן (10 קורסים, 42 מודולים, 71 תלויות DAG, 138 יחידות אטומיות, 25 תרגילי פתיחה, ומצב ברירת מחדל ללומד).
-- **Sprint 2 — Core RTL Web Application & Guided Learning Engine (`הבא בתור`)**
-- **Sprint 3 — Interactive Practice Studio (LaTeX, Physics, GCC C99 Sandbox) & SRS**
+- **Sprint 2 — Core RTL Web App, 1-Click Atomic Resume, Guided Queue, Free Explorer & Synced Study Workspace (`הושלם ✅`)**
+  - אפליקציית Next.js 15 + React 19 + TypeScript + Tailwind CSS מלאה ב-RTL עברי (ערכת נושא כהה/בהירה בסגנון אקדמי טכניוני) עם רינדור KaTeX (`remark-math` + `rehype-katex`) ובידוד LTR מוחלט לנוסחאות וקוד C99.
+  - חיבור חי ל-Supabase (`ee_*` בלבד) עם Fallback אוטומטי ל-`/api/curriculum` (`data/curriculum-lock.json`) וגיבוי `localStorage`.
+  - כרטיס **1-Click Atomic Resume**, לוח התקדמות (שכבה 0 + 4 קורסי סמסטר א' + 138 יחידות + Tier 1/2/3), מנוע **Guided Queue** מבוסס 71 קשרי DAG, ו-**Free Explorer** לכל 10 הקורסים כולל תגיות השלמת פערים.
+  - **סביבת לימוד אטומית (`/workspace/[unitId]`)** עם 3 לשוניות: תיאוריה + נגן YouTube IFrame API מסונכרן (החלפת הרצאה/תרגול בלחיצה ושמירת חותמת זמן אוטומטית), תרגול מדורג 3-Tier + טיוטות Markdown/C99 מסונכרנות, וספריית Google Drive + נוסחאון + מחברת אישית (`ee_unit_progress.notes_md`).
+  - תמיכת Windows Desktop PWA (`public/manifest.webmanifest` + אייקונים) וסקריפט הפעלה `start-ee-prep.bat` הפותח חלון אפליקציה נקי (`chrome --app=http://localhost:3000` / Edge fallback).
+- **Sprint 3 — Interactive Practice Studio (Live GCC C99 Sandbox, AI Grader) & SRS (`הבא בתור`)**
 - **Sprint 4 — Exam Mode, Google Drive Sync & Analytics**
+
+---
+
+## הפעלה מקומית ו-Windows Desktop Launcher
+
+### הפעלה מהירה ב-Windows (חלון אפליקציה ייעודי)
+לחצו פעמיים על הקובץ **`start-ee-prep.bat`** בשורש המאגר — הסקריפט מתקין תלויות בהרצה ראשונה, מרים את השרת על `http://localhost:3000`, ממתין ל-`/api/health` ופותח חלון אפליקציה נקי ללא שורת כתובת ב-Chrome (או ב-Microsoft Edge). ניתן גם להתקין כ-PWA ישירות מהדפדפן.
+
+### הפעלה דרך שורת הפקודה (Dev / Prod)
+
+```bash
+npm install
+npm run dev       # שרת פיתוח על http://localhost:3000
+npm run typecheck # בדיקת TypeScript מחמירה
+npm run build     # בניית ייצור אופטימלית
+npm run start     # הרצת שרת ייצור על http://localhost:3000
+```
+
+> מפתחות ה-Supabase הציבוריים (RLS על טבלאות `ee_*` בלבד) מוגדרים ב-`.env.example` (ניתן להעתיק ל-`.env.local` לעקיפה). לעולם אין לכלול מפתחות `service_role` או `sb_secret_` בקוד הלקוח.
 
 ---
 

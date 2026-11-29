@@ -186,6 +186,7 @@ CREATE TABLE IF NOT EXISTS public.ee_unit_progress (
   srs_interval_days INT NOT NULL DEFAULT 0 CHECK (srs_interval_days >= 0),
   next_review_at TIMESTAMPTZ,
   last_studied_at TIMESTAMPTZ,
+  notes_md TEXT NOT NULL DEFAULT '',
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CONSTRAINT ee_uq_user_unit_progress UNIQUE (user_key, atomic_unit_id)
 );
