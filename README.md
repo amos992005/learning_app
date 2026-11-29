@@ -1,1 +1,92 @@
-# learning_app
+# Technion EE Prep OS — פלטפורמת הכנה לסמסטר א' בהנדסת חשמל (ויטרבי, הטכניון)
+
+מערכת למידה אישית מלאה (Learning OS) שנבנתה סביב תוכנית הלימודים הרשמית של **סמסטר א' בפקולטה להנדסת חשמל ומחשבים ע"ש ויטרבי, הטכניון** (18.0 נק"ז), בתוספת **שכבת גשר אקדמית (Layer 0)** ו-**Roadmap לסמסטר ב' (Layer 2, 22.0 נק"ז)**.
+
+המערכת משמשת כ-**Single Source of Truth** מאומתת לסילבוס, מיפוי הרצאות ותרגולי הטכניון (צילג, מאלק, צנזור, מרמור, בר-יהודה, נבואני, קמפוס IL, דדו וליביו), גרף תלויות אציקלי (DAG), יחידות לימוד אטומיות קצרות, ובנק תרגילים תלת-שכבתי כולל קוד C99 מאומת ב-GCC.
+
+---
+
+## סטטוס ספרינטים
+
+- **Sprint 1 — Cloud Architecture, Single Source of Truth & Curriculum Seeding (`הושלם ✅`)**
+  - סכמת Supabase מבודדת (`ee_*`, 8 טבלאות עם RLS וטריגרים) בפרויקט `rkazsjjlhfshltfvywyz` ללא כל פגיעה בטבלאות קיימות.
+  - מאגר קבצים מאורגן ב-Google Drive (`Technion_EE_Prep_Hub` + 6 תיקיות משנה).
+  - קובץ `data/curriculum-lock.json` (גרסה `1.0.0`) מאומת אוטומטית + זריעה מלאה ואידמפוטנטית לענן (10 קורסים, 42 מודולים, 71 תלויות DAG, 138 יחידות אטומיות, 25 תרגילי פתיחה, ומצב ברירת מחדל ללומד).
+- **Sprint 2 — Core RTL Web Application & Guided Learning Engine (`הבא בתור`)**
+- **Sprint 3 — Interactive Practice Studio (LaTeX, Physics, GCC C99 Sandbox) & SRS**
+- **Sprint 4 — Exam Mode, Google Drive Sync & Analytics**
+
+---
+
+## מיפוי הקורסים במערכת
+
+| שכבה | קוד קורס | שם הקורס | נק"ז | סטטוס | מודולים | יחידות אטומיות | תרגילי פתיחה |
+| :--- | :--- | :--- | :---: | :--- | :---: | :---: | :---: |
+| Layer 0 | `00000001` | הגשר האקדמי להנדסת חשמל | 0.0 | `active` | 3 | 11 | 4 |
+| Layer 1 | `01040064` | אלגברה 1מ1 | 5.0 | `active` | 7 | 24 | 4 |
+| Layer 1 | `01040012` | חדו"א 1ת' | 5.5 | `active` | 10 | 34 | 5 |
+| Layer 1 | `02340117` | מבוא למדעי המחשב ח' (C) | 4.0 | `active` | 11 | 33 | 5 |
+| Layer 1 | `01140071` | פיזיקה 1מ' | 3.5 | `active` | 11 | 36 | 7 |
+| Layer 2 | `00440252` | מערכות ספרתיות ומבנה המחשב | 5.0 | `roadmap` | — | — | — |
+| Layer 2 | `01040013` | חדו"א 2ת' | 5.5 | `roadmap` | — | — | — |
+| Layer 2 | `01040038` | אלגברה 2מ' | 2.5 | `roadmap` | — | — | — |
+| Layer 2 | `01040136` | משוואות דיפרנציאליות רגילות מ' | 4.0 | `roadmap` | — | — | — |
+| Layer 2 | `01140075` | פיזיקה 2ממ' | 5.0 | `roadmap` | — | — | — |
+| **סה"כ** | **10 קורסים** | **סמסטר א': 18.0 נק"ז · סמסטר ב': 22.0 נק"ז** | **40.0** | | **42** | **138** | **25** |
+
+---
+
+## מבנה המאגר (Repository Structure)
+
+```text
+learning_app/
+├── README.md                              # סקירת הפרויקט ומדריך עבודה
+├── docs/
+│   └── ARCHITECTURE.md                    # ארכיטקטורת ענן, סכמת DB, DAG ומנוע למידה
+├── data/
+│   └── curriculum-lock.json               # Single Source of Truth JSON (schema v1.0.0)
+├── supabase/
+│   ├── ee_schema.sql                      # DDL תוספתי ומבודד לכל 8 טבלאות ee_* + RLS
+│   ├── ee_seed.sql                        # סקריפט UPSERT מאוחד ואידמפוטנטי לכל הסילבוס
+│   └── seed_batches/                      # 7 קבצי UPSERT מחולקים לזריעה מבוקרת לענן
+│       ├── 01_courses_and_modules.sql
+│       ├── 02_dependencies.sql
+│       ├── 03_units_brg_alg.sql
+│       ├── 04_units_calc.sql
+│       ├── 05_units_cs.sql
+│       ├── 06_units_phys.sql
+│       └── 07_exercises_and_state.sql
+└── scripts/
+    ├── build_curriculum_lock.py           # ולידטור DAG + קומפילציית GCC C99 + יצירת JSON/SQL
+    └── seed_data/
+        ├── __init__.py
+        ├── courses_and_deps.py            # 10 קורסים, מזהי Drive, פלייליסטים, ו-71 קשתות DAG
+        ├── bridge_and_algebra.py          # BRG-01..03 + ALG-01..07 (35 יחידות)
+        ├── calculus.py                    # CALC-01..10 (34 יחידות)
+        ├── cs_c.py                        # CS-01..11 (33 יחידות)
+        ├── physics.py                     # PHYS-01..11 (36 יחידות)
+        └── starter_exercises.py           # 25 תרגילי פתיחה (כולל 5 תרגילי C99) + default_learner
+```
+
+---
+
+## בנייה מחדש ואימות (Rebuild & Verification)
+
+כל שינוי בסילבוס או בתרגילים מתבצע בקבצי המקור תחת `scripts/seed_data/` ולאחר מכן נבנה ומאומת אוטומטית באמצעות:
+
+```bash
+python3 scripts/build_curriculum_lock.py
+```
+
+הסקריפט מבצע אוטומטית:
+1. בדיקת שלמות מזהים (FK integrity) בין קורסים, מודולים, תלויות, יחידות אטומיות ותרגילים.
+2. אימות אציקליות הגרף (Kahn's Topological Sort על כל 42 המודולים ו-71 הקשתות).
+3. קומפילציה והרצה בפועל של כל פתרונות הייחוס בשפת C תחת `gcc -std=c99 -Wall -Werror -pedantic-errors` מול כל מקרי הבדיקה (`test_cases_json`).
+4. יצירה מחדש של `data/curriculum-lock.json`, `supabase/ee_seed.sql` ו-7 קבצי `supabase/seed_batches/*.sql`.
+
+---
+
+## משאבי ענן מקושרים
+
+- **Supabase Project:** `rkazsjjlhfshltfvywyz` (`eu-west-1`, PostgreSQL 17.12) — מיגרציה פעילה `create_ee_prep_os_tables`, 8 טבלאות `ee_*` מאוכלסות ומאומתות תחת RLS מלא.
+- **Google Drive Hub:** [`Technion_EE_Prep_Hub`](https://drive.google.com/drive/folders/12WFvhbqBHVXvvD4b1YWMB1jsfKSJiDy3) (כולל 6 תיקיות משנה לקורסים ולדפי נוסחאות/מבחנים — ראו פירוט מזהים מלא ב-`docs/ARCHITECTURE.md`).
