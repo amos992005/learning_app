@@ -42,16 +42,16 @@ export function SubmissionHistoryList({
   const bestScore = Math.max(...submissions.map((s) => Number(s.score ?? 0)));
 
   return (
-    <div className="pt-2 border-t border-slate-200/70 dark:border-slate-800 space-y-2.5">
+    <div className="pt-3 border-t border-slate-100 space-y-2.5">
       <button
         type="button"
         onClick={() => setIsOpen((v) => !v)}
-        className="w-full flex items-center justify-between gap-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-sky-600 dark:hover:text-cyan-300 transition-colors cursor-pointer"
+        className="w-full flex items-center justify-between gap-2 text-xs font-semibold text-slate-700 hover:text-blue-800 transition-colors cursor-pointer"
       >
         <span className="inline-flex items-center gap-1.5">
-          <History className="w-4 h-4 text-violet-500" />
-          <span>היסטוריית הגשות ({submissions.length})</span>
-          <span className="px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300 font-mono text-[11px]">
+          <History className="w-4 h-4 text-blue-700" />
+          <span>היסטוריית הגשות קודמות ({submissions.length})</span>
+          <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-mono text-[11px]">
             שיא: {Math.round(bestScore)}/100
           </span>
         </span>
@@ -67,25 +67,23 @@ export function SubmissionHistoryList({
             return (
               <div
                 key={key}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#091326] p-3 space-y-2"
+                className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 space-y-2"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2">
                     {sub.is_passed ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                     ) : (
-                      <XCircle className="w-4 h-4 text-amber-500 shrink-0" />
+                      <XCircle className="w-4 h-4 text-amber-700 shrink-0" />
                     )}
                     <span
-                      className={`font-mono font-extrabold ${
-                        sub.is_passed
-                          ? 'text-emerald-700 dark:text-emerald-300'
-                          : 'text-amber-700 dark:text-amber-300'
+                      className={`font-mono font-bold ${
+                        sub.is_passed ? 'text-emerald-800' : 'text-amber-800'
                       }`}
                     >
                       {Math.round(sub.score)}/100
                     </span>
-                    <span className="text-slate-500 dark:text-slate-400">
+                    <span className="text-slate-500">
                       {formatHebrewDateTime(sub.created_at)}
                     </span>
                   </div>
@@ -95,7 +93,7 @@ export function SubmissionHistoryList({
                       <button
                         type="button"
                         onClick={() => setExpandedId(showFeedback ? null : key)}
-                        className="text-[11px] font-semibold text-sky-700 dark:text-cyan-300 hover:underline cursor-pointer"
+                        className="text-xs font-semibold text-blue-700 hover:underline cursor-pointer"
                       >
                         {showFeedback ? 'הסתר משוב' : 'צפה במשוב'}
                       </button>
@@ -104,16 +102,16 @@ export function SubmissionHistoryList({
                     <button
                       type="button"
                       onClick={() => onLoadSubmission(sub)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white dark:bg-[#102140] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-400 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-blue-800 transition-colors cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" />
-                      <span>טען הגשה זו חזרה לעורך</span>
+                      <span>טען לעורך</span>
                     </button>
                   </div>
                 </div>
 
                 {showFeedback && sub.feedback_md && (
-                  <div className="rounded-lg border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#071122] p-3 text-xs">
+                  <div className="rounded-lg border border-slate-200 bg-white p-3 text-xs">
                     <MathMarkdown content={sub.feedback_md} />
                   </div>
                 )}

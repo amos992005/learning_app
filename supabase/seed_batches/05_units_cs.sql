@@ -4,10 +4,34 @@
 -- ============================================================================
 
 -- Seed: ee_atomic_units (CS-01..11)
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-01-U1', 'CS-01', 1, 'ארכיטקטורת מחשב, ייצוג בינארי, קומפילציה ותוכנית C ראשונה', '### ממקור C לקוד מכונה
-תהליך ההידור (Compilation) עובר 4 שלבים: **Preprocessor** (`#include`, `#define`) ← **Compiler** (לקוד אסמבלי) ← **Assembler** (לקובץ אובייקט `.o`) ← **Linker** (לקובץ הרצה).
-- כל מידע בזיכרון מיוצג כרצף ביטים (`1 byte = 8 bits`); שלמים שליליים מיוצגים בשיטת **משלים ל-2** (`Two''s Complement`).
-- בטכניון מהדרים תמיד עם אזהרות מחמירות: `gcc -std=c99 -Wall -Werror -pedantic-errors`.', '**דוגמה פתורה:** תוכנית מינימלית הקוראת שני שלמים ומדפיסה את סכומם עם בדיקת קלט.
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-01-U1', 'CS-01', 1, 'ארכיטקטורת מחשב, ייצוג בינארי, קומפילציה ותוכנית C ראשונה', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+גם אם מעולם לא תכנתת בשפת C (או שלא תכנתת בכלל), השיעור הזה מניח לך את הקרקע מאפס. שפת C היא "שפת האם" של מהנדסי חשמל — היא יושבת קרוב מאוד לחומרה ולזיכרון המחשב, ומלמדת בדיוק איך קוד שכתבת באנגלית הופך לאפסים ואחדים שהמעבד מריץ.
+
+---
+
+### 🔤 מילון מושגים וסימנים חדשים בשפת C (מאפס)
+
+| הסימן / מילה | איך קוראים | מה זה עושה במילים פשוטות | דוגמה |
+| :---: | :--- | :--- | :--- |
+| `#include <stdio.h>` | ספריית קלט/פלט | מביאה לתוכנית את פקודות ההדפסה (`printf`) והקריאה מהמקלדת (`scanf`) | שורה ראשונה כמעט בכל תוכנית |
+| `int main(void)` | הפונקציה הראשית | נקודת ההתחלה שבה המחשב מתחיל להריץ את הקוד שלך | `return 0;` בסוף אומר "הסתיים בהצלחה" |
+| `;` (נקודה-פסיק) | סוף פקודה | כמו נקודה בסוף משפט בעברית — שוכחים אותה והקומפיילר מתלונן! | `int a = 5;` |
+| `scanf("%d", &a)` | קריאת מספר שלם | קוראת מספר שלם מהקלט ושומרת אותו בכתובת (`&`) של המשתנה `a` | `&a` = "הכתובת של `a` בזיכרון" |
+| `bit` ו-`byte` | ביט ובית | ביט הוא `0` או `1`; `1 byte = 8 bits` (יכול לייצג $2^8 = 256$ ערכים) | `int` תופס לרוב 4 בתים (32 ביט) |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+1. **מה קורה כשלוחצים "הרץ" (תהליך הקומפילציה)?**
+   המעבד לא מבין אנגלית — רק בינארי. תוכנה בשם **קומפיילר (`gcc`)** מתרגמת את קובץ הקוד שלך ב-4 תחנות: `Preprocessor` (מטפל ב-`#include`) ← `Compiler` (מתרגם לשפת סף) ← `Assembler` (לשפת מכונה) ← `Linker` (מחבר ספריות לקובץ הרצה).
+2. **הסטנדרט הטכניוני (`-Wall -Wextra -pedantic-errors`):**
+   אנחנו מפעילים את הקומפיילר עם כל האזהרות דלוקות כדי שיתפוס טעויות קטנות (כמו משתנה שלא אותחל) עוד לפני שהתוכנית רצה.', '**שאלה:** כתוב תוכנית C שלמה שקולטת שני מספרים שלמים מהמשתמש ומדפיסה את סכומם, כולל בדיקה שהקלט תקין.
+
+**פירוק הקוד שורה-אחר-שורה לפני שכותבים:**
+- נכלול `<stdio.h>` כדי שיהיו לנו `scanf` ו-`printf`.
+- נגדיר שני משתנים שלמים `int a, b;`.
+- הפקודה `scanf("%d %d", &a, &b)` מחזירה את **כמות המספרים שהצליחה לקרוא**. אם המשתמש הזין טקסט במקום מספרים, היא תחזיר פחות מ-2 — ואז נצא בצורה מסודרת (`return 1;`).
 
 ```c
 #include <stdio.h>
@@ -21,28 +45,78 @@ int main(void) {
     return 0;
 }
 ```
-שימו לב: `scanf` מחזירה את מספר הפריטים שנקלטו בהצלחה, ויש להעביר את **כתובת** המשתנה (`&a`).', '[{"source":"bar_yehuda","instructor":"פרופ'' ראובן בר-יהודה","playlist_id":"PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","items":["1.1-1.8"],"note":"מבוא למדמ\"ח, מחשב וקומפילציה"},{"source":"nabwani","instructor":"נימר נבואני","playlist_id":"PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","items":["Intro",1],"note":"מנהלה ותוכנית ראשונה"},{"source":"campus_il","instructor":"הטכניון — קמפוס IL","url":"https://campus.gov.il/course/iit-acd-rfp4-computerscienceintroc-he/","weeks":[1],"note":"שבוע 1 — מבוא"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-01-U2', 'CS-01', 2, 'טיפוסי נתונים (int, double, char), טבלת ASCII וגלישה (Overflow)', '### טיפוסים וייצוג תווים ב-ASCII
-- `char` הוא מספר שלם בגודל בית אחד: `''0''..''9''` (48–57), `''A''..''Z''` (65–90), `''a''..''z''` (97–122).
-- המרת ספרה תווית למספר: `int digit = ch - ''0'';` והמרת אות גדולה לקטנה: `ch - ''A'' + ''a''`.
-- `double` מייצג נקודה צפה (IEEE-754) — **לעולם אין להשוות `double` עם `==`** בגלל שגיאות עיגול; משווים `fabs(a - b) < EPS`.', '**דוגמה פתורה:** קלוט אות קטנה באנגלית והדפס את מיקומה באלפבית (1–26) ואת האות הגדולה המקבילה.
+שימו לב ל-`\n` בתוך `printf`: הוא מוריד שורה בפלט — כלל חובה בטסטים אוטומטיים!', '[{"source":"bar_yehuda","instructor":"פרופ'' ראובן בר-יהודה","playlist_id":"PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","items":["1.1-1.8"],"note":"מבוא למדמ\"ח, מחשב וקומפילציה"},{"source":"nabwani","instructor":"נימר נבואני","playlist_id":"PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","items":["Intro",1],"note":"מנהלה ותוכנית ראשונה"},{"source":"campus_il","instructor":"הטכניון — קמפוס IL","url":"https://campus.gov.il/course/iit-acd-rfp4-computerscienceintroc-he/","weeks":[1],"note":"שבוע 1 — מבוא"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-01-U2', 'CS-01', 2, 'טיפוסי נתונים (int, double, char), טבלת ASCII וגלישה (Overflow)', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+למחשב אין באמת "אותיות" — הכול בזיכרון הוא מספרים! אפילו האות `''A''` נשמרת כמספר `65` לפי טבלה בינלאומית בשם **ASCII**. בשיעור הזה נכיר את שלושת טיפוסי הנתונים הבסיסיים (`int`, `double`, `char`) ונבין את המלכודת המפורסמת של השוואת מספרים עשרוניים.
+
+---
+
+### 🔤 מילון טיפוסים וסימנים חדשים
+
+| טיפוס / קוד | מה הוא שומר | פורמט ב-`printf`/`scanf` | הערה חשובה |
+| :---: | :--- | :---: | :--- |
+| `int` | מספר שלם (חיובי, שלילי או אפס) | `%d` | טווח של כ-$\pm 2.1\times 10^9$; מעבר לזה יש **גלישה (Overflow)** |
+| `double` | מספר ממשי (עם נקודה עשרונית) | `%lf` (בקלט), `%f` (בפלט) | דיוק של כ-15 ספרות; לעולם לא משווים עם `==`! |
+| `char` | תו אחד בודד בגרש יחיד (`''a''`) | `%c` | בפועל מספר שלם בגודל בית אחד (קוד ASCII) |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+1. **אריתמטיקה של תווים (ASCII) — סופר שימושי!**
+   הספרות `''0''..''9''` (48–57), האותיות הגדולות `''A''..''Z''` (65–90) והקטנות `''a''..''z''` (97–122) מסודרות **ברצף עוקב**!
+   - כדי להפוך תו של ספרה (למשל `''7''`) למספר `7`: מחסרים `''0''` ← `int d = ch - ''0'';`.
+   - כדי להפוך אות קטנה לגדולה: `char upper = (char)(ch - ''a'' + ''A'');` (בלי לשנן אף מספר ASCII בעל-פה!).
+2. **למה אסור לכתוב `if (x == 0.3)` על `double`?**
+   בבינארי, כמו ש-$\frac{1}{3} = 0.3333\dots$ בעשרוני, המספר `0.1 + 0.2` יוצא `0.30000000000000004`! לכן תמיד בודקים שהמרחק קטן מאפסילון: `fabs(a - b) < 1e-9`.', '**שאלה:** קלוט אות אנגלית קטנה (`''a''` עד `''z''`) והדפס את מיקומה באלפבית (`1` עד `26`) ואת האות הגדולה המקבילה.
+
+**הסבר צעד-אחר-שורה:**
+- שמים **רווח לפני `%c`** (`" %c"`) כדי ש-`scanf` ידלג על רווחים או Enter שנשארו בקלט.
+- ההפרש `c - ''a''` נותן `0` עבור `''a''`, `1` עבור `''b''` וכו'' — לכן מוסיפים `+ 1` כדי לקבל מספור מ-1 עד 26.
 
 ```c
-char c;
-scanf(" %c", &c); // הרווח לפני %c מדלג על תווי רווח/ירידת שורה
-int pos = (c - ''a'') + 1;
-char upper = (char)(c - ''a'' + ''A'');
-printf("%d %c\n", pos, upper);
+#include <stdio.h>
+
+int main(void) {
+    char c;
+    if (scanf(" %c", &c) != 1) return 1;
+    int pos = (c - ''a'') + 1;
+    char upper = (char)(c - ''a'' + ''A'');
+    printf("%d %c\n", pos, upper);
+    return 0;
+}
 ```', '[{"source":"bar_yehuda","instructor":"פרופ'' ראובן בר-יהודה","playlist_id":"PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","items":["2.1-2.2"],"note":"משתנים, טיפוסים ו-ASCII"},{"source":"nabwani","instructor":"נימר נבואני","playlist_id":"PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","items":[2,4],"note":"משתנים וטיפוסים"},{"source":"campus_il","instructor":"הטכניון — קמפוס IL","url":"https://campus.gov.il/course/iit-acd-rfp4-computerscienceintroc-he/","weeks":[2],"note":"שבוע 2 — יסודות ו-ASCII"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-01-U3', 'CS-01', 3, 'אופרטורים, חלוקת שלמים, מודולו (%) והמרות טיפוסים (Casting)', '### מלכודות חישוב קלאסיות ב-C
-- **חלוקת שלמים:** `5 / 2` נותן `2` (ולא `2.5`!). כדי לקבל ממשי נדרש casting מפורש: `(double)a / b`.
-- **קידום אוטומטי (Implicit Promotion):** בביטוי מעורב `int` ו-`double`, ה-`int` מומר ל-`double` *רק* באופרטור עצמו: `1/2 + 0.5` הוא `0 + 0.5 = 0.5`!
-- אופרטורים `++i` (מקדם ואז מחזיר ערך חדש) מול `i++` (מחזיר ערך ישן ואז מקדם).', '**דוגמה פתורה:** חשב ממוצע מדויק של שלושה שלמים `a, b, c` בלי לאבד דיוק.
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-01-U3', 'CS-01', 3, 'אופרטורים, חלוקת שלמים, מודולו (%) והמרות טיפוסים (Casting)', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+הבאג מספר 1 של מתחילים בשפת C הוא לכתוב `double x = 5 / 2;` ולהיות מופתעים שיצא `2.0` במקום `2.5`! השיעור הזה מסביר בדיוק למה זה קורה ואיך שולטים בחלוקת שלמים, בשארית (`%`) ובהמרות טיפוסים (`Casting`).
+
+---
+
+### 🔤 מילון אופרטורים חדשים
+
+| האופרטור | מה הוא עושה | דוגמה | מלכודת שכדאי להכיר |
+| :---: | :--- | :--- | :--- |
+| `/` על שני `int` | **חלוקת שלמים** (זורק את השארית!) | `7 / 2` שווה `3` | לא מעגל — פשוט חותך לכיוון אפס! |
+| `%` (מודולו) | **שארית החלוקה** (רק לשלמים!) | `7 % 2` שווה `1`, `12 % 5` שווה `2` | שימושי לבדיקת זוגיות: `n % 2 == 0` |
+| `(double)a` | **המרת טיפוס מפורשת (Casting)** | `(double)5 / 2` שווה `2.5` | מספיק להמיר אחד מהמספרים ל-`double` |
+| `++i` מול `i++` | מקדם את `i` ב-1 | `++i` מקדם ואז מחזיר; `i++` מחזיר ישן ואז מקדם | כשזה לבד בשורה (`i++;`) שניהם זהים |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+- ב-C, המחשב מסתכל על כל פעולה **בנפרד**: בביטוי `double avg = (a + b + c) / 3;` — אם `a, b, c` הם `int` וגם `3` הוא `int`, החלוקה מתבצעת כחלוקת שלמים ו**רק אחר כך** התוצאה השלמה מוכנסת ל-`double`!
+- **הפתרון הפשוט:** כותבים `3.0` (או `(double)(a + b + c) / 3`) — ברגע שצד אחד הוא `double`, החלוקה כולה הופכת לעשרונית מדויקת.', '**שאלה:** נתונים שלושה ציונים שלמים `a = 3, b = 4, c = 3`. חשב והדפס את הממוצע שלהם בדיוק של 2 ספרות אחרי הנקודה.
 
 ```c
-int a = 3, b = 4, c = 3;
-double avg = (a + b + c) / 3.0; // 3.333333 (ולא 3.0!)
-printf("%.2f\n", avg);
+#include <stdio.h>
+
+int main(void) {
+    int a = 3, b = 4, c = 3;
+    /* חלוקה ב-3.0 (ולא ב-3!) מונעת חלוקת שלמים שהייתה נותנת 3.00 */
+    double avg = (a + b + c) / 3.0;
+    printf("%.2f\n", avg); /* מדפיס 3.33 */
+    return 0;
+}
 ```', '[{"source":"bar_yehuda","instructor":"פרופ'' ראובן בר-יהודה","playlist_id":"PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","items":["2.3-2.4"],"note":"ביטויים, חלוקה והמרות"},{"source":"nabwani","instructor":"נימר נבואני","playlist_id":"PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","items":[3,4],"note":"קלט/פלט, תנאים וטיפוסי ביטויים"}]'::jsonb, 40, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
 INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-02-U1', 'CS-02', 1, 'לוגיקה בוליאנית, Short-Circuit ומשפטי תנאי (if/else/switch)', '### לוגיקה בוליאנית והערכה מקוצרת
 ב-C, הערך `0` הוא שקר (`false`) וכל ערך שונה מ-0 הוא אמת (`true`).
@@ -380,7 +454,7 @@ Complex mul(const Complex *a, const Complex *b) {
                     a->re * b->im + a->im * b->re };
     return res;
 }
-```', '[]'::jsonb, 45, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+```', '[{"source":"bar_yehuda","instructor":"פרופ'' ראובן בר-יהודה","playlist_id":"PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","items":["6.6-6.8"],"note":"הרצאות בסיס של פרופ'' ראובן בר-יהודה בזיכרון דינמי ומצביעים — הכנה ישירה למבני struct ומצביע חץ (->)"},{"source":"nabwani","instructor":"נימר נבואני","playlist_id":"PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","items":[18],"note":"תרגול #18 של נימר נבואני — עבודה מעשית עם מצביעים וזיכרון דינמי"}]'::jsonb, 45, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
 INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-11-U2', 'CS-11', 2, '[השלמת פער] מבוא לרשימה מקושרת (Linked List Node)', '### רשימה מקושרת חד-כיוונית
 מבנה עצמי-התייחסותי (`struct Node { int val; struct Node *next; };`) מאפשר הוספה בראש הרשימה בזמן $O(1)$ ללא צורך בזיכרון רציף.
 - בשחרור רשימה, **חובה לשמור את `curr->next` במשתנה זמני** לפני `free(curr)`!', '**דוגמה פתורה:** הוספה לראש רשימה ושחרור מלא ללא דליפות:
@@ -398,7 +472,7 @@ Node *push_front(Node *head, int val) {
 void free_list(Node *head) {
     while (head) { Node *next = head->next; free(head); head = next; }
 }
-```', '[]'::jsonb, 50, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+```', '[{"source":"bar_yehuda","instructor":"פרופ'' ראובן בר-יהודה","playlist_id":"PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","items":["6.7-6.8"],"note":"הרצאות פרופ'' ראובן בר-יהודה — הקצאה דינמית (malloc/free) ומבנה הזיכרון שעליהם נבנית רשימה מקושרת"},{"source":"nabwani","instructor":"נימר נבואני","playlist_id":"PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","items":[20],"note":"תרגול #20 של נימר נבואני — הקצאה דינמית וניהול מצביעים ללא דליפות זיכרון"}]'::jsonb, 50, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
 INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-11-U3', 'CS-11', 3, '[השלמת פער] עבודה בסיסית עם קבצי טקסט (FILE*, fopen, fscanf, fclose)', '### קלט/פלט מקבצים ב-`<stdio.h>`
 - `FILE *fp = fopen("data.txt", "r");` — תמיד בודקים `if (!fp)`.
 - `fscanf(fp, ...)`, `fprintf(fp, ...)`, `fgets(buf, sizeof(buf), fp)` עובדות בדיוק כמו `scanf`/`printf`.
@@ -411,4 +485,4 @@ int x, sum = 0;
 while (fscanf(fp, "%d", &x) == 1) sum += x;
 fclose(fp);
 printf("%d\n", sum);
-```', '[]'::jsonb, 40, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+```', '[{"source":"bar_yehuda","instructor":"פרופ'' ראובן בר-יהודה","playlist_id":"PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","items":["7.1-7.3"],"note":"הרצאות פרופ'' ראובן בר-יהודה — מחרוזות וקלט/פלט מובנה ב-C (הבסיס הישיר ל-FILE* ו-fscanf)"},{"source":"nabwani","instructor":"נימר נבואני","playlist_id":"PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","items":[19],"note":"תרגול #19 של נימר נבואני — עיבוד מחרוזות וקלט טקסטואלי"}]'::jsonb, 40, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;

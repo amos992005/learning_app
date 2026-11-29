@@ -2,15 +2,13 @@
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
-  AlertCircle,
   BookmarkCheck,
   ExternalLink,
   GraduationCap,
+  Info,
   Play,
-  Radio,
   RotateCcw,
   Users,
-  Video,
 } from 'lucide-react';
 import {
   decodeVideoPointer,
@@ -27,20 +25,7 @@ interface YTPlayer {
   seekTo: (seconds: number, allowSeekAhead?: boolean) => void;
   playVideo: () => void;
   pauseVideo: () => void;
-  loadPlaylist: (args: {
-    list: string;
-    listType: 'playlist';
-    index?: number;
-    startSeconds?: number;
-  }) => void;
-  cuePlaylist: (args: {
-    list: string;
-    listType: 'playlist';
-    index?: number;
-    startSeconds?: number;
-  }) => void;
   getVideoData?: () => { video_id?: string; title?: string };
-  getPlaylistIndex?: () => number;
   destroy: () => void;
 }
 
@@ -48,9 +33,6 @@ interface YTNamespace {
   Player: new (
     elementId: string,
     config: {
-      width?: string | number;
-      height?: string | number;
-      playerVars?: Record<string, string | number | undefined>;
       events?: {
         onReady?: (event: { target: YTPlayer }) => void;
         onStateChange?: (event: { data: number; target: YTPlayer }) => void;
@@ -124,7 +106,7 @@ export function YouTubeSyncedPlayer({
   onSyncTimestamp,
 }: YouTubeSyncedPlayerProps) {
   const reactId = useId().replace(/:/g, '');
-  const containerId = `yt-player-${reactId}`;
+  const iframeId = `yt-frame-${reactId}`;
 
   const tracks = useMemo(
     () => resolveUnitVideoTracks(unit, moduleData, verifiedPlaylists),
@@ -137,7 +119,6 @@ export function YouTubeSyncedPlayer({
   );
   const externalTracks = useMemo(() => tracks.filter((t) => t.kind === 'external'), [tracks]);
 
-  // Determine initial track & segment from saved video_id if resuming this unit
   const initialSelection = useMemo(() => {
     const savedPtr = shouldResumeSavedPosition ? decodeVideoPointer(userState.video_id) : null;
     if (savedPtr) {
@@ -176,7 +157,6 @@ export function YouTubeSyncedPlayer({
   const [activeSegmentIdx, setActiveSegmentIdx] = useState<number>(initialSelection.segmentIndex);
   const [currentSeconds, setCurrentSeconds] = useState<number>(initialSelection.startSeconds);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [playerReady, setPlayerReady] = useState<boolean>(false);
   const [lastSyncedAtSec, setLastSyncedAtSec] = useState<number | null>(
     initialSelection.startSeconds > 0 ? initialSelection.startSeconds : null
   );
@@ -186,14 +166,18 @@ export function YouTubeSyncedPlayer({
   const syncCallbackRef = useRef(onSyncTimestamp);
   syncCallbackRef.current = onSyncTimestamp;
 
-  // Reset track & segment when unit changes
   useEffect(() => {
     setActiveTrackIdx(initialSelection.trackIndex);
     setActiveSegmentIdx(initialSelection.segmentIndex);
     setCurrentSeconds(initialSelection.startSeconds);
     pendingSeekRef.current = initialSelection.startSeconds;
     setLastSyncedAtSec(initialSelection.startSeconds > 0 ? initialSelection.startSeconds : null);
-  }, [unit.id, initialSelection.trackIndex, initialSelection.segmentIndex, initialSelection.startSeconds]);
+  }, [
+    unit.id,
+    initialSelection.trackIndex,
+    initialSelection.segmentIndex,
+    initialSelection.startSeconds,
+  ]);
 
   const activeTrack: ResolvedVideoTrack | undefined = playableTracks[activeTrackIdx];
   const activeSegment = activeTrack?.segments[activeSegmentIdx] ?? activeTrack?.segments[0];
@@ -236,88 +220,67 @@ export function YouTubeSyncedPlayer({
     syncCallbackRef.current(pointer, safeSec);
   }, []);
 
-  // Initialize / update YouTube IFrame Player whenever playlist or segment changes
-  useEffect(() => {
-    if (!activeTrack?.playlistId || !activeSegment) return;
+  // Direct embed URL: loads YouTube immediately even before/without JS API!
+  const embedSrc = useMemo(() => {
+    if (!activeTrack?.playlistId || !activeSegment) return '';
+    const params = new URLSearchParams({
+      listType: 'playlist',
+      list: activeTrack.playlistId,
+      index: String(activeSegment.playlistIndex),
+      enablejsapi: '1',
+      rel: '0',
+      modestbranding: '1',
+      hl: 'he',
+    });
+    if (pendingSeekRef.current > 0) {
+      params.set('start', String(pendingSeekRef.current));
+    }
+    return `https://www.youtube.com/embed/videoseries?${params.toString()}`;
+  }, [activeTrack?.playlistId, activeSegment]);
 
+  // Progressive enhancement: attach YouTube IFrame API to the already-mounted <iframe> for timestamp sync
+  useEffect(() => {
+    if (!embedSrc) return;
     let destroyed = false;
-    const playlistId = activeTrack.playlistId;
-    const playlistIndex = activeSegment.playlistIndex;
-    const startSec = pendingSeekRef.current;
 
     void loadYouTubeIframeAPI().then((YT) => {
       if (destroyed) return;
+      const iframeEl = document.getElementById(iframeId);
+      if (!iframeEl) return;
 
-      // Destroy previous instance cleanly before mounting fresh playlist index
-      if (playerRef.current) {
-        try {
-          playerRef.current.destroy();
-        } catch {
-          // ignore
-        }
-        playerRef.current = null;
-      }
-
-      setPlayerReady(false);
-
-      const player = new YT.Player(containerId, {
-        width: '100%',
-        height: '100%',
-        playerVars: {
-          listType: 'playlist',
-          list: playlistId,
-          index: playlistIndex,
-          start: startSec > 0 ? startSec : undefined,
-          rel: 0,
-          modestbranding: 1,
-          hl: 'he',
-          origin: typeof window !== 'undefined' ? window.location.origin : undefined,
-        },
-        events: {
-          onReady: (event) => {
-            if (destroyed) return;
-            setPlayerReady(true);
-            if (startSec > 0) {
-              try {
-                event.target.cuePlaylist({
-                  list: playlistId,
-                  listType: 'playlist',
-                  index: playlistIndex,
-                  startSeconds: startSec,
-                });
-              } catch {
-                // fallback handled by playerVars.start
-              }
-            }
-          },
-          onStateChange: (event) => {
-            if (destroyed) return;
-            const state = event.data;
-            if (state === YT.PlayerState.PLAYING) {
-              setIsPlaying(true);
-              if (pendingSeekRef.current > 2) {
-                try {
-                  const cur = event.target.getCurrentTime();
-                  if (cur < 2) {
-                    event.target.seekTo(pendingSeekRef.current, true);
+      try {
+        const player = new YT.Player(iframeId, {
+          events: {
+            onStateChange: (event) => {
+              if (destroyed) return;
+              const state = event.data;
+              if (state === YT.PlayerState.PLAYING) {
+                setIsPlaying(true);
+                if (pendingSeekRef.current > 2) {
+                  try {
+                    const cur = event.target.getCurrentTime();
+                    if (cur < 2) {
+                      event.target.seekTo(pendingSeekRef.current, true);
+                    }
+                  } catch {
+                    // ignore
                   }
-                } catch {
-                  // ignore
+                  pendingSeekRef.current = 0;
                 }
-                pendingSeekRef.current = 0;
+              } else if (
+                state === YT.PlayerState.PAUSED ||
+                state === YT.PlayerState.ENDED
+              ) {
+                setIsPlaying(false);
+                flushTimestampNow();
               }
-            } else if (state === YT.PlayerState.PAUSED) {
-              setIsPlaying(false);
-              flushTimestampNow();
-            } else if (state === YT.PlayerState.ENDED) {
-              setIsPlaying(false);
-              flushTimestampNow();
-            }
+            },
           },
-        },
-      });
-
-      playerRef.current = player;
+        });
+        playerRef.current = player;
+      } catch {
+        // Iframe still plays natively even if postMessage bridge is restricted
+      }
     });
 
     return () => {
@@ -325,9 +288,7 @@ export function YouTubeSyncedPlayer({
       if (playerRef.current) {
         try {
           const cur = Math.floor(playerRef.current.getCurrentTime() || 0);
-          if (cur > 0) {
-            flushTimestampNow(cur);
-          }
+          if (cur > 0) flushTimestampNow(cur);
           playerRef.current.destroy();
         } catch {
           // ignore
@@ -335,9 +296,9 @@ export function YouTubeSyncedPlayer({
         playerRef.current = null;
       }
     };
-  }, [activeTrack?.playlistId, activeSegment?.playlistIndex, containerId, flushTimestampNow]);
+  }, [embedSrc, iframeId, flushTimestampNow]);
 
-  // Periodic sync every 10 seconds while playing + UI clock every 1 second
+  // Periodic 10s timestamp sync while playing
   useEffect(() => {
     if (!isPlaying) return;
     let tick = 0;
@@ -386,27 +347,21 @@ export function YouTubeSyncedPlayer({
     }
   };
 
+  const externalYouTubeUrl =
+    activeTrack?.playlistUrl ||
+    (activeTrack?.playlistId
+      ? `https://www.youtube.com/playlist?list=${activeTrack.playlistId}`
+      : undefined);
+
   if (playableTracks.length === 0 && externalTracks.length === 0) {
-    return (
-      <div className="rounded-2xl border border-amber-500/30 bg-amber-500/8 dark:bg-amber-950/20 p-5 flex items-start gap-3">
-        <AlertCircle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <h3 className="font-bold text-sm text-slate-900 dark:text-white">
-            יחידת תיאוריה / השלמת פער ייעודית (ללא הרצאת וידאו משויכת)
-          </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            יחידה זו ({unit.id}) בנויה לכיסוי ממוקד של נושא סילבוס שלא מופיע בפלייליסטים המצולמים
-            או כיחידת גשר קצרה. למד את התקציר המתמטי והדוגמה הפתורה להלן ועבור לתרגול המדורג.
-          </p>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1A33] overflow-hidden shadow-sm">
-      {/* Track Switcher Bar (Lecture <-> Recitation 1-click toggle) */}
-      <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/80 dark:bg-[#091326]">
+    <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+      {/* Top Video Controls Bar */}
+      <div className="p-4 border-b border-slate-200 bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-3">
+        {/* Track Switcher (Lecture / Recitation) */}
         <div className="flex flex-wrap items-center gap-2">
           {playableTracks.map((track, idx) => {
             const isSelected = idx === activeTrackIdx;
@@ -415,10 +370,10 @@ export function YouTubeSyncedPlayer({
                 key={track.id}
                 type="button"
                 onClick={() => handleSelectTrack(idx)}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-gradient-to-l from-amber-400 to-yellow-500 text-slate-950 shadow-sm'
-                    : 'bg-white dark:bg-[#0D1A33] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-amber-400/50'
+                    ? 'bg-blue-700 text-white shadow-xs'
+                    : 'bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 hover:text-blue-800 hover:border-blue-200'
                 }`}
               >
                 {track.kind === 'lecture' ? (
@@ -427,86 +382,81 @@ export function YouTubeSyncedPlayer({
                   <Users className="w-4 h-4" />
                 )}
                 <span>{track.kindLabelHe}:</span>
-                <span className="font-semibold">{track.instructor}</span>
+                <span className="font-medium">{track.instructor}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Synced Timestamp Telemetry */}
-        {activeTrack && (
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-200/70 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono">
-              <Radio className={`w-3.5 h-3.5 ${isPlaying ? 'text-rose-500 animate-pulse' : 'text-cyan-500'}`} />
-              <span dir="ltr">{formatSecondsMMSS(currentSeconds)}</span>
-            </span>
-
+        {/* Prominent External YouTube Button + Timestamp Controls */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          {activeTrack && (
             <button
               type="button"
               onClick={() => flushTimestampNow()}
-              title="שמור את השנייה הנוכחית לענן (ee_user_state)"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-semibold transition-colors cursor-pointer"
+              title="שמור את הדקה הנוכחית בסרטון"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 font-semibold transition-colors cursor-pointer"
             >
-              <BookmarkCheck className="w-3.5 h-3.5" />
-              <span>שמור זמן</span>
+              <BookmarkCheck className="w-3.5 h-3.5 text-emerald-700" />
+              <span>שמור מיקום ({formatSecondsMMSS(currentSeconds)})</span>
             </button>
+          )}
 
-            {userState.last_atomic_unit_id === unit.id && userState.video_timestamp_seconds > 5 && (
-              <button
-                type="button"
-                onClick={handleResumeSavedSeek}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 font-semibold transition-colors cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>קפוץ ל-{formatSecondsMMSS(userState.video_timestamp_seconds)}</span>
-              </button>
-            )}
+          {userState.last_atomic_unit_id === unit.id && userState.video_timestamp_seconds > 5 && (
+            <button
+              type="button"
+              onClick={handleResumeSavedSeek}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100/70 font-semibold transition-colors cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>חזור ל-{formatSecondsMMSS(userState.video_timestamp_seconds)}</span>
+            </button>
+          )}
 
-            {activeTrack.playlistUrl && (
-              <a
-                href={activeTrack.playlistUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors"
-              >
-                <span>YouTube</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
-          </div>
-        )}
+          {externalYouTubeUrl && (
+            <a
+              href={externalYouTubeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold transition-colors"
+            >
+              <span>פתח סרטון ב-YouTube בחלון חדש</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
+        </div>
       </div>
 
-      {/* Main YouTube IFrame Embed */}
-      {activeTrack && activeSegment && (
+      {/* Bulletproof Immediate YouTube IFrame */}
+      {activeTrack && activeSegment && embedSrc && (
         <>
-          <div className="relative aspect-video w-full bg-[#050B16]">
-            <div id={containerId} className="w-full h-full" />
-            {!playerReady && (
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center bg-[#060E1F]/90 text-slate-300 gap-2">
-                <Video className="w-8 h-8 text-amber-400 animate-pulse" />
-                <span className="text-xs font-medium">
-                  טוען נגן YouTube מסונכרן ({activeTrack.instructor} · {activeSegment.label})...
-                </span>
-              </div>
-            )}
+          <div className="relative aspect-video w-full bg-slate-900">
+            <iframe
+              key={`${activeTrack.playlistId}-${activeSegment.playlistIndex}`}
+              id={iframeId}
+              src={embedSrc}
+              title={`${activeTrack.instructor} — ${activeSegment.label}`}
+              className="w-full h-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+            />
           </div>
 
-          {/* Segment Chips & Pedagogical Note */}
-          <div className="p-4 space-y-3 bg-slate-50/50 dark:bg-[#091326]/60">
+          {/* Lecture Segment Picker & Note */}
+          <div className="p-4 space-y-3 bg-[#F8FAFC] border-t border-slate-200">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-slate-600 dark:text-slate-300 ml-1">
-                שיעורים ממופים ליחידה:
+              <span className="text-xs font-bold text-slate-600 ml-1">
+                שיעורים מומלצים בפלייליסט:
               </span>
               {activeTrack.segments.map((seg, idx) => (
                 <button
                   key={`${activeTrack.id}-${seg.playlistIndex}-${idx}`}
                   type="button"
                   onClick={() => handleSelectSegment(idx)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     idx === activeSegmentIdx
-                      ? 'bg-sky-600 text-white shadow-sm'
-                      : 'bg-white dark:bg-[#0D1A33] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-sky-400'
+                      ? 'bg-blue-700 text-white shadow-xs'
+                      : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-blue-800'
                   }`}
                 >
                   <Play className="w-3 h-3 fill-current" />
@@ -514,35 +464,32 @@ export function YouTubeSyncedPlayer({
                 </button>
               ))}
 
-              {lastSyncedAtSec !== null && (
-                <span className="mr-auto text-[11px] text-emerald-700 dark:text-emerald-300">
-                  סנכרון אוטומטי פעיל (נשמר: {formatSecondsMMSS(lastSyncedAtSec)})
+              {lastSyncedAtSec !== null && lastSyncedAtSec > 0 && (
+                <span className="mr-auto text-xs text-emerald-700 font-medium">
+                  מיקום אחרון שנשמר: {formatSecondsMMSS(lastSyncedAtSec)}
                 </span>
               )}
             </div>
 
             {activeTrack.note && (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
-                <span>
-                  <strong>הערת סדר פדגוגי מאומתת:</strong> {activeTrack.note}
-                </span>
+              <div className="rounded-xl border border-blue-200/80 bg-blue-50/60 px-3.5 py-2.5 text-xs text-slate-700 flex items-start gap-2">
+                <Info className="w-4 h-4 shrink-0 mt-0.5 text-blue-700" />
+                <span>{activeTrack.note}</span>
               </div>
             )}
           </div>
         </>
       )}
 
-      {/* External interactive platform links (e.g., Campus IL for CS C) */}
+      {/* Optional Campus IL Link for CS C */}
       {externalTracks.length > 0 && (
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-emerald-500/[0.06] flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 border-t border-slate-200 bg-emerald-50/60 flex flex-wrap items-center justify-between gap-3">
           {externalTracks.map((ext) => (
             <div key={ext.id} className="flex flex-wrap items-center justify-between gap-3 w-full">
-              <div className="text-xs text-slate-700 dark:text-slate-200">
-                <strong className="text-emerald-700 dark:text-emerald-300">{ext.kindLabelHe}:</strong>{' '}
-                {ext.instructor}
+              <div className="text-xs text-slate-700">
+                <strong className="text-emerald-800">{ext.kindLabelHe}:</strong> {ext.instructor}
                 {ext.weeks && ext.weeks.length > 0 && (
-                  <span className="mr-2 font-mono text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+                  <span className="mr-2 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
                     שבועות {ext.weeks.join(', ')}
                   </span>
                 )}
@@ -552,7 +499,7 @@ export function YouTubeSyncedPlayer({
                   href={ext.externalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition-colors"
                 >
                   <span>פתח תרגול אינטראקטיבי בקמפוס IL</span>
                   <ExternalLink className="w-3.5 h-3.5" />

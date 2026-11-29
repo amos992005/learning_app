@@ -4,27 +4,119 @@
 -- ============================================================================
 
 -- Seed: ee_atomic_units (CALC-01..10)
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CALC-01-U1', 'CALC-01', 1, 'אקסיומות R, ערך מוחלט ואי-שוויונים', '### שדה המספרים הממשיים וערך מוחלט
-$\mathbb{R}$ הוא שדה סדור ושלם. סביבת $\delta$ של $a$ היא $(a-\delta, a+\delta) = \{x : |x-a| < \delta\}$.
-- תכונת ארכימדס: לכל $x \in \mathbb{R}$ קיים $n \in \mathbb{N}$ כך ש-$n > x$.
-- צפיפות $\mathbb{Q}$ ו-$\mathbb{R}\setminus\mathbb{Q}$ ב-$\mathbb{R}$: בין כל שני ממשיים שונים יש רציונלי ואי-רציונלי.', '**דוגמה פתורה:** מצא את כל $x \in \mathbb{R}$ המקיימים $|2x - 3| < |x + 1|$.
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CALC-01-U1', 'CALC-01', 1, 'אקסיומות R, ערך מוחלט ואי-שוויונים', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+חדו"א 1ת'' בונה מחדש ובצורה מדויקת את כל מה שהשתמשת בו בתיכון (גבולות, נגזרות ואינטגרלים). בשיעור הראשון מוודאים שאנחנו מבינים היטב את **ציר המספרים הממשיים $\mathbb{R}$**: מהי "סביבה" של נקודה, למה אין מספר טבעי הכי גדול (תכונת ארכימדס), ולמה בין כל שני מספרים קרובים ככל שנרצה מסתתרים אינסוף מספרים רציונליים ואי-רציונליים.
 
-נעלה בריבוע (שני האגפים אי-שליליים): $(2x-3)^2 < (x+1)^2 \iff 4x^2 - 12x + 9 < x^2 + 2x + 1 \iff 3x^2 - 14x + 8 < 0 \iff (3x-2)(x-4) < 0 \iff x \in \left(\frac{2}{3}, 4\right)$.', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[1,2],"note":"ממשיים וערך מוחלט"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[1,2],"note":"תרגול אי-שוויונים וערך מוחלט"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CALC-01-U2', 'CALC-01', 2, 'חסמים, סופרימום (sup), אינפימום (inf) ואקסיומת השלמות', '### סופרימום ואינפימום
-**אקסיומת השלמות:** לכל קבוצה לא ריקה $A \subseteq \mathbb{R}$ החסומה מלעיל קיים חסם עליון מינימלי $M = \sup A$.
-- **אפיון $\varepsilon$ של $\sup A$:** $M = \sup A \iff$ (1) $\forall a \in A,\; a \le M$, וגם (2) $\forall \varepsilon > 0\; \exists a \in A,\; M - \varepsilon < a$.
-- **הבדל ממקסימום:** $\max A$ קיים רק אם $\sup A \in A$.', '**דוגמה פתורה:** הוכח כי עבור $A = \left\{1 - \frac{1}{n} : n \in \mathbb{N}\right\}$, מתקיים $\sup A = 1$ ואין מקסימום.
+---
 
-1. לכל $n \ge 1$, $1 - \frac{1}{n} < 1$, לכן $1$ חסם מלעיל (ו-$1 \notin A$ לכן אין מקסימום).
-2. לכל $\varepsilon > 0$, מתכונת ארכימדס קיים $n \in \mathbb{N}$ כך ש-$n > \frac{1}{\varepsilon} \implies \frac{1}{n} < \varepsilon \implies 1 - \varepsilon < 1 - \frac{1}{n} \in A$. לכן $\sup A = 1$. $\blacksquare$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[3,4],"note":"חסמים, סופרימום, אינפימום ופונקציה חסומה"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[3,4],"note":"תרגול הוכחות sup/inf"}]'::jsonb, 50, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CALC-01-U3', 'CALC-01', 3, 'פונקציות: מונוטוניות, חסימות, חח"ע, על והפיכות', '### תכונות יסוד של פונקציות ממשיות
-- פונקציה $f: D \to \mathbb{R}$ **חסומה** אם $\exists M > 0\; \forall x \in D,\; |f(x)| \le M$.
-- **מונוטוניות ממש גוררת חח"ע:** אם $f$ עולה ממש (או יורדת ממש), אז היא חח"ע והפיכה על תמונתה, והופכיתה מונוטונית מאותו סוג.
-- פונקציה זוגית ($f(-x)=f(x)$) ואי-זוגית ($f(-x)=-f(x)$); כל פונקציה על תחום סימטרי מתפרקת יחידה לסכום זוגית ואי-זוגית.', '**דוגמה פתורה:** הוכח כי $f(x) = e^x - e^{-x}$ ($2\sinh x$) הפיכה מ-$\mathbb{R}$ ל-$\mathbb{R}$ ומצא את $f^{-1}(y)$.
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
 
-1. $e^x$ עולה ממש ו-$-e^{-x}$ עולה ממש ← סכומן עולה ממש ← חח"ע.
-2. נפתור $y = e^x - e^{-x}$: נציב $t = e^x > 0 \implies t^2 - yt - 1 = 0 \implies t = \frac{y + \sqrt{y^2+4}}{2}$ (השורש החיובי היחיד!).
-3. לכן $f^{-1}(y) = \ln\left(\frac{y + \sqrt{y^2+4}}{2}\right)$ מוגדר לכל $y \in \mathbb{R}$, ולכן $f$ גם על.', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[4,5],"note":"פונקציות, חח\"ע, על והפיכות"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[5],"note":"תרגול פונקציות הפוכות ומונוטוניות"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $(a - \delta, a + \delta)$ | "סביבת דלתא של $a$" | כל המספרים במרחק קטן מ-$\delta$ מהנקודה $a$, כלומר $|x - a| < \delta$ | סביבת $0.1$ של $3$ היא $(2.9, 3.1)$ |
+| תכונת ארכימדס | — | לכל מספר ממשי $x$ (גדול ככל שיהיה), יש מספר טבעי $n$ שגדול ממנו | ל-$x = 1000.7$, קח $n = 1001$ |
+| צפיפות $\mathbb{Q}$ ב-$\mathbb{R}$ | — | בין כל שני מספרים ממשיים $a < b$ קיים לפחות שבר אחד $q \in \mathbb{Q}$ | בין $1.41$ ל-$1.42$ יש את $1.415 = \frac{283}{200}$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+1. **איך תכונת ארכימדס משמשת אותנו בכל הוכחות הגבול?**
+   הגרסה הכי שימושית שלה היא הפוכה: לכל מספר חיובי קטן $\varepsilon > 0$ (כמו $0.00001$), קיים מספר טבעי $n \in \mathbb{N}$ גדול מספיק כך ש:
+   $$\frac{1}{n} < \varepsilon$$
+   (פשוט בוחרים $n > \frac{1}{\varepsilon}$!).
+2. **שיטת העלאה בריבוע באי-שוויונות עם ערך מוחלט:**
+   מכיוון ש-$|u| \ge 0$ ו-$|v| \ge 0$ תמיד אי-שליליים, מתקיים $|u| < |v| \iff u^2 < v^2$. זה חוסך פיצול ל-4 מקרים של פלוס ומינוס!', '**שאלה:** מצא את כל המספרים הממשיים $x \in \mathbb{R}$ המקיימים $|2x - 3| < |x + 1|$.
+
+**שלב 1 — למה מותר להעלות בריבוע בלי חשש?**
+שני אגפי האי-שוויון הם ערכים מוחלטים, ולכן שניהם $\ge 0$. עבור מספרים אי-שליליים, העלאה בריבוע שומרת על כיוון האי-שוויון (ו-$|u|^2 = u^2$).
+
+**שלב 2 — פתיחת סוגריים ואיסוף לצד אחד:**
+$$(2x - 3)^2 < (x + 1)^2$$
+$$4x^2 - 12x + 9 < x^2 + 2x + 1$$
+$$3x^2 - 14x + 8 < 0$$
+
+**שלב 3 — מציאת שורשי הפרבולה וסימן:**
+לפי נוסחת השורשים (או טרינום): $3x^2 - 14x + 8 = (3x - 2)(x - 4)$.
+הפרבולה "מחייכת" (מקדם $x^2$ חיובי) ולכן היא שלילית **בין** שני השורשים $x_1 = \frac{2}{3}$ ו-$x_2 = 4$.
+
+**תשובה סופית:** $x \in \left(\frac{2}{3}, 4\right)$. *בדיקה מהירה:* נציב $x = 1$: $|2 - 3| = 1 < |1 + 1| = 2$ ✓! $\blacksquare$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[1,2],"note":"ממשיים וערך מוחלט"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[1,2],"note":"תרגול אי-שוויונים וערך מוחלט"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CALC-01-U2', 'CALC-01', 2, 'חסמים, סופרימום (sup), אינפימום (inf) ואקסיומת השלמות', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+אם נסתכל על הקטע הפתוח $(0, 1)$, מהו המספר **הכי גדול** שנמצא בתוכו? אין כזה! כי על כל $0.999$ שתגיד, תמיד יש $0.9999$ שגדול ממנו ועדיין קטן מ-$1$. אבל ברור לכולנו שהמספר $1$ הוא "התקרה הצמודה ביותר" של הקבוצה הזו! לתקרה הצמודה ביותר הזו קוראים **סופרימום ($\sup$)**, ולרצפה הצמודה ביותר קוראים **אינפימום ($\inf$)**.
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| חסם מלעיל | "תקרה" של קבוצה $A$ | כל מספר $U$ שגדול או שווה לכל האיברים ב-$A$ | ל-$(0,1)$, גם $1$, גם $5$ וגם $100$ הם חסמים מלעיל |
+| $\sup A$ | "סופרימום של $A$" | חסם מלעיל **הכי קטן** (התקרה הכי צמודה שאפשר) | $\sup(0, 1) = 1$ (למרות ש-$1 \notin (0,1)$!) |
+| $\inf A$ | "אינפימום של $A$" | חסם מלרע **הכי גדול** (הרצפה הכי צמודה שאפשר) | $\inf(0, 1) = 0$ |
+| $\max A$ | "מקסימום של $A$" | האיבר הכי גדול **שבאמת שייך לקבוצה** $A$ | ל-$[0, 1]$ יש $\max = 1$; ל-$(0, 1)$ **אין** מקסימום |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+#### 1. איך מוכיחים ש-$M = \sup A$? (המבחן הדו-שלבי!)
+כדי להוכיח שמספר $M$ הוא אכן הסופרימום של קבוצה $A$, תמיד בודקים **בדיוק שני תנאים**:
+1. **$M$ הוא באמת תקרה (חסם מלעיל):** לכל $a \in A$, מתקיים $a \le M$.
+2. **אי אפשר להוריד את התקרה אפילו בטיפ-טיפה ($\varepsilon$):** לכל $\varepsilon > 0$ שתנסה להוריד מ-$M$ (כלומר $M - \varepsilon$), תמיד נצליח למצוא איבר $a \in A$ שכבר גבוה ממנה: $M - \varepsilon < a$.
+
+#### 2. אקסיומת השלמות של $\mathbb{R}$
+כל קבוצה לא ריקה של מספרים ממשיים שיש לה איזושהי תקרה — יש לה **תמיד** סופרימום ב-$\mathbb{R}$. (ב-$\mathbb{Q}$ זה לא עובד: לקבוצה $\{q \in \mathbb{Q} : q^2 < 2\}$ התקרה הצמודה היא $\sqrt{2}$ שאינו רציונלי!)', '**שאלה:** נתונה הקבוצה $A = \left\{1 - \frac{1}{n} : n \in \mathbb{N}\right\} = \left\{0, \frac{1}{2}, \frac{2}{3}, \frac{3}{4}, \dots\right\}$.
+הוכח ש-$\sup A = 1$, והסבר מדוע אין לקבוצה מקסימום.
+
+**שלב 1 — הוכחה ש-$1$ הוא חסם מלעיל (תנאי 1):**
+לכל מספר טבעי $n \ge 1$, השבר $\frac{1}{n}$ הוא חיובי ממש ($\frac{1}{n} > 0$). לכן:
+$$1 - \frac{1}{n} < 1$$
+כלומר כל איברי $A$ קטנים ממש מ-$1$, ולכן $1$ הוא חסם מלעיל (ובנוסף, $1 \notin A$, כי אם $1 - \frac{1}{n} = 1$ אז $\frac{1}{n} = 0$, בלתי אפשרי — לכן אין מקסימום!).
+
+**שלב 2 — הוכחה שאי אפשר להוריד את התקרה אפילו ב-$\varepsilon$ (תנאי 2):**
+יהי $\varepsilon > 0$ כלשהו. המטרה שלנו היא למצוא $n \in \mathbb{N}$ כך שהאיבר $1 - \frac{1}{n}$ גדול מ-$1 - \varepsilon$.
+- נפתח על דף טיוטה מה אנחנו צריכים: $1 - \frac{1}{n} > 1 - \varepsilon \iff \frac{1}{n} < \varepsilon \iff n > \frac{1}{\varepsilon}$.
+- כעת נכתוב את ההוכחה הנקייה: לפי **תכונת ארכימדס**, עבור המספר הממשי $\frac{1}{\varepsilon}$ קיים מספר טבעי $n \in \mathbb{N}$ כך ש-$n > \frac{1}{\varepsilon}$.
+- מכאן $\frac{1}{n} < \varepsilon$, ולכן האיבר $a = 1 - \frac{1}{n} \in A$ מקיים $1 - \varepsilon < 1 - \frac{1}{n}$.
+
+**מסקנה:** שני התנאים התקיימו, ולכן $\sup A = 1$. $\blacksquare$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[3,4],"note":"חסמים, סופרימום, אינפימום ופונקציה חסומה"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[3,4],"note":"תרגול הוכחות sup/inf"}]'::jsonb, 50, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CALC-01-U3', 'CALC-01', 3, 'פונקציות: מונוטוניות, חסימות, חח"ע, על והפיכות', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+השיעור הזה מחבר ישירות את מה שלמדנו ב-`BRG-01-U3` (פונקציות חח"ע, על והפיכות) אל עולם הפונקציות הממשיות של חדו"א 1ת'': פונקציות חסומות, פונקציות מונוטוניות (עולות/יורדות) והדרך האלגברית למצוא פונקציה הפוכה.
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| המושג | איך קוראים/כותבים | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| פונקציה חסומה | $\exists M > 0\; \forall x,\; |f(x)| \le M$ | הגרף של הפונקציה כולו "כלוא" בין שני קווים אופקיים $-M$ ו-$+M$ | $\sin x$ חסומה ($M=1$); $x^2$ אינה חסומה |
+| עולה ממש | $x_1 < x_2 \implies f(x_1) < f(x_2)$ | כשזזים ימינה על ציר $x$, הגרף **תמיד** עולה למעלה | $e^x$, $\ln x$, $x^3$ |
+| פונקציה זוגית / אי-זוגית | $f(-x) = f(x)$ / $f(-x) = -f(x)$ | זוגית: סימטרית סביב ציר $y$; אי-זוגית: סימטרית סביב הראשית | $\cos x, x^2$ זוגיות; $\sin x, x^3$ אי-זוגיות |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+- **טריק מהיר להוכחת חח"ע:** אם פונקציה היא **עולה ממש** (או יורדת ממש), היא **אוטומטית חח"ע**! למה? כי אם $x_1 \neq x_2$, אז אחד מהם קטן מהשני (נגיד $x_1 < x_2$), ולכן $f(x_1) < f(x_2)$, אז בוודאות $f(x_1) \neq f(x_2)$!
+- **כלל חשוב על פונקציות מונוטוניות:** סכום של שתי פונקציות עולות ממש הוא תמיד עולה ממש.', '**שאלה:** הוכח שהפונקציה $f: \mathbb{R} \to \mathbb{R}$ המוגדרת ע"י $f(x) = e^x - e^{-x}$ היא הפיכה, ומצא נוסחה ל-$f^{-1}(y)$.
+
+**שלב 1 — הוכחה שהיא חח"ע בשורה אחת (בעזרת מונוטוניות):**
+- $e^x$ עולה ממש לכל $x$.
+- $e^{-x}$ יורדת ממש, ולכן עם מינוס לפניה, $-e^{-x}$ **עולה ממש**!
+- סכום שתי פונקציות עולות ממש ($e^x + (-e^{-x})$) הוא עולה ממש ← לכן $f$ **חח"ע** ✓.
+
+**שלב 2 — בידוד $x$ עבור כל $y \in \mathbb{R}$ (מוכיח גם שהיא "על" וגם מוצא את $f^{-1}$):**
+נתחיל מ-$y = e^x - e^{-x}$. נציב משתנה עזר $t = e^x$ (ונזכור שתמיד $t > 0$ ו-$e^{-x} = \frac{1}{t}$):
+$$y = t - \frac{1}{t}$$
+נכפול ב-$t$ (חיובי!) ונסדר למשוואה ריבועית ב-$t$:
+$$t^2 - y t - 1 = 0$$
+נפעיל נוסחת שורשים עבור הנעלם $t$ (כאשר $y$ מתפקד כפרמטר):
+$$t = \frac{y \pm \sqrt{y^2 + 4}}{2}$$
+שימו לב ש-$\sqrt{y^2 + 4} > \sqrt{y^2} = |y|$, ולכן השורש עם המינוס שלילי (פסול כי $t = e^x > 0$!), ואילו השורש עם הפלוס תמיד **חיובי ממש** לכל $y \in \mathbb{R}$!
+
+**שלב 3 — חזרה ל-$x$ ע"י $\ln$:**
+$$e^x = \frac{y + \sqrt{y^2 + 4}}{2} \implies x = f^{-1}(y) = \ln\left(\frac{y + \sqrt{y^2 + 4}}{2}\right)$$
+כיוון שלכל $y \in \mathbb{R}$ נמצא $x$ חוקי, $f$ היא גם **על** ולכן הפיכה. $\blacksquare$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[4,5],"note":"פונקציות, חח\"ע, על והפיכות"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[5],"note":"תרגול פונקציות הפוכות ומונוטוניות"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
 INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CALC-02-U1', 'CALC-02', 1, 'הגדרת הגבול לפי קושי (ε-δ), יחידות וחסומות מקומית', '### הגדרת קושי לגבול פונקציה
 $\lim_{x\to x_0} f(x) = L$ אם ורק אם:
 $$\forall \varepsilon > 0\; \exists \delta > 0\; \forall x \in D,\; \big(0 < |x - x_0| < \delta \implies |f(x) - L| < \varepsilon\big)$$

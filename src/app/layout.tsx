@@ -6,9 +6,9 @@ import { AppShell } from '@/components/layout/AppShell';
 import { withBasePath } from '@/lib/runtime/env';
 
 export const metadata: Metadata = {
-  title: 'Technion EE Prep OS — פלטפורמת הכנה להנדסת חשמל (ויטרבי)',
+  title: 'הכנה להנדסת חשמל · הטכניון — סמסטר א׳',
   description:
-    'מערכת למידה אישית לסמסטר א׳ בהנדסת חשמל בטכניון — מסלול חכם מבוסס DAG, מנוע 1-Click Atomic Resume, KaTeX, סנכרון YouTube ו-Google Drive.',
+    'פלטפורמת למידה מסודרת ובהירה להכנה לסמסטר א׳ בפקולטה להנדסת חשמל בטכניון — שיעורי וידאו, הסברים מאפס, תרגול מדורג וסימולטור מבחנים.',
   manifest: withBasePath('/manifest.webmanifest'),
   icons: {
     icon: [
@@ -19,13 +19,13 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'EE Prep OS',
+    statusBarStyle: 'default',
+    title: 'הכנה להנדסת חשמל',
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0B1528',
+  themeColor: '#F8FAFC',
   width: 'device-width',
   initialScale: 1,
 };
@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   const initialDataset = loadLocalCurriculumLock();
 
   return (
-    <html lang="he" dir="rtl" className="dark" suppressHydrationWarning>
+    <html lang="he" dir="rtl" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[var(--bg-canvas)] text-slate-900 dark:text-slate-100 antialiased selection:bg-amber-400/30 selection:text-amber-200">
+      <body className="min-h-screen bg-[#F8FAFC] text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
         <LearningOSProvider initialDataset={initialDataset}>
           <AppShell>{children}</AppShell>
         </LearningOSProvider>

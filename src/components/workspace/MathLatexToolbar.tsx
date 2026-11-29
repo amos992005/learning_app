@@ -13,16 +13,16 @@ const TOOLBAR_GROUPS: Record<'logic' | 'calc' | 'alg_phys', { nameHe: string; it
   logic: {
     nameHe: 'לוגיקה וקבוצות',
     items: [
-      { label: '∀', insert: '$\\forall $', title: 'לכל (forall)' },
-      { label: '∃', insert: '$\\exists $', title: 'קיים (exists)' },
-      { label: '⟹', insert: '$\\implies $', title: 'גורר (implies)' },
-      { label: '⟺', insert: '$\\iff $', title: 'אם ורק אם (iff)' },
+      { label: '∀', insert: '$\\forall $', title: 'לכל' },
+      { label: '∃', insert: '$\\exists $', title: 'קיים' },
+      { label: '⟹', insert: '$\\implies $', title: 'גורר' },
+      { label: '⟺', insert: '$\\iff $', title: 'אם ורק אם' },
       { label: '∈', insert: '$\\in $', title: 'שייך ל-' },
       { label: '⊆', insert: '$\\subseteq $', title: 'מוכל ב-' },
       { label: 'ℝ', insert: '$\\mathbb{R}$', title: 'ממשיים' },
       { label: 'ℂ', insert: '$\\mathbb{C}$', title: 'מרוכבים' },
       { label: 'ℕ', insert: '$\\mathbb{N}$', title: 'טבעיים' },
-      { label: '$$...$$', insert: '\n$$\n\n$$\n', title: 'בלוק משוואה ממורכז' },
+      { label: 'משוואה במרכז', insert: '\n$$\n\n$$\n', title: 'שורת משוואה ממורכזת' },
     ],
   },
   calc: {
@@ -32,10 +32,10 @@ const TOOLBAR_GROUPS: Record<'logic' | 'calc' | 'alg_phys', { nameHe: string; it
       { label: 'δ', insert: '$\\delta$', title: 'דלתא' },
       { label: 'lim x→x₀', insert: '$\\lim_{x \\to x_0} $', title: 'גבול פונקציה' },
       { label: 'lim n→∞', insert: '$\\lim_{n \\to \\infty} $', title: 'גבול סדרה' },
-      { label: 'sup', insert: '$\\sup $', title: 'סופרמום' },
+      { label: 'sup', insert: '$\\sup $', title: 'סופרימום' },
       { label: 'inf', insert: '$\\inf $', title: 'אינפימום' },
       { label: '∫ₐᵇ', insert: '$\\int_{a}^{b} f(x)\\,dx$', title: 'אינטגרל מסוים' },
-      { label: 'Σₙ₌₁^∞', insert: '$\\sum_{n=1}^{\\infty} $', title: 'טור אינסופי' },
+      { label: 'Σ', insert: '$\\sum_{n=1}^{\\infty} $', title: 'סכום / טור' },
       { label: 'd/dx', insert: '$\\frac{d}{dx}$', title: 'נגזרת' },
       { label: '∞', insert: '$\\infty$', title: 'אינסוף' },
       { label: 'a/b', insert: '$\\frac{a}{b}$', title: 'שבר' },
@@ -56,8 +56,8 @@ const TOOLBAR_GROUPS: Record<'logic' | 'calc' | 'alg_phys', { nameHe: string; it
       { label: 'r̂', insert: '$\\hat{r}$', title: 'וקטור יחידה רדיאלי' },
       { label: 'θ̂', insert: '$\\hat{\\theta}$', title: 'וקטור יחידה משיקי' },
       { label: 'ω', insert: '$\\omega$', title: 'מהירות זוויתית' },
-      { label: 'τ', insert: '$\\tau$', title: 'מומנט כוח (טאו)' },
-      { label: 'γ', insert: '$\\gamma$', title: 'פקטור לורנץ / ריסון' },
+      { label: 'τ', insert: '$\\tau$', title: 'מומנט כוח' },
+      { label: 'γ', insert: '$\\gamma$', title: 'גמא' },
       {
         label: 'מטריצה 2×2',
         insert: '\n$$\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix}$$\n',
@@ -78,14 +78,14 @@ interface MathLatexToolbarProps {
 }
 
 export function MathLatexToolbar({ onInsert }: MathLatexToolbarProps) {
-  const [group, setGroup] = useState<'logic' | 'calc' | 'alg_phys'>('calc');
+  const [group, setGroup] = useState<'logic' | 'calc' | 'alg_phys'>('logic');
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100/80 dark:bg-[#091326] p-2.5 space-y-2">
+    <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-3 space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-amber-300">
-          <Sigma className="w-4 h-4" />
-          <span>מקלדת מתמטית מהירה (Quick LaTeX Toolbar)</span>
+        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800">
+          <Sigma className="w-4 h-4 text-blue-700" />
+          <span>הוספת סימנים מתמטיים</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-1">
@@ -94,10 +94,10 @@ export function MathLatexToolbar({ onInsert }: MathLatexToolbarProps) {
               key={key}
               type="button"
               onClick={() => setGroup(key)}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 group === key
-                  ? 'bg-sky-600 text-white shadow-sm'
-                  : 'bg-white dark:bg-[#0D1A33] text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-sky-400'
+                  ? 'bg-blue-700 text-white'
+                  : 'bg-white text-slate-600 border border-slate-200 hover:border-blue-300 hover:text-blue-800'
               }`}
             >
               {TOOLBAR_GROUPS[key].nameHe}
@@ -113,7 +113,7 @@ export function MathLatexToolbar({ onInsert }: MathLatexToolbarProps) {
             type="button"
             title={item.title}
             onClick={() => onInsert(item.insert)}
-            className="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-white dark:bg-[#102140] text-slate-800 dark:text-cyan-200 border border-slate-200 dark:border-slate-700/90 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-[#17305c] transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-white text-slate-800 border border-slate-200 hover:border-blue-400 hover:bg-blue-50 hover:text-blue-900 transition-colors cursor-pointer"
           >
             {item.label}
           </button>

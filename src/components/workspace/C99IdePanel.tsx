@@ -24,7 +24,6 @@ const STANDARD_C99_TEMPLATE = `#include <stdio.h>
 #include <math.h>
 
 int main(void) {
-    /* Technion CS 02340117 — Standard C99 Template */
     int n = 0;
     if (scanf("%d", &n) != 1) {
         return 0;
@@ -75,7 +74,6 @@ export function C99IdePanel({
     const start = el.selectionStart;
     const end = el.selectionEnd;
 
-    // Tab inserts 4 spaces cleanly
     if (e.key === 'Tab') {
       e.preventDefault();
       const updated = `${code.slice(0, start)}    ${code.slice(end)}`;
@@ -86,7 +84,6 @@ export function C99IdePanel({
       return;
     }
 
-    // Enter preserves current line indentation (+4 spaces after '{')
     if (e.key === 'Enter') {
       e.preventDefault();
       const lineStart = code.lastIndexOf('\n', start - 1) + 1;
@@ -124,7 +121,7 @@ export function C99IdePanel({
         await onAutoGraded(data, code);
       }
     } catch (err) {
-      setApiError(err instanceof Error ? err.message : 'שגיאת תקשורת מול מהדר ה-GCC');
+      setApiError(err instanceof Error ? err.message : 'שגיאה בהרצת הקוד');
     } finally {
       setIsRunningCustom(false);
       setIsRunningTests(false);
@@ -132,19 +129,13 @@ export function C99IdePanel({
   };
 
   return (
-    <div className="rounded-2xl border border-emerald-500/30 bg-[#071122] text-slate-100 overflow-hidden shadow-lg">
-      {/* Top IDE Bar */}
-      <div className="px-4 py-3 bg-[#0B1931] border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+    <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+      {/* Clean Light Chrome Bar */}
+      <div className="px-4 py-3 bg-[#F8FAFC] border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Code2 className="w-4 h-4 text-emerald-400" />
-          <span className="font-bold text-xs sm:text-sm text-white">
-            סביבת פיתוח C99 חיה (Technion GCC Sandbox)
-          </span>
-          <span
-            dir="ltr"
-            className="hidden md:inline text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
-          >
-            gcc -std=c99 -O2 -Wall -Wextra -pedantic-errors -lm
+          <Code2 className="w-4 h-4 text-blue-700" />
+          <span className="font-bold text-xs sm:text-sm text-slate-900">
+            עורך קוד שפת C — הרצה ובדיקה חיה
           </span>
         </div>
 
@@ -153,7 +144,7 @@ export function C99IdePanel({
             <button
               type="button"
               onClick={() => onChangeCode(exercise.starter_code ?? '')}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>איפוס לקוד התחלתי</span>
@@ -162,20 +153,20 @@ export function C99IdePanel({
           <button
             type="button"
             onClick={() => onChangeCode(STANDARD_C99_TEMPLATE)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-slate-700 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-blue-50 text-blue-800 border border-slate-200 hover:border-blue-200 transition-colors cursor-pointer"
           >
             <FileCode2 className="w-3.5 h-3.5" />
-            <span>טען תבנית C99 תקנית</span>
+            <span>טען תבנית C</span>
           </button>
         </div>
       </div>
 
-      {/* Line-numbered Code Editor (Strict LTR) */}
-      <div className="relative flex bg-[#060E1C] border-b border-slate-800" dir="ltr">
+      {/* Crisp Code Editor (Strict LTR, clear light syntax-friendly paper surface) */}
+      <div className="relative flex bg-slate-900 border-b border-slate-200" dir="ltr">
         <div
           ref={gutterRef}
           aria-hidden
-          className="select-none w-12 py-4 pr-3 pl-2 text-right font-mono text-xs leading-6 text-slate-500 bg-[#081224] border-r border-slate-800/90 overflow-hidden shrink-0 max-h-[380px]"
+          className="select-none w-12 py-4 pr-3 pl-2 text-right font-mono text-xs leading-6 text-slate-500 bg-slate-950/60 border-r border-slate-800 overflow-hidden shrink-0 max-h-[360px]"
         >
           {Array.from({ length: lineCount }, (_, idx) => (
             <div key={idx}>{idx + 1}</div>
@@ -192,21 +183,18 @@ export function C99IdePanel({
           onScroll={syncScroll}
           onKeyDown={handleKeyDown}
           onChange={(e) => onChangeCode(e.target.value)}
-          rows={15}
-          placeholder={`#include <stdio.h>\n\nint main(void) {\n    /* Write your C99 solution here */\n    return 0;\n}`}
-          className="w-full h-[380px] resize-y py-4 px-4 font-mono text-[13px] leading-6 bg-transparent text-emerald-100 placeholder:text-slate-600 focus:outline-none tab-size-4"
+          rows={14}
+          placeholder={`#include <stdio.h>\n\nint main(void) {\n    /* כתוב כאן את פתרון שפת C שלך */\n    return 0;\n}`}
+          className="w-full h-[360px] resize-y py-4 px-4 font-mono text-[13.5px] leading-6 bg-transparent text-slate-100 placeholder:text-slate-500 focus:outline-none tab-size-4"
         />
       </div>
 
-      {/* Action Controls + Custom Stdin */}
-      <div className="p-4 bg-[#0A162B] space-y-3">
+      {/* Run Controls & Stdin */}
+      <div className="p-4 bg-[#F8FAFC] space-y-4">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 items-end">
           <div className="lg:col-span-2 space-y-1">
-            <label className="text-[11px] font-bold text-slate-300 flex items-center justify-between">
-              <span>קלט חופשי להרצה (Custom stdin):</span>
-              <span className="font-mono text-slate-500" dir="ltr">
-                Timeout: 3000ms
-              </span>
+            <label className="text-xs font-semibold text-slate-700 block">
+              קלט לבדיקה עצמית (אופציונלי):
             </label>
             <textarea
               dir="ltr"
@@ -214,7 +202,7 @@ export function C99IdePanel({
               onChange={(e) => setCustomStdin(e.target.value)}
               rows={2}
               placeholder="48 18"
-              className="w-full rounded-xl px-3 py-2 font-mono text-xs bg-[#060E1C] border border-slate-700/80 text-cyan-100 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-cyan-400/40"
+              className="w-full rounded-xl px-3 py-2 font-mono text-xs bg-white border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600"
             />
           </div>
 
@@ -223,14 +211,14 @@ export function C99IdePanel({
               type="button"
               disabled={isRunningCustom || isRunningTests || !code.trim()}
               onClick={() => void executeRunner('run_custom')}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition-colors disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition-colors disabled:opacity-50 cursor-pointer"
             >
               {isRunningCustom ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin text-blue-700" />
               ) : (
-                <Play className="w-4 h-4 fill-slate-950" />
+                <Play className="w-3.5 h-3.5 text-blue-700 fill-blue-700" />
               )}
-              <span>▶ הרץ קוד (Custom Input)</span>
+              <span>הרץ עם קלט עצמי</span>
             </button>
 
             {hasTests && (
@@ -238,188 +226,166 @@ export function C99IdePanel({
                 type="button"
                 disabled={isRunningCustom || isRunningTests || !code.trim()}
                 onClick={() => void executeRunner('run_tests')}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-l from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 shadow-md shadow-emerald-500/20 transition-colors disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-xs transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {isRunningTests ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   <ShieldCheck className="w-4 h-4" />
                 )}
-                <span>✓ הגש לבדיקת טסטים (Auto-Grader)</span>
+                <span>בדוק פתרון מול טסטים</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* API Error */}
         {apiError && (
-          <div className="rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200">
+          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
             {apiError}
           </div>
         )}
 
-        {/* Terminal & Auto-Grader Output */}
         {runnerResult && (
-          <div className="space-y-3 pt-2 border-t border-slate-800">
-            {/* Compiler Status Banner */}
+          <div className="space-y-3 pt-3 border-t border-slate-200">
+            {/* Compiler Banner */}
             <div
               className={`rounded-xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs ${
                 runnerResult.compileSuccess
-                  ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-200'
-                  : 'border-rose-500/40 bg-rose-500/15 text-rose-200'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                  : 'border-rose-200 bg-rose-50 text-rose-900'
               }`}
             >
               <div className="flex items-center gap-2 font-bold">
                 <Terminal className="w-4 h-4" />
                 <span>
                   {runnerResult.compileSuccess
-                    ? 'קומפילציית GCC הצליחה (0 שגיאות)'
-                    : 'שגיאת קומפילציה ב-GCC — תקן את השגיאות להלן'}
+                    ? 'הקוד התקמפל בהצלחה (0 שגיאות)'
+                    : 'נמצאה שגיאת קומפילציה — תקן את השגיאה למטה'}
                 </span>
               </div>
-              <span className="font-mono text-[11px] opacity-85" dir="ltr">
-                {runnerResult.compilerName ? `${runnerResult.compilerName} · ` : ''}
-                compile: {runnerResult.compileTimeMs}ms
-                {typeof runnerResult.executionTimeMs === 'number'
-                  ? ` · run: ${runnerResult.executionTimeMs}ms`
-                  : ''}
+              <span className="font-mono text-[11px] opacity-80" dir="ltr">
+                {runnerResult.compileTimeMs}ms
               </span>
             </div>
 
-            {/* GCC Warnings / Errors */}
             {runnerResult.compilerOutput && (
-              <div className="rounded-xl border border-amber-500/30 bg-[#050B16] p-3">
-                <div className="text-[11px] font-bold text-amber-300 mb-1.5">
-                  פלט מהדר GCC (Warnings / Errors):
-                </div>
+              <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3">
+                <div className="text-xs font-bold text-amber-900 mb-1">הודעות מהדר:</div>
                 <pre
                   dir="ltr"
-                  className="text-left font-mono text-xs text-amber-100 whitespace-pre-wrap overflow-x-auto"
+                  className="text-left font-mono text-xs text-slate-800 whitespace-pre-wrap overflow-x-auto"
                 >
                   {runnerResult.compilerOutput}
                 </pre>
               </div>
             )}
 
-            {/* Custom Run Output */}
             {runnerResult.mode === 'run_custom' && runnerResult.compileSuccess && (
-              <div className="rounded-xl border border-slate-700/80 bg-[#050B16] p-3.5 space-y-2">
-                <div className="flex items-center justify-between text-[11px] text-slate-400">
-                  <span className="font-bold text-cyan-300">פלט תוכנית (stdout):</span>
+              <div className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2">
+                <div className="flex items-center justify-between text-xs text-slate-500">
+                  <span className="font-bold text-slate-800">פלט התוכנית:</span>
                   <span className="font-mono" dir="ltr">
-                    exitCode={String(runnerResult.exitCode ?? '?')} · {runnerResult.executionTimeMs}ms
+                    {runnerResult.executionTimeMs}ms
                   </span>
                 </div>
                 <pre
                   dir="ltr"
-                  className="text-left font-mono text-xs text-slate-100 whitespace-pre-wrap overflow-x-auto min-h-[28px]"
+                  className="text-left font-mono text-xs text-slate-900 bg-[#F8FAFC] p-2.5 rounded-lg whitespace-pre-wrap overflow-x-auto min-h-[28px]"
                 >
                   {runnerResult.stdout || '(פלט ריק)'}
                 </pre>
                 {runnerResult.stderr && (
-                  <div className="pt-2 border-t border-slate-800">
-                    <div className="text-[11px] font-bold text-rose-300 mb-1">stderr:</div>
-                    <pre
-                      dir="ltr"
-                      className="text-left font-mono text-xs text-rose-200 whitespace-pre-wrap"
-                    >
-                      {runnerResult.stderr}
-                    </pre>
-                  </div>
+                  <pre
+                    dir="ltr"
+                    className="text-left font-mono text-xs text-rose-700 bg-rose-50 p-2.5 rounded-lg whitespace-pre-wrap"
+                  >
+                    {runnerResult.stderr}
+                  </pre>
                 )}
               </div>
             )}
 
-            {/* Auto-Grader Test Matrix */}
             {runnerResult.mode === 'run_tests' && runnerResult.testResults && (
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 <div
                   className={`rounded-xl border p-3.5 flex flex-wrap items-center justify-between gap-2 ${
                     runnerResult.passed
-                      ? 'border-emerald-500/50 bg-emerald-500/15'
-                      : 'border-amber-500/40 bg-amber-500/10'
+                      ? 'border-emerald-200 bg-emerald-50'
+                      : 'border-amber-200 bg-amber-50'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     {runnerResult.passed ? (
-                      <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                      <CheckCircle2 className="w-5 h-5 text-emerald-700" />
                     ) : (
-                      <XCircle className="w-5 h-5 text-amber-400" />
+                      <XCircle className="w-5 h-5 text-amber-700" />
                     )}
                     <div>
-                      <div className="font-extrabold text-sm text-white">
-                        תוצאת Auto-Grader: {runnerResult.passedCount}/{runnerResult.totalCount}{' '}
-                        טסטים עברו ({runnerResult.score}/100)
+                      <div className="font-bold text-sm text-slate-900">
+                        עברו {runnerResult.passedCount} מתוך {runnerResult.totalCount} מקרי בדיקה ({runnerResult.score}/100)
                       </div>
-                      <div className="text-[11px] text-slate-300">
+                      <div className="text-xs text-slate-600">
                         {runnerResult.passed
-                          ? 'כל הטסטים עברו ב-100%! ההגשה נשמרה ב-ee_submissions וה-Tier המתאים סומן אוטומטית כהושלם.'
-                          : 'ההגשה נשמרה בהיסטוריה. בדוק את טבלת ההשוואה למטה ותקן את מקרי הקצה.'}
+                          ? 'כל הבדיקות עברו בהצלחה!'
+                          : 'השווה בין הפלט המצופה לפלט שהתקבל בטבלה למטה.'}
                       </div>
                     </div>
                   </div>
-                  <span className="font-mono text-xl font-black text-white">
+                  <span className="font-mono text-xl font-extrabold text-slate-900">
                     {runnerResult.score}%
                   </span>
                 </div>
 
                 {runnerResult.testResults.length > 0 && (
-                  <div className="overflow-x-auto rounded-xl border border-slate-800">
+                  <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
                     <table className="w-full text-xs text-right">
-                      <thead className="bg-[#081224] text-slate-400 border-b border-slate-800">
+                      <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                         <tr>
                           <th className="px-3 py-2">#</th>
-                          <th className="px-3 py-2">סטטוס</th>
-                          <th className="px-3 py-2">קלט (stdin)</th>
+                          <th className="px-3 py-2">תוצאה</th>
+                          <th className="px-3 py-2">קלט</th>
                           <th className="px-3 py-2">פלט מצופה</th>
-                          <th className="px-3 py-2">פלט בפועל</th>
+                          <th className="px-3 py-2">פלט שהתקבל</th>
                           <th className="px-3 py-2">זמן</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-800/80 bg-[#050B16]">
+                      <tbody className="divide-y divide-slate-100">
                         {runnerResult.testResults.map((tr) => (
                           <tr
                             key={tr.index}
-                            className={tr.passed ? 'bg-emerald-500/[0.04]' : 'bg-rose-500/[0.07]'}
+                            className={tr.passed ? 'bg-emerald-50/40' : 'bg-rose-50/50'}
                           >
-                            <td className="px-3 py-2 font-mono text-slate-300">
-                              #{tr.index}
-                              {tr.isHidden && (
-                                <span className="mr-1 text-[10px] px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300">
-                                  נסתר
-                                </span>
-                              )}
-                            </td>
+                            <td className="px-3 py-2 font-mono text-slate-600">#{tr.index}</td>
                             <td className="px-3 py-2">
                               {tr.passed ? (
-                                <span className="inline-flex items-center gap-1 font-bold text-emerald-400">
+                                <span className="inline-flex items-center gap-1 font-bold text-emerald-700">
                                   <CheckCircle2 className="w-3.5 h-3.5" />
                                   עבר
                                 </span>
                               ) : (
-                                <span className="inline-flex items-center gap-1 font-bold text-rose-400">
+                                <span className="inline-flex items-center gap-1 font-bold text-rose-700">
                                   <XCircle className="w-3.5 h-3.5" />
-                                  {tr.timedOut ? 'Timeout' : 'נכשל'}
+                                  {tr.timedOut ? 'חרג מזמן' : 'לא תואם'}
                                 </span>
                               )}
                             </td>
-                            <td className="px-3 py-2 font-mono text-slate-200" dir="ltr">
+                            <td className="px-3 py-2 font-mono text-slate-800" dir="ltr">
                               <pre className="whitespace-pre-wrap text-[11px]">{tr.stdin}</pre>
                             </td>
-                            <td className="px-3 py-2 font-mono text-emerald-200" dir="ltr">
+                            <td className="px-3 py-2 font-mono text-emerald-800" dir="ltr">
                               <pre className="whitespace-pre-wrap text-[11px]">
                                 {tr.expected_stdout}
                               </pre>
                             </td>
                             <td
-                              className={`px-3 py-2 font-mono ${tr.passed ? 'text-emerald-200' : 'text-rose-200'}`}
+                              className={`px-3 py-2 font-mono ${tr.passed ? 'text-emerald-800' : 'text-rose-800'}`}
                               dir="ltr"
                             >
                               <pre className="whitespace-pre-wrap text-[11px]">
                                 {tr.actual_stdout || tr.stderr || '(ריק)'}
                               </pre>
                             </td>
-                            <td className="px-3 py-2 font-mono text-slate-400" dir="ltr">
+                            <td className="px-3 py-2 font-mono text-slate-500" dir="ltr">
                               <span className="inline-flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
                                 {tr.executionTimeMs}ms
