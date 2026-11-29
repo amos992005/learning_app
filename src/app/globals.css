@@ -1,0 +1,93 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #f4f7fb;
+  --bg-surface: #ffffff;
+  --bg-elevated: #eef3fa;
+  --border-subtle: #d8e1ee;
+  --technion-navy: #0b1c39;
+  --technion-gold: #c9921c;
+}
+
+.dark {
+  --bg-canvas: #071021;
+  --bg-surface: #0d1a33;
+  --bg-elevated: #132444;
+  --border-subtle: #1f355e;
+  --technion-navy: #0b1528;
+  --technion-gold: #e6b33e;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  font-family: var(--font-heebo), "Heebo", "Rubik", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono {
+  font-family: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* ============================================================================
+ * Strict LTR isolation for KaTeX math & code inside RTL Hebrew prose
+ * ============================================================================ */
+.ee-prose .katex {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  font-size: 1.06em;
+  display: inline-block;
+  margin-inline: 0.12rem;
+  vertical-align: baseline;
+}
+
+.ee-prose .katex-display {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+  text-align: center !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.85rem 1.1rem;
+  margin: 0.9rem 0;
+  border-radius: 0.85rem;
+  background: rgba(15, 23, 42, 0.045);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.dark .ee-prose .katex-display {
+  background: rgba(7, 17, 34, 0.72);
+  border-color: rgba(56, 189, 248, 0.2);
+}
+
+.ee-prose .katex-display > .katex {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.ee-inline-code,
+.ee-code-block {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}
