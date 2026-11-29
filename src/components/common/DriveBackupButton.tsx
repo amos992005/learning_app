@@ -10,6 +10,11 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useLearningOS } from '@/context/LearningOSContext';
+import { compileNotebookMarkdown } from '@/lib/backup/notebookCompiler';
+import { isStaticRuntime } from '@/lib/runtime/env';
+
+const DRIVE_HUB_FALLBACK_URL =
+  'https://drive.google.com/drive/folders/12WFvhbqBHVXvvD4b1YWMB1jsfKSJiDy3';
 
 interface DriveBackupApiResponse {
   ok: boolean;
@@ -38,7 +43,7 @@ interface DriveBackupButtonProps {
 }
 
 export function DriveBackupButton({ variant = 'card' }: DriveBackupButtonProps) {
-  const { userState, progressMap, submissions } = useLearningOS();
+  const { dataset, userState, progressMap, submissions } = useLearningOS();
   const [isBackingUp, setIsBackingUp] = useState(false);
   const [result, setResult] = useState<DriveBackupApiResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -55,30 +60,68 @@ export function DriveBackupButton({ variant = 'card' }: DriveBackupButtonProps) 
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  const runClientSideBackup = (): DriveBackupApiResponse => {
+    const compiled = compileNotebookMarkdown({
+      dataset,
+      userState,
+      progressMap,
+      submissions,
+    });
+    const folderUrl = dataset.googleDriveFolders?.root?.url || DRIVE_HUB_FALLBACK_URL;
+    return {
+      ok: true,
+      filename: compiled.filename,
+      markdown: compiled.markdown,
+      stats: compiled.stats,
+      driveSyncMode: 'download_and_hub_link',
+      driveFolderUrl: folderUrl,
+      driveFileUrl: null,
+      noticeHe:
+        'קובץ המחברת ודוח השליטה קומפל בדפדפן והורד אוטומטית למחשבך. לחץ על הכפתור לפתיחת תיקיית Technion_EE_Prep_Hub ב-Google Drive.',
+    };
+  };
+
   const handleBackup = async () => {
     setIsBackingUp(true);
     setError(null);
     try {
-      const res = await fetch('/api/drive-backup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          userState,
-          progressMap,
-          submissions,
-        }),
-      });
-      const data = (await res.json()) as DriveBackupApiResponse;
-      if (!res.ok || !data.ok) {
-        setError(data.error || `HTTP ${res.status}`);
-        return;
+      let data: DriveBackupApiResponse | null = null;
+
+      if (!isStaticRuntime()) {
+        try {
+          const res = await fetch('/api/drive-backup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              userState,
+              progressMap,
+              submissions,
+            }),
+          });
+          if (res.ok) {
+            const ct = res.headers.get('content-type') || '';
+            if (ct.includes('application/json')) {
+              const json = (await res.json()) as DriveBackupApiResponse;
+              if (json.ok) {
+                data = json;
+              }
+            }
+          }
+        } catch {
+          // Seamlessly fall back to client-side Markdown compiler
+        }
       }
+
+      if (!data) {
+        data = runClientSideBackup();
+      }
+
       setResult(data);
       if (data.filename && data.markdown) {
         triggerDownload(data.filename, data.markdown);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'שגיאת רשת בהפקת הגיבוי');
+      setError(err instanceof Error ? err.message : 'שגיאה בהפקת הגיבוי');
     } finally {
       setIsBackingUp(false);
     }

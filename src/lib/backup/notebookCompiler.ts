@@ -197,3 +197,5 @@ export function compileNotebookAndProgressMarkdown(params: {
     },
   };
 }
+
+export const compileNotebookMarkdown = compileNotebookAndProgressMarkdown;

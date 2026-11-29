@@ -1,16 +1,16 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import { DashboardClient } from '@/components/dashboard/DashboardClient';
 
-interface HomePageProps {
-  searchParams: Promise<{ view?: string; course?: string }>;
-}
-
-export default async function HomePage({ searchParams }: HomePageProps) {
-  const params = await searchParams;
+export default function HomePage() {
   return (
-    <DashboardClient
-      initialView={typeof params.view === 'string' ? params.view : undefined}
-      initialCourse={typeof params.course === 'string' ? params.course : undefined}
-    />
+    <Suspense
+      fallback={
+        <div className="min-h-[50vh] flex items-center justify-center text-sm text-slate-500 dark:text-slate-400">
+          טוען את לוח הבקרה של Technion EE Prep OS...
+        </div>
+      }
+    >
+      <DashboardClient />
+    </Suspense>
   );
 }

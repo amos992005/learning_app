@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -31,8 +31,10 @@ interface UnitWorkspaceProps {
   isResumeQuery?: boolean;
 }
 
-export function UnitWorkspace({ unitId, isResumeQuery = false }: UnitWorkspaceProps) {
+export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: UnitWorkspaceProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const isResumeQuery = isResumeProp || searchParams?.get('resume') === '1';
 
   const {
     dataset,

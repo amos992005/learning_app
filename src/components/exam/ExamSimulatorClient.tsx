@@ -26,11 +26,12 @@ import { useLearningOS } from '@/context/LearningOSContext';
 import { MathMarkdown } from '@/components/common/MathMarkdown';
 import { MathLatexToolbar } from '@/components/workspace/MathLatexToolbar';
 import { C99IdePanel } from '@/components/workspace/C99IdePanel';
+import { runC99DualMode } from '@/lib/c-runner/clientCRunner';
+import { gradeSubmissionDualMode } from '@/lib/engine/clientGrader';
 import { getCourseVisual } from '@/lib/ui/courseTheme';
 import type {
   CRunnerResponse,
   EEExercise,
-  GradeSubmissionResponse,
   RubricBreakdownItem,
 } from '@/types/curriculum';
 
@@ -367,21 +368,16 @@ export function ExamSimulatorClient() {
 
       try {
         if (ex.exercise_type === 'c_code') {
-          const res = await fetch('/api/c-runner', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              code: studentAnswer,
-              mode: 'run_tests',
-              exerciseId: ex.id,
-              testCases: ex.test_cases_json ?? undefined,
-            }),
+          const data = await runC99DualMode({
+            code: studentAnswer,
+            mode: 'run_tests',
+            exerciseId: ex.id,
+            testCases: ex.test_cases_json ?? undefined,
           });
-          const data = (await res.json()) as CRunnerResponse;
           const score = data.score ?? 0;
           const passed = Boolean(data.passed);
           const feedbackMd = data.compileSuccess
-            ? `קומפילציית GCC C99 הצליחה (${data.compileTimeMs}ms). עברו **${data.passedCount ?? 0}/${data.totalCount ?? 0}** טסטים.`
+            ? `קומפילציית GCC C99 הצליחה (${data.compilerName ?? 'GCC'} · ${data.compileTimeMs}ms). עברו **${data.passedCount ?? 0}/${data.totalCount ?? 0}** טסטים.`
             : `שגיאת קומפילציה ב-GCC:\n\`\`\`\n${data.compilerOutput || 'Compile failed'}\n\`\`\``;
 
           await recordExerciseSubmission({
@@ -453,15 +449,10 @@ export function ExamSimulatorClient() {
               feedbackMd,
             });
           } else {
-            const res = await fetch('/api/grade-submission', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                exerciseId: ex.id,
-                answerMd: studentAnswer,
-              }),
+            const graded = await gradeSubmissionDualMode({
+              exercise: ex,
+              answerMd: studentAnswer,
             });
-            const graded = (await res.json()) as GradeSubmissionResponse;
             const score = typeof graded.score === 'number' ? graded.score : 0;
             const isPassed = Boolean(graded.passed);
             const feedbackMd = graded.feedbackMd || 'הבדיקה הושלמה.';

@@ -1,4 +1,5 @@
 import { DEFAULT_USER_KEY, getSupabaseClient } from '@/lib/supabase/client';
+import { isStaticRuntime } from '@/lib/runtime/env';
 import type {
   ActiveTab,
   CurriculumDataset,
@@ -234,14 +235,18 @@ export async function fetchCurriculumAndLearner(
     };
   } catch (err) {
     let fallbackDataset = initialFallback;
-    if (typeof window !== 'undefined' && fallbackDataset.atomicUnits.length === 0) {
+    if (
+      typeof window !== 'undefined' &&
+      !isStaticRuntime() &&
+      fallbackDataset.atomicUnits.length === 0
+    ) {
       try {
         const res = await fetch('/api/curriculum');
         if (res.ok) {
           fallbackDataset = (await res.json()) as CurriculumDataset;
         }
       } catch {
-        // Keep initialFallback
+        // Keep initialFallback baked into the static build
       }
     }
 

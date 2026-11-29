@@ -13,6 +13,10 @@ import {
   Terminal,
   XCircle,
 } from 'lucide-react';
+import {
+  runC99DualMode,
+  type ClientCRunnerResponse,
+} from '@/lib/c-runner/clientCRunner';
 import type { CRunnerResponse, EEExercise } from '@/types/curriculum';
 
 const STANDARD_C99_TEMPLATE = `#include <stdio.h>
@@ -54,7 +58,7 @@ export function C99IdePanel({
   const [customStdin, setCustomStdin] = useState<string>(defaultCustomStdin);
   const [isRunningCustom, setIsRunningCustom] = useState(false);
   const [isRunningTests, setIsRunningTests] = useState(false);
-  const [runnerResult, setRunnerResult] = useState<CRunnerResponse | null>(null);
+  const [runnerResult, setRunnerResult] = useState<ClientCRunnerResponse | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
 
   const lineCount = useMemo(() => Math.max(12, code.split('\n').length), [code]);
@@ -107,30 +111,20 @@ export function C99IdePanel({
     else setIsRunningTests(true);
 
     try {
-      const res = await fetch('/api/c-runner', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          code,
-          mode,
-          customStdin,
-          exerciseId: exercise?.id,
-          testCases: exercise?.test_cases_json ?? undefined,
-        }),
+      const data = await runC99DualMode({
+        code,
+        mode,
+        customStdin,
+        exerciseId: exercise?.id,
+        testCases: exercise?.test_cases_json ?? undefined,
       });
-
-      const data = (await res.json()) as CRunnerResponse & { error?: string };
-      if (!res.ok || data.error) {
-        setApiError(data.error || `HTTP ${res.status}`);
-        return;
-      }
 
       setRunnerResult(data);
       if (mode === 'run_tests' && onAutoGraded) {
         await onAutoGraded(data, code);
       }
     } catch (err) {
-      setApiError(err instanceof Error ? err.message : 'שגיאת תקשורת מול שרת ה-GCC');
+      setApiError(err instanceof Error ? err.message : 'שגיאת תקשורת מול מהדר ה-GCC');
     } finally {
       setIsRunningCustom(false);
       setIsRunningTests(false);
@@ -284,6 +278,7 @@ export function C99IdePanel({
                 </span>
               </div>
               <span className="font-mono text-[11px] opacity-85" dir="ltr">
+                {runnerResult.compilerName ? `${runnerResult.compilerName} · ` : ''}
                 compile: {runnerResult.compileTimeMs}ms
                 {typeof runnerResult.executionTimeMs === 'number'
                   ? ` · run: ${runnerResult.executionTimeMs}ms`

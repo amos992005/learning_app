@@ -22,6 +22,7 @@ import { MathLatexToolbar } from '@/components/workspace/MathLatexToolbar';
 import { C99IdePanel } from '@/components/workspace/C99IdePanel';
 import { SubmissionHistoryList } from '@/components/workspace/SubmissionHistoryList';
 import { formatNextReviewHe } from '@/lib/engine/srsEngine';
+import { gradeSubmissionDualMode } from '@/lib/engine/clientGrader';
 import type {
   CRunnerResponse,
   EEAtomicUnit,
@@ -187,26 +188,12 @@ export function PracticeTab({ unit, moduleData }: PracticeTabProps) {
         : exerciseAnswers[ex.id] ?? draftMd;
 
     try {
-      const res = await fetch('/api/grade-submission', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          exerciseId: ex.id,
-          exercise: ex,
-          answerMd: currentAnswer,
-          selectedOptionId:
-            ex.exercise_type === 'multiple_choice' ? selectedMcq[ex.id] : undefined,
-        }),
+      const data = await gradeSubmissionDualMode({
+        exercise: ex,
+        answerMd: currentAnswer,
+        selectedOptionId:
+          ex.exercise_type === 'multiple_choice' ? selectedMcq[ex.id] : undefined,
       });
-
-      const data = (await res.json()) as GradeSubmissionResponse & { error?: string };
-      if (!res.ok || data.error) {
-        setGradeErrors((prev) => ({
-          ...prev,
-          [ex.id]: data.error || `שגיאת בדיקה (HTTP ${res.status})`,
-        }));
-        return;
-      }
 
       setGradeReports((prev) => ({ ...prev, [ex.id]: data }));
 
@@ -225,7 +212,7 @@ export function PracticeTab({ unit, moduleData }: PracticeTabProps) {
     } catch (err) {
       setGradeErrors((prev) => ({
         ...prev,
-        [ex.id]: err instanceof Error ? err.message : 'שגיאת רשת בבדיקת ההגשה',
+        [ex.id]: err instanceof Error ? err.message : 'שגיאה בבדיקת ההגשה',
       }));
     } finally {
       setGradingExerciseId(null);

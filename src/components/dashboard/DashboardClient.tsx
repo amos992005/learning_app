@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Compass, GraduationCap, ListChecks, Sparkles } from 'lucide-react';
 import { useLearningOS } from '@/context/LearningOSContext';
 import { ResumeHeroCard } from '@/components/dashboard/ResumeHeroCard';
@@ -17,27 +18,30 @@ interface DashboardClientProps {
   initialCourse?: string;
 }
 
-export function DashboardClient({ initialView, initialCourse }: DashboardClientProps) {
+export function DashboardClient({ initialView, initialCourse }: DashboardClientProps = {}) {
+  const searchParams = useSearchParams();
+  const queryView = searchParams?.get('view') ?? initialView;
+  const queryCourse = searchParams?.get('course') ?? initialCourse;
   const { userState, setLearningMode } = useLearningOS();
 
   const [mode, setMode] = useState<LearningMode>(() => {
-    if (initialView === 'free_explorer' || initialView === 'guided_queue') return initialView;
+    if (queryView === 'free_explorer' || queryView === 'guided_queue') return queryView;
     return userState.learning_mode ?? 'guided_queue';
   });
   const [selectedCourseId, setSelectedCourseId] = useState<string>(
-    initialCourse || userState.last_course_id || '00000001'
+    queryCourse || userState.last_course_id || '00000001'
   );
 
   useEffect(() => {
-    if (initialView === 'free_explorer' || initialView === 'guided_queue') {
-      setMode(initialView);
+    if (queryView === 'free_explorer' || queryView === 'guided_queue') {
+      setMode(queryView);
     } else if (userState.learning_mode) {
       setMode(userState.learning_mode);
     }
-    if (initialCourse) {
-      setSelectedCourseId(initialCourse);
+    if (queryCourse) {
+      setSelectedCourseId(queryCourse);
     }
-  }, [initialView, initialCourse, userState.learning_mode]);
+  }, [queryView, queryCourse, userState.learning_mode]);
 
   const handleModeSwitch = (nextMode: LearningMode) => {
     setMode(nextMode);

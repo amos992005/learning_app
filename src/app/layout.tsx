@@ -3,18 +3,19 @@ import './globals.css';
 import { loadLocalCurriculumLock } from '@/lib/data/curriculumServer';
 import { LearningOSProvider } from '@/context/LearningOSContext';
 import { AppShell } from '@/components/layout/AppShell';
+import { withBasePath } from '@/lib/runtime/env';
 
 export const metadata: Metadata = {
   title: 'Technion EE Prep OS — פלטפורמת הכנה להנדסת חשמל (ויטרבי)',
   description:
     'מערכת למידה אישית לסמסטר א׳ בהנדסת חשמל בטכניון — מסלול חכם מבוסס DAG, מנוע 1-Click Atomic Resume, KaTeX, סנכרון YouTube ו-Google Drive.',
-  manifest: '/manifest.webmanifest',
+  manifest: withBasePath('/manifest.webmanifest'),
   icons: {
     icon: [
-      { url: '/icons/icon.svg', type: 'image/svg+xml' },
-      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: withBasePath('/icons/icon.svg'), type: 'image/svg+xml' },
+      { url: withBasePath('/icons/icon-192.png'), sizes: '192x192', type: 'image/png' },
     ],
-    apple: '/icons/icon-192.png',
+    apple: withBasePath('/icons/icon-192.png'),
   },
   appleWebApp: {
     capable: true,

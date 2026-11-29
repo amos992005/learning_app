@@ -31,19 +31,31 @@
 
 ---
 
+## 🌐 גישה ישירה אונליין (GitHub Pages — ללא שרת מקומי!)
+
+האפליקציה תומכת ב-**Dual-Mode Architecture** מלאה ופרוסה ישירות ב-GitHub Pages בכתובת:
+
+👉 **[https://amos992005.github.io/learning_app/](https://amos992005.github.io/learning_app/)**
+
+- **ללא `.bat` וללא שרת מקומי:** נפתחת מכל דפדפן, מחשב, טאבלט או טלפון (כולל התקנה כ-PWA) עם סנכרון מלא וישיר ל-Supabase (`ee_*`), בדיקת תרגילים והוכחות בדפדפן (`academicGrader.ts` + `srsEngine.ts`), מהדר **C99 GCC חי בענן (Wandbox API)** עם Auto-Grader לכל מקרי הבדיקה, וייצוא מחברת Markdown ישיר ל-Google Drive.
+- **בניית Static Export ל-GitHub Pages:** `npm run build:pages` מייצר את תיקיית `out/` כולל `.nojekyll`, `/` , `/exam-simulator` וכל **138 דפי היחידות האטומיות** תחת `basePath: '/learning_app'`, ומפרוס אוטומטית דרך `.github/workflows/deploy-pages.yml` בכל Push ל-`main`.
+
+---
+
 ## הפעלה מקומית ו-Windows Desktop Launcher
 
 ### הפעלה מהירה ב-Windows (חלון אפליקציה ייעודי)
 לחצו פעמיים על הקובץ **`start-ee-prep.bat`** בשורש המאגר — הסקריפט מתקין תלויות בהרצה ראשונה, מרים את השרת על `http://localhost:3000`, ממתין ל-`/api/health` ופותח חלון אפליקציה נקי ללא שורת כתובת ב-Chrome (או ב-Microsoft Edge). ניתן גם להתקין כ-PWA ישירות מהדפדפן.
 
-### הפעלה דרך שורת הפקודה (Dev / Prod)
+### הפעלה דרך שורת הפקודה (Dev / Prod / GitHub Pages)
 
 ```bash
 npm install
-npm run dev       # שרת פיתוח על http://localhost:3000
-npm run typecheck # בדיקת TypeScript מחמירה
-npm run build     # בניית ייצור אופטימלית
-npm run start     # הרצת שרת ייצור על http://localhost:3000
+npm run dev         # שרת פיתוח על http://localhost:3000
+npm run typecheck   # בדיקת TypeScript מחמירה
+npm run build       # בניית ייצור לשרת מקומי (Dual-Mode עם /api/*)
+npm run build:pages # בניית Static Export ל-GitHub Pages (/learning_app -> out/)
+npm run start       # הרצת שרת ייצור על http://localhost:3000
 ```
 
 > מפתחות ה-Supabase הציבוריים (RLS על טבלאות `ee_*` בלבד) מוגדרים ב-`.env.example` (ניתן להעתיק ל-`.env.local` לעקיפה). לעולם אין לכלול מפתחות `service_role` או `sb_secret_` בקוד הלקוח.
