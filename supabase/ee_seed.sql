@@ -135,150 +135,774 @@ INSERT INTO public.ee_module_dependencies (module_id, prerequisite_module_id, de
 INSERT INTO public.ee_module_dependencies (module_id, prerequisite_module_id, dependency_type, notes_he) VALUES ('ALG-04', 'PHYS-01', 'synergy', 'מכפלה וקטורית ומעורבת בפיזיקה ממחישות דטרמיננטות 3x3 ונפח מקבילון') ON CONFLICT (module_id, prerequisite_module_id) DO UPDATE SET dependency_type = EXCLUDED.dependency_type, notes_he = EXCLUDED.notes_he;
 
 -- Seed: ee_atomic_units (All 138 Atomic Units)
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-01-U1', 'BRG-01', 1, 'פסוקים, קשרים לוגיים, גרירה וקונטרה-פוזיטיב', '### פסוקים ולוגיקה פורמלית
-במתמטיקה אוניברסיטאית, **פסוק** הוא טענה שערך האמת שלה מוגדר היטב ($T$ או $F$).
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-01-U1', 'BRG-01', 1, 'פסוקים, סימנים מתמטיים, קשרים לוגיים וקונטרה-פוזיטיב', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+בתיכון (5 יח"ל) פותרים בעיקר משוואות, גוזרים פונקציות ומוצאים שטחים. באוניברסיטה, כבר מהשיעור הראשון באלגברה ובחדו"א, המרצה כותב על הלוח משפטים שלמים בסימנים מקוצרים כמו $\implies$, $\land$ ו-$\in$ ומבקש **להוכיח** טענות ולא רק לחשב מספר.
 
-- **קשרים מרכזיים:** שלילה ($\neg P$), "וגם" ($P \land Q$), "או" ($P \lor Q$), גרירה ($P \implies Q$) ושקילות ($P \iff Q$).
-- **גרירה לוגית:** $P \implies Q$ שקרית **רק** כאשר $P$ אמת ו-$Q$ שקר. שקול ל-$\neg P \lor Q$.
-- **חוקי דה-מורגן:** $\neg(P \land Q) \equiv \neg P \lor \neg Q$ ו-$\neg(P \lor Q) \equiv \neg P \land \neg Q$.
-- **קונטרה-פוזיטיב (הפוך ושלילי):** הטענה $P \implies Q$ שקולה לוגית ל-$\neg Q \implies \neg P$ — כלי מרכזי בהוכחות באלגברה וחדו"א.', '**דוגמה פתורה:** הוכח באמצעות קונטרה-פוזיטיב כי לכל $n \in \mathbb{Z}$, אם $n^2$ זוגי אז $n$ זוגי.
+אל תיבהל מהסימנים האלה — אין כאן שום קסם! אלו בסך הכול קיצורים של מילים יומיומיות בעברית ("וגם", "או", "אם... אז...", "שייך ל..."). ברגע שתכיר את המילון הקצר שלמטה, כל משפט על הלוח יהפוך מ"ג''יבריש" לעברית צלולה וברורה.
 
-1. ננסח את הקונטרה-פוזיטיב: אם $n$ אי-זוגי, אז $n^2$ אי-זוגי.
-2. נניח ש-$n$ אי-זוגי, כלומר קיים $k \in \mathbb{Z}$ כך ש-$n = 2k + 1$.
-3. נחשב: $n^2 = (2k+1)^2 = 4k^2 + 4k + 1 = 2(2k^2 + 2k) + 1$.
-4. מאחר ש-$2k^2 + 2k \in \mathbb{Z}$, קיבלנו ש-$n^2$ אי-זוגי. לפי שקילות הקונטרה-פוזיטיב, הטענה המקורית הוכחה. $\blacksquare$', '[]'::jsonb, 40, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-01-U2', 'BRG-01', 2, 'כמתים (∀, ∃), סדר כמתים ושלילת פסוקים מכומתים', '### כמתים ושלילתם — המפתח להגדרות $\varepsilon$-$\delta$
-- **כמת כולל ($\forall$):** "לכל" — הטענה מתקיימת לכל איבר בקבוצה.
-- **כמת ישי ($\exists$):** "קיים" — קיים לפחות איבר אחד המקיים את התנאי.
-- **סדר כמתים משנה משמעות!** $\forall x \exists y\, (y > x)$ היא אמת ב-$\mathbb{R}$, אך $\exists y \forall x\, (y > x)$ היא שקר.
-- **כלל השלילה המהיר:** הופכים כל $\forall$ ל-$\exists$, כל $\exists$ ל-$\forall$, ושוללים את התנאי הפנימי:
-$$\neg\big(\forall \varepsilon > 0\; \exists \delta > 0\; \forall x,\; P(x)\big) \equiv \exists \varepsilon > 0\; \forall \delta > 0\; \exists x,\; \neg P(x)$$', '**דוגמה פתורה:** שלול את הגדרת הגבול $\lim_{x\to a} f(x) = L$:
-$$\forall \varepsilon > 0\; \exists \delta > 0\; \forall x \in D,\; \big(0 < |x-a| < \delta \implies |f(x)-L| < \varepsilon\big)$$
+---
 
-**פתרון:** נזכור ש-$\neg(A \implies B) \equiv A \land \neg B$. לכן השלילה היא:
-$$\exists \varepsilon > 0\; \forall \delta > 0\; \exists x \in D,\; \big(0 < |x-a| < \delta \;\land\; |f(x)-L| \ge \varepsilon\big)$$
-שלילה מדויקת זו תשמש אותך ישירות ב-`CALC-02` להוכחה שלפונקציה אין גבול.', '[]'::jsonb, 45, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-01-U3', 'BRG-01', 3, 'קבוצות, יחסים ופונקציות: חח"ע, על והפיכות', '### קבוצות ופונקציות
-תהי $f: A \to B$ פונקציה מתחום $A$ לטווח $B$.
-- **חד-חד-ערכית (חח"ע / Injective):** $\forall x_1, x_2 \in A,\; f(x_1) = f(x_2) \implies x_1 = x_2$.
-- **על (Surjective):** $\forall y \in B\; \exists x \in A,\; f(x) = y$ (כלומר $\text{Im}(f) = B$).
-- **הפיכה (Bijective):** $f$ הפיכה אם ורק אם היא **גם חח"ע וגם על**, ואז קיימת $f^{-1}: B \to A$ כך ש-$f^{-1} \circ f = \text{id}_A$ ו-$f \circ f^{-1} = \text{id}_B$.
-- מושגים אלו חוזרים מיד בהעתקות ליניאריות (`ALG-05`) ובפונקציות ממשיות (`CALC-01`).', '**דוגמה פתורה:** בדוק האם $f: \mathbb{R} \setminus \{1\} \to \mathbb{R} \setminus \{2\}$ המוגדרת ע"י $f(x) = \frac{2x+1}{x-1}$ הפיכה, ואם כן מצא את $f^{-1}$.
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
 
-1. **חח"ע:** נניח $\frac{2x_1+1}{x_1-1} = \frac{2x_2+1}{x_2-1}$. מכפל בהצלבה: $2x_1 x_2 - 2x_1 + x_2 - 1 = 2x_1 x_2 - 2x_2 + x_1 - 1 \implies 3x_2 = 3x_1 \implies x_1 = x_2$.
-2. **על ומציאת הופכית:** לכל $y \neq 2$, נפתור $y = \frac{2x+1}{x-1} \implies yx - y = 2x + 1 \implies x(y-2) = y+1 \implies x = \frac{y+1}{y-2}$.
-   נבדוק $x \neq 1$: אילו $\frac{y+1}{y-2}=1$ אז $y+1=y-2 \implies 1=-2$, סתירה. לכן $f$ על ו-$f^{-1}(y) = \frac{y+1}{y-2}$.', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[5],"note":"חיזוק בהרצאה #05 של צנזור — חח\"ע, על ופונקציה הפוכה"}]'::jsonb, 45, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-01-U4', 'BRG-01', 4, 'שיטות הוכחה: ישירה, בשלילה, דוגמה נגדית ואינדוקציה מתמטית', '### ארגז כלי ההוכחה האקדמי
-1. **הוכחה ישירה:** הנחת התנאים וגזירה דדוקטיבית עד למסקנה.
-2. **הוכחה בשלילה:** מניחים $P \land \neg Q$ ומגיעים לסתירה לוגית ($R \land \neg R$).
-3. **הפרכה בדוגמה נגדית:** להפרכת טענה מהצורה $\forall x,\, P(x)$ די בדוגמה אחת קונקרטית המקיימת $\neg P(x_0)$.
-4. **אינדוקציה מתמטית (רגילה ושלמה):**
-   - *בסיס:* הוכחה עבור $n = n_0$.
-   - *צעד (רגילה):* הנחה עבור $n=k$ והוכחה עבור $n=k+1$.
-   - *אינדוקציה שלמה:* הנחה לכל $n_0 \le m \le k$ והוכחה ל-$k+1$ (חיונית ברקורסיה `CS-08` ובממדים `ALG-03`).', '**דוגמה פתורה (אינדוקציה):** הוכח כי לכל $n \in \mathbb{N}$ מתקיים אי-שוויון ברנולי: לכל $x > -1$, $(1+x)^n \ge 1 + nx$.
+| הסימן | איך קוראים אותו בעברית | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $\neg P$ | "לא $P$" (שלילה) | הופך אמת לשקר ושקר לאמת | אם $P$: "יורד גשם", אז $\neg P$: "לא יורד גשם" |
+| $P \land Q$ | "$P$ **וגם** $Q$" | נכון רק אם **שני** החלקים נכונים יחד (זכור: צורה של גג/אוהל — "ג" של ו**ג**ם) | "המספר זוגי $\land$ גדול מ-5" (נכון ל-6, שקר ל-4) |
+| $P \lor Q$ | "$P$ **או** $Q$" | נכון אם **לפחות אחד** מהחלקים נכון (גם אם שניהם נכונים!) | "המספר זוגי $\lor$ מתחלק ב-3" (נכון ל-4, ל-9 וגם ל-6) |
+| $P \implies Q$ | "אם $P$ אז $Q$" (גרירה) | אם התנאי $P$ מתקיים, התוצאה $Q$ **חייבת** להתקיים | "$x = 3 \implies x^2 = 9$" |
+| $P \iff Q$ | "$P$ **אם ורק אם** $Q$" (שקילות) | שני המשפטים נכונים או שקריים בדיוק באותם מקרים (גרירה לשני הכיוונים) | "$x > 0 \iff 2x > 0$" |
+| $x \in A$ | "$x$ **שייך** לקבוצה $A$" | המספר $x$ הוא אחד האיברים בתוך הקבוצה $A$ | $5 \in \mathbb{N}$ (5 הוא מספר טבעי) |
+| $\mathbb{N}, \mathbb{Z}, \mathbb{R}$ | טבעיים, שלמים, ממשיים | $\mathbb{N} = \{1,2,3,\dots\}$, $\mathbb{Z} = \{\dots,-2,-1,0,1,2,\dots\}$, $\mathbb{R} =$ כל המספרים על הציר | $-3 \in \mathbb{Z}$, $\sqrt{2} \in \mathbb{R}$ |
 
-- **בסיס ($n=1$):** $(1+x)^1 = 1+x \ge 1 + 1\cdot x$. מתקיים.
-- **הנחת אינדוקציה:** נניח ש-$(1+x)^k \ge 1 + kx$ עבור $k \ge 1$.
-- **צעד ($k+1$):** מאחר ש-$x > -1$ אז $1+x > 0$, לכן ניתן לכפול בו את אי-השוויון ללא היפוך סימן:
-$$(1+x)^{k+1} = (1+x)^k(1+x) \ge (1+kx)(1+x) = 1 + (k+1)x + kx^2 \ge 1 + (k+1)x$$
-שכן $kx^2 \ge 0$. מש"ל. $\blacksquare$', '[]'::jsonb, 50, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-02-U1', 'BRG-02', 1, 'אי-שוויונות, ערך מוחלט ואי-שוויון המשולש', '### ערך מוחלט והערכות בחדו"א
-לכל $a, b \in \mathbb{R}$:
-- $|x| < r \iff -r < x < r$, ו-$|x - a| < \delta$ היא הסביבה הפתוחה $(a-\delta, a+\delta)$.
-- **אי-שוויון המשולש:** $|a + b| \le |a| + |b|$.
-- **אי-שוויון המשולש ההפוך:** $\big||a| - |b|\big| \le |a - b|$.
-- **טעות קלאסית להימנע ממנה:** $\sqrt{x^2} = |x|$ (ולא $x$!).', '**דוגמה פתורה:** הראה שאם $|x - 2| < \frac{1}{2}$, אז $|x^2 - 4| < \frac{9}{2}|x - 2|$.
+---
 
-1. נפרק: $|x^2 - 4| = |x - 2|\cdot|x + 2|$.
-2. מתוך $|x - 2| < \frac{1}{2}$ נקבל $\frac{3}{2} < x < \frac{5}{2}$, ולכן $|x + 2| < \frac{5}{2} + 2 = \frac{9}{2}$.
-3. נציב ונקבל $|x^2 - 4| < \frac{9}{2}|x - 2|$. טכניקת חסימה זו היא הלב של הוכחות $\varepsilon$-$\delta$ ב-`CALC-02`.', '[]'::jsonb, 45, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-02-U2', 'BRG-02', 2, 'זהויות טריגונומטריות ופונקציות הפוכות (arcsin, arccos, arctan)', '### טריגונומטריה ברדיאנים וזהויות מפתח
-באוניברסיטה עובדים **תמיד ברדיאנים** ($\pi\text{ rad} = 180^\circ$).
-- $\sin^2 x + \cos^2 x = 1$, $1 + \tan^2 x = \frac{1}{\cos^2 x}$.
-- $\sin(\alpha \pm \beta) = \sin\alpha\cos\beta \pm \cos\alpha\sin\beta$, $\cos(\alpha \pm \beta) = \cos\alpha\cos\beta \mp \sin\alpha\sin\beta$.
-- **הורדת מעלה (קריטי באינטגרלים):** $\cos^2 x = \frac{1+\cos 2x}{2}$, $\sin^2 x = \frac{1-\cos 2x}{2}$.
-- **תחום וטווח של ההפוכות:**
-  - $\arcsin: [-1,1] \to [-\tfrac{\pi}{2}, \tfrac{\pi}{2}]$
-  - $\arccos: [-1,1] \to [0, \pi]$
-  - $\arctan: \mathbb{R} \to (-\tfrac{\pi}{2}, \tfrac{\pi}{2})$', '**דוגמה פתורה:** בטא את $\cos(\arcsin x)$ ואת $\sin(2\arctan x)$ כפונקציות אלגבריות של $x$.
+### 📖 הסבר מלא שלב-אחר-שלב (כמו מורה פרטי)
 
-1. נסמן $\theta = \arcsin x \in [-\tfrac{\pi}{2}, \tfrac{\pi}{2}]$. בתחום זה $\cos\theta \ge 0$, ולכן $\cos(\arcsin x) = \sqrt{1 - \sin^2\theta} = \sqrt{1 - x^2}$.
-2. נסמן $\alpha = \arctan x \in (-\tfrac{\pi}{2}, \tfrac{\pi}{2})$. אז $\tan\alpha = x$, $\sin\alpha = \frac{x}{\sqrt{1+x^2}}$, $\cos\alpha = \frac{1}{\sqrt{1+x^2}}$.
-   לכן $\sin(2\alpha) = 2\sin\alpha\cos\alpha = \frac{2x}{1+x^2}$.', '[]'::jsonb, 50, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-02-U3', 'BRG-02', 3, 'אקספוננט, לוגריתם טבעי וחזקות ממשיות', '### פונקציות אקספוננציאליות ולוגריתמיות
-- $\ln x = \log_e x$ מוגדר ל-$x > 0$ והוא ההופכי של $e^x$: $e^{\ln x} = x$ ו-$\ln(e^y) = y$.
-- **מעבר בסיס (קריטי בנגזרות וסיבוכיות):** $a^x = e^{x\ln a}$ (ל-$a>0$) ו-$\log_a x = \frac{\ln x}{\ln a}$.
-- **פונקציות היפרבוליות (שימושיות ב-CALC ובפיזיקה):** $\sinh x = \frac{e^x - e^{-x}}{2}$, $\cosh x = \frac{e^x + e^{-x}}{2}$, עם $\cosh^2 x - \sinh^2 x = 1$.', '**דוגמה פתורה:** פתור את המשוואה $e^{2x} - 5e^x + 6 = 0$ ופשט את הביטוי $x^{\log_2 8} \cdot 2^{\log_2(x+1)}$ עבור $x > 0$.
+#### 1. מהו פסוק?
+**פסוק** (באנגלית: Statement) הוא משפט שאפשר לקבוע בוודאות אם הוא **אמת** ($T$ — True) או **שקר** ($F$ — False).
+- "$2 + 2 = 4$" ← פסוק (אמת).
+- "$7$ הוא מספר זוגי" ← פסוק (שקר).
+- "מה השעה?" או "$x + 1 = 5$" (בלי לדעת מהו $x$) ← **לא** פסוקים, כי אי אפשר לומר אם הם אמת או שקר.
 
-1. נציב $t = e^x > 0$: נקבל $t^2 - 5t + 6 = (t-2)(t-3) = 0 \implies t \in \{2,3\} \implies x \in \{\ln 2, \ln 3\}$.
-2. מאחר ש-$\log_2 8 = 3$ ו-$2^{\log_2(x+1)} = x+1$, הביטוי שווה ל-$x^3(x+1) = x^4 + x^3$.', '[]'::jsonb, 40, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-03-U1', 'BRG-03', 1, 'וקטורים ב-2D/3D, מכפלה סקלרית ומכפלה וקטורית', '### אלגברה וקטורית לשימוש מיידי בפיזיקה 1מ''
-וקטור במרחב נרשם בבסיס קרטזי $\vec{A} = A_x\hat{i} + A_y\hat{j} + A_z\hat{k}$ וגודלו $|\vec{A}| = \sqrt{A_x^2+A_y^2+A_z^2}$.
-- **מכפלה סקלרית:** $\vec{A}\cdot\vec{B} = |\vec{A}||\vec{B}|\cos\theta = A_xB_x + A_yB_y + A_zB_z$ (תוצאה: סקלר; משמשת לעבודה והטלות).
-- **מכפלה וקטורית:** $|\vec{A}\times\vec{B}| = |\vec{A}||\vec{B}|\sin\theta$, כיוון לפי כלל יד ימין, אנטי-סימטרית ($\vec{A}\times\vec{B} = -\vec{B}\times\vec{A}$), ומחושבת כדטרמיננטה:
-$$\vec{A}\times\vec{B} = \begin{vmatrix} \hat{i} & \hat{j} & \hat{k} \\ A_x & A_y & A_z \\ B_x & B_y & B_z \end{vmatrix}$$', '**דוגמה פתורה:** נתונים $\vec{r} = (2, -1, 0)\text{ m}$ ו-$\vec{F} = (0, 3, 4)\text{ N}$. חשב את מומנט הכוח $\vec{\tau} = \vec{r}\times\vec{F}$ וודא שהוא ניצב ל-$\vec{r}$.
+#### 2. טבלת האמת המלאה של כל הקשרים
+נבדוק את כל 4 האפשרויות לשילוב ערכי האמת של שני פסוקים $P$ ו-$Q$:
 
-1. $\vec{\tau} = \begin{vmatrix} \hat{i} & \hat{j} & \hat{k} \\ 2 & -1 & 0 \\ 0 & 3 & 4 \end{vmatrix} = (-4-0)\hat{i} - (8-0)\hat{j} + (6-0)\hat{k} = (-4, -8, 6)\text{ N}\cdot\text{m}$.
-2. בדיקת ניצבות: $\vec{\tau}\cdot\vec{r} = (-4)(2) + (-8)(-1) + (6)(0) = -8 + 8 + 0 = 0$. $\checkmark$', '[{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[1,2,38],"note":"ליביו #01-02 וקטורים ופעולות; #38 הגדרת המכפלה הוקטורית וכלל יד ימין"}]'::jsonb, 50, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-03-U2', 'BRG-03', 2, 'גזירה ואינטגרציה טכנית של פונקציות ווקטורים תלויי-זמן r(t)', '### חשבון אינפיניטסימלי מהיר לקינמטיקה
-כדי ש-`PHYS-02` ו-`PHYS-03` לא ייחסמו לפני `CALC-05`/`CALC-07`, ננעל את כלי החישוב הטכניים:
-- **נגזרת וקטור במערכת קבועה:** $\vec{v}(t) = \dot{\vec{r}}(t) = \dot{x}\hat{i} + \dot{y}\hat{j} + \dot{z}\hat{k}$, $\vec{a}(t) = \ddot{\vec{r}}(t)$.
-- **כלל המכפלה לוקטורים:** $\frac{d}{dt}(\vec{A}\cdot\vec{B}) = \dot{\vec{A}}\cdot\vec{B} + \vec{A}\cdot\dot{\vec{B}}$ וכן $\frac{d}{dt}(\vec{A}\times\vec{B}) = \dot{\vec{A}}\times\vec{B} + \vec{A}\times\dot{\vec{B}}$ (שמירה על סדר!).
-- **אינטגרציה מתנאי התחלה:** $\vec{v}(t) = \vec{v}(t_0) + \int_{t_0}^t \vec{a}(\tau)\,d\tau$.', '**דוגמה פתורה:** חלקיק נע בתאוצה $a(t) = 6t - 2\text{ m/s}^2$, עם $v(0) = 3\text{ m/s}$ ו-$x(0) = 1\text{ m}$. מצא $v(t)$ ו-$x(t)$.
+| $P$ | $Q$ | שלילה $\neg P$ | וגם $P \land Q$ | או $P \lor Q$ | גרירה $P \implies Q$ | שקילות $P \iff Q$ |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| אמת ($T$) | אמת ($T$) | $F$ | $T$ | $T$ | $T$ | $T$ |
+| אמת ($T$) | שקר ($F$) | $F$ | $F$ | $T$ | **$F$** | $F$ |
+| שקר ($F$) | אמת ($T$) | $T$ | $F$ | $T$ | **$T$** | $F$ |
+| שקר ($F$) | שקר ($F$) | $T$ | $F$ | $F$ | **$T$** | $T$ |
 
-1. $v(t) = 3 + \int_0^t (6\tau - 2)\,d\tau = 3 + 3t^2 - 2t$.
-2. $x(t) = 1 + \int_0^t (3\tau^2 - 2\tau + 3)\,d\tau = 1 + t^3 - t^2 + 3t$.', '[{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[30],"note":"ליביו #30 (חלק א''): אתנחתא מתמטית — מהירות ותאוצה כנגזרות ואינטגרלים"}]'::jsonb, 45, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-03-U3', 'BRG-03', 3, 'קואורדינטות פולריות (r̂, θ̂) וגזירת וקטורי יחידה מסתובבים', '### וקטורי יחידה התלויים בזמן
-במערכת קוטבית, וקטורי היחידה תלויים בזווית $\theta(t)$:
-$$\hat{r}(\theta) = \cos\theta\,\hat{i} + \sin\theta\,\hat{j}, \qquad \hat{\theta}(\theta) = -\sin\theta\,\hat{i} + \cos\theta\,\hat{j}$$
-מכלל השרשרת מתקבלות שתי הזהויות החשובות ביותר בפיזיקה 1מ'':
-$$\dot{\hat{r}} = \dot{\theta}\,\hat{\theta}, \qquad \dot{\hat{\theta}} = -\dot{\theta}\,\hat{r}$$
-ומכאן וקטורי המהירות והתאוצה ל-$\vec{r} = r\hat{r}$:
-$$\vec{v} = \dot{r}\hat{r} + r\dot{\theta}\hat{\theta}, \qquad \vec{a} = (\ddot{r} - r\dot{\theta}^2)\hat{r} + (r\ddot{\theta} + 2\dot{r}\dot{\theta})\hat{\theta}$$', '**דוגמה פתורה:** חרוז נע על מוט המסתובב במהירות זוויתית קבועה $\dot{\theta} = \omega$ לפי $r(t) = v_0 t$. מצא את וקטור התאוצה $\vec{a}(t)$.
+#### 3. השאלה שמבלבלת כל סטודנט בשבוע הראשון: למה $P \implies Q$ היא "אמת" כשהתנאי $P$ הוא שקר?!
+חשוב על **הבטחה של אבא**: *"אם תקבל מעל 90 במבחן ($P$), אז אקנה לך אופניים ($Q$)"*.
+מתי אפשר להאשים את אבא שהוא **שיקר** (הפר את ההבטחה)?
+- קיבלת 95 ($P$ אמת) ואבא קנה אופניים ($Q$ אמת) ← אבא עמד במילה (**אמת**).
+- קיבלת 95 ($P$ אמת) ואבא **לא** קנה אופניים ($Q$ שקר) ← אבא הפר את ההבטחה (**שקר!** — זה המקרה היחיד!).
+- קיבלת 75 ($P$ שקר) ואבא בכל זאת קנה אופניים ($Q$ אמת) ← האם הוא שיקר? לא! הוא היה נדיב (**אמת**).
+- קיבלת 75 ($P$ שקר) ואבא לא קנה אופניים ($Q$ שקר) ← האם הוא שיקר? לא! התנאי לא התקיים (**אמת**).
 
-נציב $\dot{r} = v_0$, $\ddot{r} = 0$, $\dot{\theta} = \omega$, $\ddot{\theta} = 0$:
+לכן הגרירה $P \implies Q$ שקרית **רק במצב אחד**: כשהתנאי $P$ אמת אבל התוצאה $Q$ שקר. כש-$P$ שקר, ההבטחה מתקיימת אוטומטית ("באופן ריק").
+
+#### 4. חוקי דה-מורגן (איך שוללים "וגם" ו"או")
+תאר לעצמך חוק כניסה למועדון: *"כדי להיכנס צריך גם תעודת זהות ($P$) וגם נעליים סגורות ($Q$)"*.
+מתי **לא** תיכנס (שלילת $P \land Q$)? מספיק שאין לך ת"ז **או** שאין לך נעליים סגורות! לכן:
+$$\neg(P \land Q) \iff (\neg P) \lor (\neg Q)$$
+ובאופן הפוך: מתי הטענה *"או יורד גשם או נושבת רוח"* היא שקרית? רק כש**גם** לא יורד גשם **וגם** לא נושבת רוח:
+$$\neg(P \lor Q) \iff (\neg P) \land (\neg Q)$$
+> **כלל אצבע לזכירה:** כששוללים סוגריים, השלילה נכנסת פנימה והופכת $\land$ ל-$\lor$ ו-$\lor$ ל-$\land$.
+
+#### 5. קונטרה-פוזיטיב (הטריק הכי שימושי בהוכחות בטכניון!)
+הסתכל על שני המשפטים הבאים:
+1. **המקורי ($P \implies Q$):** "אם יורד גשם בחוץ, אז הכביש רטוב."
+2. **הקונטרה-פוזיטיב ($\neg Q \implies \neg P$):** "אם הכביש **לא** רטוב, אז **לא** יורד גשם בחוץ."
+
+שים לב ששני המשפטים אומרים **בדיוק אותו דבר**! במתמטיקה קוראים ל-$\neg Q \implies \neg P$ **קונטרה-פוזיטיב** (הופכים את כיוון החץ ושוללים את שני הצדדים). לפעמים קשה מאוד להוכיח ישירות $P \implies Q$, אבל קל להפליא להוכיח את $\neg Q \implies \neg P$ — וכיוון שהם שקולים לוגית, הוכחת האחד מוכיחה מיד את השני!
+
+> **זהירות ממלכודת נפוצה!** אל תתבלבל בין קונטרה-פוזיטיב ($\neg Q \implies \neg P$, **שקול!**) לבין המשפט ההפוך ($Q \implies P$, **לא שקול!**). אם הכביש רטוב, לא בהכרח ירד גשם — אולי מישהו שטף את הרכב.', '**שאלה:** הוכח כי לכל מספר שלם $n$ (כלומר $n \in \mathbb{Z}$), אם $n^2$ הוא מספר זוגי — אז גם $n$ עצמו הוא מספר זוגי.
+
+**למה לא קל להוכיח ישירות?**
+אם נתחיל מההנחה ש-$n^2$ זוגי, כלומר $n^2 = 2m$, וננסה להוציא שורש $n = \sqrt{2m}$, לא ברור מיד למה השורש של $2m$ הוא בכלל מספר שלם זוגי. לעומת זאת, הרבה יותר קל להעלות מספר בריבוע מאשר להוציא ממנו שורש! לכן נשתמש ב**קונטרה-פוזיטיב**.
+
+**שלב 1 — ניסוח הקונטרה-פוזיטיב:**
+- הטענה המקורית היא: ($n^2$ זוגי) $\implies$ ($n$ זוגי).
+- שלילת "זוגי" (עבור מספר שלם) היא "אי-זוגי".
+- לכן הקונטרה-פוזיטיב הוא: **אם $n$ אי-זוגי, אז $n^2$ אי-זוגי.** (אם נוכיח את זה, הוכחנו את השאלה המקורית!)
+
+**שלב 2 — איך כותבים מתמטית שמספר הוא זוגי או אי-זוגי?**
+- כל מספר זוגי מתחלק ב-2 ללא שארית, ולכן אפשר לכתוב אותו כ-$2k$ עבור מספר שלם כלשהו $k \in \mathbb{Z}$ (למשל $6 = 2\cdot 3$, $0 = 2\cdot 0$, $-4 = 2\cdot(-2)$).
+- באותו אופן, כל מספר **אי-זוגי** הוא מספר זוגי ועוד 1, ולכן קיים מספר שלם $k \in \mathbb{Z}$ כך ש:
+$$n = 2k + 1$$
+
+**שלב 3 — מעלים בריבוע ומסדרים לצורה של מספר אי-זוגי:**
+נשתמש בנוסחת הכפל המקוצר מהתיכון $(a+b)^2 = a^2 + 2ab + b^2$:
+$$n^2 = (2k + 1)^2 = 4k^2 + 4k + 1$$
+כדי להראות ש-$n^2$ הוא אי-זוגי, המטרה שלנו היא להביא אותו לצורה $2\cdot(\text{מספר שלם}) + 1$. נוציא גורם משותף $2$ משני האיברים הראשונים:
+$$n^2 = 2(2k^2 + 2k) + 1$$
+
+**שלב 4 — סיכום ומסקנה:**
+נסמן $m = 2k^2 + 2k$. מכיוון ש-$k$ הוא מספר שלם, גם הכפל והחיבור שלו נותנים מספר שלם ($m \in \mathbb{Z}$). לכן קיבלנו $n^2 = 2m + 1$, כלומר **$n^2$ הוא מספר אי-זוגי**.
+
+הוכחנו את הקונטרה-פוזיטיב ("אם $n$ אי-זוגי אז $n^2$ אי-זוגי"), ומכיוון שהקונטרה-פוזיטיב שקול לוגית לטענה המקורית — הוכחנו שאם $n^2$ זוגי אז בהכרח $n$ זוגי. $\blacksquare$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[1],"note":"הרצאה #01 של פרופ'' אביב צנזור — כניסה לשפה המתמטית האוניברסיטאית, אקסיומות והמספרים הממשיים"},{"source":"chilag","instructor":"פרופ'' דוד צילג","playlist_id":"PL3FE95A15AFC19789","playlist_url":"https://www.youtube.com/playlist?list=PL3FE95A15AFC19789","items":[1],"note":"הרצאה #01 של פרופ'' דוד צילג — פתיחה לאלגברה לינארית והשימוש בשפה מתמטית מדויקת"}]'::jsonb, 40, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-01-U2', 'BRG-01', 2, 'כמתים (לכל וקיים), סדר כמתים ושלילת משפטים מתמטיים', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+בחדו"א ובאלגברה כמעט כל הגדרה חשובה (כמו גבול של פונקציה, רציפות או תלות לינארית) מתחילה בסימנים שנראים כמו האות A הפוכה ($\forall$) והאות E הפוכה ($\exists$). אלו נקראים **כמתים** — מילים שאומרות "על כמה איברים" אנחנו מדברים (על כולם, או על לפחות אחד). בשיעור הזה נלמד לקרוא אותם בטבעיות, נבין למה הסדר שלהם קריטי, ונלמד טריק פשוט ב-3 שניות לשלילת כל משפט כזה.
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| הסימן | איך קוראים אותו בעברית | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $\forall$ | "**לכל**" (כמת כולל — A הפוכה מ-All) | הטענה נכונה לכל איבר בלי יוצא מן הכלל | $\forall x \in \mathbb{R},\; x^2 \ge 0$ ("לכל מספר ממשי, הריבוע שלו לא שלילי") |
+| $\exists$ | "**קיים**" (כמת ישי — E הפוכה מ-Exists) | יש לפחות איבר אחד שמקיים את התנאי (יכולים להיות גם יותר!) | $\exists x \in \mathbb{R},\; x^2 = 9$ (אמת! למשל $x = 3$) |
+| $\exists!$ | "**קיים יחיד**" | יש בדיוק איבר **אחד ויחיד** שמקיים את התנאי | $\exists!\, x \in \mathbb{R},\; 2x = 10$ (רק $x = 5$) |
+| $\varepsilon, \delta$ | אפסילון, דלתא | אותיות יווניות שנהוג לסמן בהן מספרים חיוביים קטנים מאוד ("מרחק קטן כרצוננו") | $\forall \varepsilon > 0$ ("לכל מרחק חיובי $\varepsilon$") |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב (כמו מורה פרטי)
+
+#### 1. למה סדר הכמתים משנה הכול?
+השווה בין שני משפטים שנראים כמעט זהים — רק החלפנו את סדר $\forall$ ו-$\exists$:
+1. **$\forall$ ואחריו $\exists$:** *"לכל אדם בעולם ($\forall x$), קיימת אישה ($\exists y$) שהיא אמא שלו"* — **אמת!** (לכל אדם מותר לבחור אמא *אחרת* שתלויה בו).
+2. **$\exists$ ואחריו $\forall$:** *"קיימת אישה אחת ($\exists y$), שעבור כל אדם בעולם ($\forall x$) היא אמא שלו"* — **שקר!** (כאן צריך אישה **אחת קבועה** שמתאימה לכולם יחד).
+
+עכשיו תראה את אותו הדבר במספרים:
+- $\forall x \in \mathbb{R}\; \exists y \in \mathbb{R},\; y > x$ — **אמת!** תן לי כל מספר $x$, ואבחר $y = x + 1$ שהוא גדול ממנו.
+- $\exists y \in \mathbb{R}\; \forall x \in \mathbb{R},\; y > x$ — **שקר!** זה טוען שיש מספר $y$ אחד שגדול מ**כל** המספרים בעולם (אין מספר "הכי גדול").
+
+> **כלל זהב:** הכמת שבא **אחרי** יכול להשתמש ולהיות תלוי בבחירה של הכמת שבא **לפניו**. הכמת שבא **ראשון** חייב להיבחר מראש בלי לדעת מה ייבחר אחר כך.
+
+#### 2. איך שוללים משפט עם כמתים? (חוק המראה)
+תחשוב בעברית פשוטה:
+- מה ההפך מהטענה *"**כל** התלמידים בכיתה עברו את המבחן"*? ההפך הוא: *"**קיים** לפחות תלמיד אחד ש**לא** עבר את המבחן"*! (לא צריך שכולם ייכשלו — מספיק אחד).
+$$\neg(\forall x,\; P(x)) \iff \exists x,\; \neg P(x)$$
+- ומה ההפך מהטענה *"**קיים** בכיתה תלמיד שקיבל 100"*? ההפך הוא: *"**כל** התלמידים בכיתה **לא** קיבלו 100"*!
+$$\neg(\exists x,\; P(x)) \iff \forall x,\; \neg P(x)$$
+
+#### 3. המתכון המהיר לשלילת משפט ארוך (גם עם 3 כמתים!)
+1. עוברים משמאל לימין והופכים כל $\forall$ ל-$\exists$, וכל $\exists$ ל-$\forall$ (התחומים כמו $\varepsilon > 0$ נשארים בדיוק אותו דבר — **לא** הופכים $\varepsilon > 0$ ל-$\varepsilon \le 0$!).
+2. שוללים את המשפט שבסוף.
+3. **בונוס קריטי:** אם המשפט שבסוף הוא גרירה $A \implies B$, זכור מטבלת האמת שהמצב היחיד שבו גרירה נכשלת הוא כש-$A$ אמת **וגם** $B$ שקר:
+$$\neg(A \implies B) \iff A \land (\neg B)$$', '**שאלה:** בחדו"א 1ת'' תפגוש את הגדרת הגבול של פונקציה $\lim_{x \to a} f(x) = L$:
+$$\forall \varepsilon > 0\; \exists \delta > 0\; \forall x \in D,\; \big(0 < |x - a| < \delta \implies |f(x) - L| < \varepsilon\big)$$
+קרא את המשפט בעברית פשוטה, ולאחר מכן רשום את **השלילה** שלו (כלומר מה זה אומר שהגבול **אינו** $L$).
+
+**שלב 1 — תרגום המשפט המקורי לעברית פשוטה:**
+"**לכל** רמת דיוק $\varepsilon > 0$ שתבקש ממני, **קיים** מרחק $\delta > 0$ סביב הנקודה $a$, כך ש**לכל** $x$ בתחום $D$: אם $x$ קרוב ל-$a$ במרחק קטן מ-$\delta$ (אך שונה מ-$a$), אז הערך $f(x)$ קרוב ל-$L$ במרחק קטן מ-$\varepsilon$."
+
+**שלב 2 — הופכים את שלושת הכמתים משמאל לימין:**
+- $\forall \varepsilon > 0$ הופך ל-**$\exists \varepsilon > 0$** (שים לב: התנאי $\varepsilon > 0$ נשאר, כי $\varepsilon$ הוא עדיין מרחק חיובי!).
+- $\exists \delta > 0$ הופך ל-**$\forall \delta > 0$**.
+- $\forall x \in D$ הופך ל-**$\exists x \in D$**.
+
+**שלב 3 — שוללים את הגרירה שבתוך הסוגריים:**
+החלק הפנימי הוא מהצורה $A \implies B$, כאשר $A$ הוא "$0 < |x - a| < \delta$" ו-$B$ הוא "$|f(x) - L| < \varepsilon$".
+נשתמש בכלל $\neg(A \implies B) \iff A \land (\neg B)$:
+- $A$ נשאר כמו שהוא: $0 < |x - a| < \delta$.
+- שלילת $|f(x) - L| < \varepsilon$ היא $|f(x) - L| \ge \varepsilon$ (שים לב: שלילת "קטן ממש" היא "גדול **או שווה**"!).
+
+**תוצאה סופית (שלילת הגבול):**
+$$\exists \varepsilon > 0\; \forall \delta > 0\; \exists x \in D,\; \big(0 < |x - a| < \delta \;\land\; |f(x) - L| \ge \varepsilon\big)$$
+ובעברית: "קיים מרחק בעייתי $\varepsilon > 0$, שלא משנה כמה קרוב ל-$a$ ניקח סביבה $\delta$, תמיד נמצא בה נקודה $x$ שבה $f(x)$ עדיין רחוקה מ-$L$ בלפחות $\varepsilon$." $\blacksquare$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[2],"note":"הרצאה #02 של פרופ'' אביב צנזור — טענות פורמליות, אי-שוויונות ומעבר לשפה מדויקת"},{"source":"chilag","instructor":"פרופ'' דוד צילג","playlist_id":"PL3FE95A15AFC19789","playlist_url":"https://www.youtube.com/playlist?list=PL3FE95A15AFC19789","items":[2],"note":"הרצאה #02 של פרופ'' דוד צילג — עבודה עם הגדרות אקסיומטיות והוכחות ראשונות"}]'::jsonb, 45, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-01-U3', 'BRG-01', 3, 'קבוצות, יחסים ופונקציות: חד-חד-ערכית, על והפיכה', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+בתיכון הכרת פונקציות בעיקר כנוסחאות כמו $y = x^2$ או $y = \sin x$. באוניברסיטה, פונקציה היא התאמה מדויקת בין שתי **קבוצות** (תחום וטווח). שלושה מושגים קצרים — **חד-חד-ערכית (חח"ע)**, **על** ו**הפיכה** — יופיעו אצלך גם בחדו"א 1ת'' וגם באלגברה לינארית 1מ1 (בהעתקות לינאריות ומטריצות הפיכות). בשיעור הזה נבין אותם מאפס עם ציור מילולי ברור.
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| הסימן | איך קוראים אותו בעברית | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $\mathbb{Q}$ | "המספרים הרציונליים" | כל השברים $\frac{p}{q}$ של מספרים שלמים ($q \neq 0$) | $\frac{3}{4} \in \mathbb{Q}$, $5 = \frac{5}{1} \in \mathbb{Q}$, אך $\sqrt{2} \notin \mathbb{Q}$ |
+| $A \subseteq B$ | "$A$ **מוכלת** ב-$B$" | כל איבר שנמצא בקבוצה $A$ נמצא גם ב-$B$ | $\mathbb{N} \subseteq \mathbb{Z} \subseteq \mathbb{Q} \subseteq \mathbb{R}$ |
+| $A \cup B$ | "איחוד" (Union) | כל האיברים שנמצאים ב-$A$ **או** ב-$B$ (או בשתיהן) | $\{1,2\} \cup \{2,3\} = \{1,2,3\}$ |
+| $A \cap B$ | "חיתוך" (Intersection) | רק האיברים שנמצאים **גם** ב-$A$ **וגם** ב-$B$ | $\{1,2\} \cap \{2,3\} = \{2\}$ |
+| $A \setminus B$ | "$A$ פחות $B$" (הפרש) | האיברים שב-$A$ אבל **לא** ב-$B$ | $\mathbb{R} \setminus \{0\}$ = כל הממשיים חוץ מאפס |
+| $f: A \to B$ | "פונקציה מ-$A$ ל-$B$" | כלל שמתאים לכל איבר ב**תחום** $A$ בדיוק איבר אחד ב**טווח** $B$ | $f: \mathbb{R} \to \mathbb{R},\; f(x) = x^2$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב (כמו מורה פרטי)
+
+#### 1. ההבדל החשוב בין שייכות ($\in$) להכלה ($\subseteq$)
+- **$x \in A$** משמש ל**איבר בודד** בתוך קבוצה: למשל $3 \in \{1, 2, 3\}$.
+- **$A \subseteq B$** משמש ל**קבוצה בתוך קבוצה**: למשל $\{1, 3\} \subseteq \{1, 2, 3\}$.
+- שימו לב: $3 \subseteq \{1,2,3\}$ היא טעות כתיב (3 הוא מספר, לא קבוצה), אבל $\{3\} \subseteq \{1,2,3\}$ נכון!
+
+#### 2. מהי פונקציה חד-חד-ערכית (חח"ע)?
+דמיין את הפונקציה כחצים שיוצאים מאנשים בקבוצה $A$ אל כיסאות בקבוצה $B$.
+- **חד-חד-ערכית (חח"ע):** אסור ששני אנשים שונים ישבו על אותו כיסא! כלומר קלטים שונים תמיד נותנים פלטים שונים.
+- **איך מוכיחים זאת במתמטיקה?** לוקחים שני קלטים $x_1, x_2 \in A$, מניחים שקיבלו אותו פלט $f(x_1) = f(x_2)$, ומוכיחים שבהכרח $x_1 = x_2$.
+- **דוגמה למה שלא חח"ע:** $f(x) = x^2$ מעל $\mathbb{R}$ **אינה** חח"ע כי $f(2) = 4$ וגם $f(-2) = 4$ (שני קלטים שונים הגיעו ל-4).
+
+#### 3. מהי פונקציה "על" (Surjective)?
+- **על:** אין אף כיסא ריק בקבוצה $B$! כל איבר $y \in B$ מתקבל כפלט של לפחות איבר אחד $x \in A$:
+$$\forall y \in B\; \exists x \in A,\; f(x) = y$$
+- **דוגמה:** $f: \mathbb{R} \to \mathbb{R}$ עם $f(x) = x^2$ **אינה** על, כי אין שום מספר ממשי שריבועו הוא $-1$. אבל אם נצמצם את הטווח ל-$[0, \infty)$, אז $f: \mathbb{R} \to [0, \infty)$ כבר **כן** על!
+
+#### 4. מתי פונקציה היא הפיכה ($f^{-1}$)?
+פונקציה $f: A \to B$ היא **הפיכה** אם אפשר "להפוך את כל החצים" חזרה מ-$B$ ל-$A$ ולקבל פונקציה תקינה $f^{-1}: B \to A$.
+- כדי שכל איבר ב-$B$ יוציא חץ חזרה — $f$ חייבת להיות **על**.
+- כדי שאף איבר ב-$B$ לא יפצל את החץ חזרה לשני איברים שונים — $f$ חייבת להיות **חח"ע**.
+- **מסקנה:** פונקציה הפיכה **אם ורק אם** היא **גם חח"ע וגם על**! ואז מתקיים $f^{-1}(f(x)) = x$ ו-$f(f^{-1}(y)) = y$.', '**שאלה:** נתונה הפונקציה $f: \mathbb{R} \setminus \{1\} \to \mathbb{R} \setminus \{2\}$ המוגדרת על ידי $f(x) = \frac{2x + 1}{x - 1}$.
+הוכח ש-$f$ הפיכה, ומצא נוסחה מפורשת לפונקציה ההפוכה $f^{-1}(y)$.
+
+**תוכנית הפעולה:** כדי להוכיח ש-$f$ הפיכה, עלינו לבדוק שני דברים: (1) שהיא **חח"ע**, ו-(2) שהיא **על** (וגם לוודא שה-$x$ שמצאנו באמת שייך לתחום, כלומר $x \neq 1$!).
+
+**חלק 1 — הוכחה ש-$f$ חד-חד-ערכית (חח"ע):**
+ניקח שני מספרים $x_1, x_2 \in \mathbb{R} \setminus \{1\}$ ונניח ש-$f(x_1) = f(x_2)$. המטרה: להגיע ל-$x_1 = x_2$.
+$$\frac{2x_1 + 1}{x_1 - 1} = \frac{2x_2 + 1}{x_2 - 1}$$
+כיוון ש-$x_1 \neq 1$ ו-$x_2 \neq 1$, המכנים שונים מאפס ומותר לכפול בהצלבה:
+$$(2x_1 + 1)(x_2 - 1) = (2x_2 + 1)(x_1 - 1)$$
+נפתח סוגריים בשני האגפים:
+$$2x_1 x_2 - 2x_1 + x_2 - 1 = 2x_1 x_2 - 2x_2 + x_1 - 1$$
+האיברים $2x_1 x_2$ ו-$-1$ מצטמצמים משני הצדדים! נאסוף $x_1$ בצד אחד ו-$x_2$ בצד השני:
+$$3x_2 = 3x_1 \implies x_1 = x_2$$
+קיבלנו ש-$f$ היא **חח"ע** ✓.
+
+**חלק 2 — הוכחה ש-$f$ על ומציאת $f^{-1}(y)$:**
+ניקח כל ערך מטרה $y \in \mathbb{R} \setminus \{2\}$ (כלומר $y \neq 2$). נרצה לבודד את $x$ מהמשוואה $y = \frac{2x+1}{x-1}$:
+1. נכפול ב-$(x-1)$: $y(x - 1) = 2x + 1 \implies yx - y = 2x + 1$.
+2. נעביר את כל מה שיש בו $x$ לאגף שמאל, ואת השאר לימין: $yx - 2x = y + 1$.
+3. נוציא $x$ כגורם משותף: $x(y - 2) = y + 1$.
+4. כיוון ש-$y \neq 2$, מותר לחלק ב-$(y - 2)$:
+$$x = \frac{y + 1}{y - 2}$$
+
+**שלב קריטי שסטודנטים שוכחים:** צריך לבדוק שה-$x$ שמצאנו באמת נמצא בתחום $\mathbb{R} \setminus \{1\}$ (כלומר $x \neq 1$)! נניח בשלילה ש-$\frac{y+1}{y-2} = 1$. אז $y + 1 = y - 2 \implies 1 = -2$, סתירה! לכן תמיד $x \neq 1$.
+
+**מסקנה:** $f$ גם חח"ע וגם על, ולכן היא הפיכה והופכיתה היא $f^{-1}(y) = \frac{y + 1}{y - 2}$. $\blacksquare$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[5],"note":"הרצאה #05 של פרופ'' אביב צנזור — פונקציות, חד-חד-ערכיות, על ופונקציה הפוכה"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[5],"note":"תרגול #05 של חן מרמור — פתרון תרגילים בפונקציות חח\"ע, על והופכיות"}]'::jsonb, 45, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-01-U4', 'BRG-01', 4, 'שיטות הוכחה: ישירה, בשלילה, דוגמה נגדית ואינדוקציה מתמטית', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+בתיכון פגשת אולי אינדוקציה ברמת בסיס, אבל בטכניון כל תרגיל בית וכל מבחן דורשים לדעת **איך לבחור את כלי ההוכחה הנכון**. החדשות הטובות הן שרוב ההוכחות בסמסטר א'' נשענות על **ארבע תבניות פשוטות וקבועות** בלבד. ברגע שתכיר את ארבעתן, תדע מיד איך להתחיל כל שאלת הוכחה במקום לבהות בדף הריק.
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| המושג / הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | מתי משתמשים בו |
+| :---: | :--- | :--- | :--- |
+| $\blacksquare$ או מש"ל | "מה שצריך להוכיח" | הסימן הרשמי לסיום הוכחה מלאה | בסוף כל הוכחה מוצלחת |
+| הוכחה ישירה | — | מתחילים מהנתון ומתקדמים בצעדים אלגבריים עד למסקנה | כשיש דרך ישירה וברורה מהנתון לתוצאה |
+| הוכחה בשלילה | — | מניחים שההפך נכון ומגיעים לאבסורד (כמו $1 = 0$) | להוכחת אי-רציונליות (כמו $\sqrt{2}$), יחידות, או כשקשה להוכיח ישירות |
+| דוגמה נגדית | — | מספר אחד קונקרטי שמפיל טענת "לכל" | כשמבקשים **להפריך** טענה שקרית |
+| אינדוקציה | — | שיטת הדומינו להוכחת טענה לכל המספרים הטבעיים $n = 1, 2, 3, \dots$ | כשמופיע $n \in \mathbb{N}$, סכומים $\sum$, או אי-שוויונות עם חזקה $n$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב (כמו מורה פרטי)
+
+#### 1. הוכחה ישירה
+יוצאים מההנחה $P$ ומשתמשים בחוקי אלגברה והגדרות כדי להגיע ל-$Q$. לדוגמה: "סכום שני מספרים זוגיים הוא זוגי" — כותבים $a = 2k, b = 2m$, מחברים $a + b = 2(k+m)$, ורואים מיד שהוא זוגי.
+
+#### 2. הוכחה בשלילה (Proof by Contradiction)
+רוצים להוכיח שטענה $Q$ נכונה? עושים "הפוך על הפוך": מניחים ש-$Q$ **שקרית** ($\neg Q$), משחקים לפי כללי המתמטיקה, ומגיעים לסתירה מוחלטת (למשל שמספר הוא גם זוגי וגם אי-זוגי, או ש-$0 > 1$). מכיוון שההנחה הובילה לאבסורד — ההנחה חייבת להיות שקרית, ולכן $Q$ **חייבת להיות אמת**!
+
+#### 3. הפרכה באמצעות דוגמה נגדית
+אם מישהו טוען: *"לכל מספר ממשי $x$, מתקיים $x^2 > x$"* — איך מפריכים את זה? לא צריך נאום ארוך! פשוט מציבים $x = \frac{1}{2}$: מצד אחד $x^2 = \frac{1}{4}$, מצד שני $x = \frac{1}{2}$, ו-$\frac{1}{4} < \frac{1}{2}$. דוגמה אחת הפילה טענת "לכל" שלמה!
+
+#### 4. אינדוקציה מתמטית — עיקרון אבני הדומינו
+דמיין שורה אינסופית של אבני דומינו ממוספרות $1, 2, 3, \dots$ איך תדע בוודאות ש**כל** האבנים ייפלו?
+מספיק לבדוק שני דברים:
+1. **בסיס האינדוקציה ($n = 1$):** דוחפים את אבן מספר 1 והיא נופלת.
+2. **צעד האינדוקציה ($k \implies k+1$):** מוכיחים שאם אבן מספר $k$ כלשהי נפלה (**הנחת האינדוקציה**), אז היא בהכרח מפילה את האבן הבאה אחריה, מספר $k+1$.
+
+ברגע ששני אלה נכונים: 1 מפילה את 2, 2 מפילה את 3, 3 מפילה את 4 — וכך עד אינסוף!
+> **טיפ לאינדוקציה שלמה:** לפעמים כדי להפיל את אבן $k+1$ לא מספיק לדעת שאבן $k$ נפלה, אלא צריך להניח ש**כל** האבנים $1, 2, \dots, k$ נפלו. זה נקרא **אינדוקציה שלמה** והוא חוקי בדיוק באותה מידה.', '**שאלה (אי-שוויון ברנולי — משפט שימושי מאוד בחדו"א 1ת''): הוכח באינדוקציה שלכל מספר טבעי $n \in \mathbb{N}$ ולכל מספר ממשי $x > -1$, מתקיים:**
+$$(1 + x)^n \ge 1 + nx$$
+
+**למה דורשים בשאלה $x > -1$?**
+כי אם $x > -1$, אז הביטוי $(1 + x)$ הוא **חיובי ממש** ($1 + x > 0$). נצטרך את זה בעוד רגע כשנכפול אי-שוויון ב-$(1+x)$ כדי שסימן האי-שוויון לא יתהפך!
+
+**שלב 1 — בסיס האינדוקציה ($n = 1$):**
+נציב $n = 1$ בשני אגפי האי-שוויון:
+- אגף שמאל: $(1 + x)^1 = 1 + x$.
+- אגף ימין: $1 + 1 \cdot x = 1 + x$.
+כיוון ש-$1 + x \ge 1 + x$ (שוויון מתקיים!), אבן הדומינו הראשונה נפלה ✓.
+
+**שלב 2 — הנחת האינדוקציה (ל-$n = k$):**
+נניח שהטענה נכונה עבור מספר טבעי כלשהו $k \ge 1$, כלומר נניח ש:
+$$(1 + x)^k \ge 1 + kx$$
+
+**שלב 3 — צעד האינדוקציה (צריך להוכיח עבור $n = k + 1$):**
+המטרה שלנו היא להגיע ל-$(1 + x)^{k+1} \ge 1 + (k+1)x$. נתחיל מאגף שמאל ונפרק את החזקה כדי שנוכל "להלביש" עליה את הנחת האינדוקציה:
+$$(1 + x)^{k+1} = (1 + x)^k \cdot (1 + x)$$
+כעת נחליף את $(1+x)^k$ בביטוי הקטן או שווה לו מהנחת האינדוקציה ($1 + kx$). מותר לכפול ב-$(1+x)$ בלי להפוך את האי-שוויון כי נתון $1 + x > 0$:
+$$(1 + x)^k \cdot (1 + x) \ge (1 + kx)(1 + x)$$
+נפתח סוגריים רגיל מהתיכון:
+$$(1 + kx)(1 + x) = 1 + x + kx + kx^2 = 1 + (k + 1)x + kx^2$$
+כעת נסתכל על התוספת $kx^2$: כיוון ש-$k \ge 1$ חיובי ו-$x^2 \ge 0$ (ריבוע של כל מספר ממשי אינו שלילי), מתקיים $kx^2 \ge 0$. לכן אם נוריד את $kx^2$, הביטוי רק קטן (או נשאר זהה):
+$$1 + (k + 1)x + kx^2 \ge 1 + (k + 1)x$$
+
+**מסקנה:** קיבלנו $(1 + x)^{k+1} \ge 1 + (k + 1)x$. לפי עקרון האינדוקציה המתמטית, האי-שוויון נכון לכל $n \in \mathbb{N}$. $\blacksquare$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[3],"note":"הרצאה #03 של פרופ'' אביב צנזור — טכניקות הוכחה, אינדוקציה וחסמים"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[1],"note":"תרגול #01 של חן מרמור — תרגול שיטות הוכחה ואינדוקציה מתמטית"}]'::jsonb, 50, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-02-U1', 'BRG-02', 1, 'אי-שוויונות, ערך מוחלט ואי-שוויון המשולש', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+בתיכון הכרת ערך מוחלט בעיקר כ"להוריד את המינוס" ($|-5| = 5$). בחדו"א 1ת'', ערך מוחלט הוא **המד-מרחק של ציר המספרים**: במקום לשאול "מה שווה ל-מה", שואלים "כמה $x$ קרוב ל-$a$?". שליטה בערך מוחלט ובאי-שוויון המשולש היא הסוד להבנת כל פרק הגבולות בלי להיתקע על אלגברה.
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| הסימן | איך קוראים אותו בעברית | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $|x|$ | "הערך המוחלט של $x$" | המרחק של המספר $x$ מהאפס (תמיד $\ge 0$) | $|-7| = 7$, $|4| = 4$ |
+| $|x - a|$ | "המרחק בין $x$ ל-$a$" | כמה רחוק $x$ מהנקודה $a$ על ציר המספרים | $|x - 3| < 2$ פירושו מרחק קטן מ-2 מ-3, כלומר $1 < x < 5$ |
+| $(a, b)$ | "קטע פתוח מ-$a$ עד $b$" | כל המספרים בין $a$ ל-$b$, **לא כולל** הקצוות | $x \in (1, 5) \iff 1 < x < 5$ |
+| $[a, b]$ | "קטע סגור מ-$a$ עד $b$" | כל המספרים בין $a$ ל-$b$, **כולל** הקצוות | $x \in [1, 5] \iff 1 \le x \le 5$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב (כמו מורה פרטי)
+
+#### 1. ההגדרה המדויקת והמלכודת של השורש
+$$|x| = \begin{cases} x, & x \ge 0 \\ -x, & x < 0 \end{cases}$$
+> **המלכודת הכי נפוצה במבחני שנה א'':** מהו $\sqrt{x^2}$? **לא $x$!** אם $x = -3$, אז $\sqrt{(-3)^2} = \sqrt{9} = +3 = |-3|$. לכן תמיד $\sqrt{x^2} = |x|$.
+
+#### 2. פירוק אי-שוויונות עם ערך מוחלט
+עבור מספר חיובי $r > 0$:
+- **קטן מ-$r$ ("בפנים"):** $|x - a| < r \iff a - r < x < a + r$.
+- **גדול מ-$r$ ("בחוץ"):** $|x - a| > r \iff x > a + r \text{ או } x < a - r$.
+
+#### 3. אי-שוויון המשולש (והגרסה ההפוכה שלו)
+אם הולכים מ-$0$ ל-$a$ ואז ממשיכים עוד $b$, המרחק הסופי מהאפס אף פעם לא יכול להיות גדול מסכום אורכי שני הצעדים (אם הלכת קדימה ואז אחורה, המרחק אפילו קטן יותר!):
+$$|a + b| \le |a| + |b|$$
+למשל עבור $a = 5, b = -3$: $|5 + (-3)| = 2 \le |5| + |-3| = 8$.
+
+וממנו נובע מיד גם **אי-שוויון המשולש ההפוך** (נותן חסם תחתון):
+$$\big||a| - |b|\big| \le |a - b|$$', '**שאלה:** נתון שהמספר $x$ נמצא קרוב מאוד ל-$2$, כך ש-$|x - 2| < \frac{1}{2}$.
+הוכח שמתקיים $|x^2 - 4| < \frac{9}{2}|x - 2|$.
+
+**למה שאלה כזו חשובה?**
+כשנרצה להוכיח בחדו"א ש-$\lim_{x \to 2} x^2 = 4$, נצטרך לחסום את $|x^2 - 4|$ בעזרת כפולה של $|x - 2|$. הנה איך עושים את זה בצורה מסודרת:
+
+**שלב 1 — פירוק לגורמים כדי "לחלץ" את $|x - 2|$:**
+נשתמש בנוסחת הפרש ריבועים מהתיכון $a^2 - b^2 = (a - b)(a + b)$ ובתכונה $|u \cdot v| = |u| \cdot |v|$:
+$$|x^2 - 4| = |(x - 2)(x + 2)| = |x - 2| \cdot |x + 2|$$
+
+**שלב 2 — מציאת חסם מספרי על הגורם ה"מיותר" $|x + 2|$:**
+המטרה שלנו היא להחליף את $|x + 2|$ במספר קבוע. נשתמש בנתון $|x - 2| < \frac{1}{2}$:
+1. נפתח את הערך המוחלט: $-\frac{1}{2} < x - 2 < \frac{1}{2}$.
+2. נוסיף $2$ לכל האגפים כדי לבודד את $x$: $\frac{3}{2} < x < \frac{5}{2}$.
+3. נוסיף עוד $2$ לכל האגפים כדי לבנות את $(x + 2)$: $\frac{7}{2} < x + 2 < \frac{9}{2}$.
+4. כיוון ש-$x + 2$ חיובי וקטן מ-$\frac{9}{2}$, מתקיים $|x + 2| < \frac{9}{2}$.
+
+**שלב 3 — חיבור החלקים:**
+נציב את החסם שמצאנו לתוך השוויון משלב 1:
+$$|x^2 - 4| = |x - 2| \cdot |x + 2| < |x - 2| \cdot \frac{9}{2} = \frac{9}{2}|x - 2|$$
+שים לב איך טכניקה פשוטה של 3 שורות הופכת ביטוי ריבועי לביטוי לינארי נוח! $\blacksquare$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[2,3],"note":"הרצאות #02–#03 של פרופ'' אביב צנזור — ערך מוחלט, אי-שוויון המשולש ואי-שוויונות"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[1,2],"note":"תרגולים #01–#02 של חן מרמור — פתרון אי-שוויונות ושימוש בערך מוחלט"}]'::jsonb, 45, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-02-U2', 'BRG-02', 2, 'טריגונומטריה ברדיאנים, זהויות מפתח ופונקציות הפוכות (arcsin, arccos, arctan)', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+טריגונומטריה מ-5 יח"ל חוזרת בטכניון ב**כל ארבעת הקורסים**: בהצגה קוטבית של מספרים מרוכבים (אלגברה), בנגזרות ואינטגרלים (חדו"א) ובפירוק כוחות ותנועה מעגלית (פיזיקה). שני השינויים המרכזיים לעומת התיכון: עובדים **רק ברדיאנים**, ומשתמשים הרבה בפונקציות ההפוכות $\arcsin, \arccos, \arctan$ (שבמחשבון נקראו $\sin^{-1}, \cos^{-1}, \tan^{-1}$).
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $\text{rad}$ (רדיאן) | רדיאן | יחידת זווית שבה חצי מעגל ($180^\circ$) שווה ל-$\pi$ | $90^\circ = \frac{\pi}{2}$, $60^\circ = \frac{\pi}{3}$, $45^\circ = \frac{\pi}{4}$, $30^\circ = \frac{\pi}{6}$ |
+| $\arcsin(x)$ | "ארק-סינוס של $x$" | הזווית בין $-\frac{\pi}{2}$ ל-$\frac{\pi}{2}$ שהסינוס שלה הוא $x$ | $\arcsin(\tfrac{1}{2}) = \frac{\pi}{6}$ (כי $\sin(\tfrac{\pi}{6}) = \tfrac{1}{2}$) |
+| $\arccos(x)$ | "ארק-קוסינוס של $x$" | הזווית בין $0$ ל-$\pi$ שהקוסינוס שלה הוא $x$ | $\arccos(0) = \frac{\pi}{2}$ |
+| $\arctan(x)$ | "ארק-טנגנס של $x$" | הזווית בין $-\frac{\pi}{2}$ ל-$\frac{\pi}{2}$ שהטנגנס שלה הוא $x$ | $\arctan(1) = \frac{\pi}{4}$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב (כמו מורה פרטי)
+
+#### 1. למה באוניברסיטה עובדים רק ברדיאנים?
+הנוסחה הנקייה $(\sin x)'' = \cos x$ והגבול $\lim_{x\to 0}\frac{\sin x}{x} = 1$ נכונים **רק** כש-$x$ ברדיאנים (במעלות היה נדבק קבוע מכוער $\frac{\pi}{180}$ בכל נגזרת!).
+
+#### 2. ארבע קבוצות הזהויות שצריך לשלוף מהשרוול
+1. **פיתגורס:** $\sin^2 x + \cos^2 x = 1$, ואם מחלקים ב-$\cos^2 x$ מקבלים $1 + \tan^2 x = \frac{1}{\cos^2 x}$.
+2. **סכום והפרש זוויות:**
+$$\sin(\alpha \pm \beta) = \sin\alpha\cos\beta \pm \cos\alpha\sin\beta, \qquad \cos(\alpha \pm \beta) = \cos\alpha\cos\beta \mp \sin\alpha\sin\beta$$
+3. **זווית כפולה:** $\sin(2x) = 2\sin x\cos x$, ו-$\cos(2x) = \cos^2 x - \sin^2 x = 2\cos^2 x - 1 = 1 - 2\sin^2 x$.
+4. **הורדת מעלה (מציל חיים באינטגרלים!):** בידוד של $\cos^2 x$ ו-$\sin^2 x$ מהשורה הקודמת:
+$$\cos^2 x = \frac{1 + \cos(2x)}{2}, \qquad \sin^2 x = \frac{1 - \cos(2x)}{2}$$
+
+#### 3. למה לפונקציות ההפוכות יש טווח מצומצם?
+זוכר מ-`BRG-01-U3` שפונקציה הפיכה רק אם היא **חח"ע**? $\sin x$ חוזרת על עצמה אינסוף פעמים, ולכן כדי להפוך אותה חייבים "לגזור" ממנה חתיכה אחת שבה היא עולה ברצף:
+- $\arcsin: [-1, 1] \to \big[-\frac{\pi}{2}, \frac{\pi}{2}\big]$ (ברביעים 1 ו-4 — שם הקוסינוס תמיד $\ge 0$!).
+- $\arccos: [-1, 1] \to [0, \pi]$ (ברביעים 1 ו-2 — שם הסינוס תמיד $\ge 0$!).
+- $\arctan: \mathbb{R} \to \big(-\frac{\pi}{2}, \frac{\pi}{2}\big)$.', '**שאלה:** פשט את הביטויים $\cos(\arcsin x)$ (עבור $|x| \le 1$) ו-$\sin(2\arctan x)$ (עבור כל $x \in \mathbb{R}$) לביטויים אלגבריים פשוטים בלי פונקציות טריגונומטריות.
+
+**הטריק המנצח לכל שאלה כזו:** תמיד נותנים שם של זווית (למשל $\theta$) לפונקציה ההפוכה, מציירים בראש משולש ישר-זווית, ובודקים את הסימן לפי הרביע!
+
+**חלק 1 — חישוב $\cos(\arcsin x)$:**
+1. נסמן $\theta = \arcsin x$. המשמעות של זה היא שני דברים יחד: $\sin\theta = x$ וגם הזווית נמצאת בטווח $\theta \in \big[-\frac{\pi}{2}, \frac{\pi}{2}\big]$.
+2. מזהות פיתגורס: $\cos^2\theta = 1 - \sin^2\theta = 1 - x^2$, לכן $\cos\theta = \pm\sqrt{1 - x^2}$.
+3. **איך בוחרים בין פלוס למינוס?** כיוון ש-$\theta \in \big[-\frac{\pi}{2}, \frac{\pi}{2}\big]$ (רביע ראשון או רביעי), ערך הקוסינוס הוא תמיד **אי-שלילי** ($\cos\theta \ge 0$)! לכן בוחרים את הפלוס:
+$$\cos(\arcsin x) = \sqrt{1 - x^2}$$
+
+**חלק 2 — חישוב $\sin(2\arctan x)$:**
+1. נסמן $\alpha = \arctan x$. כלומר $\tan\alpha = x = \frac{x}{1}$ וגם $\alpha \in \big(-\frac{\pi}{2}, \frac{\pi}{2}\big)$ (שוב, $\cos\alpha > 0$!).
+2. נשתמש בזהות $1 + \tan^2\alpha = \frac{1}{\cos^2\alpha}$ כדי למצוא את $\cos\alpha$:
+$$\cos^2\alpha = \frac{1}{1 + x^2} \implies \cos\alpha = \frac{1}{\sqrt{1 + x^2}}$$
+3. מכיוון ש-$\sin\alpha = \tan\alpha \cdot \cos\alpha$, נקבל $\sin\alpha = \frac{x}{\sqrt{1 + x^2}}$.
+4. כעת נציב בזהות הזווית הכפולה $\sin(2\alpha) = 2\sin\alpha\cos\alpha$:
+$$\sin(2\arctan x) = 2 \cdot \frac{x}{\sqrt{1 + x^2}} \cdot \frac{1}{\sqrt{1 + x^2}} = \frac{2x}{1 + x^2} \quad \blacksquare$$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[4,5],"note":"הרצאות #04–#05 של פרופ'' אביב צנזור — פונקציות אלמנטריות והגדרת פונקציות הפוכות"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[2],"note":"תרגול #02 של חן מרמור — עבודה עם פונקציות ואי-שוויונות יסוד"}]'::jsonb, 50, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-02-U3', 'BRG-02', 3, 'אקספוננט ($e^x$), לוגריתם טבעי ($\ln x$) ופונקציות היפרבוליות', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+פונקציית האקספוננט $e^x$ והלוגריתם הטבעי $\ln x$ נמצאות בכל מקום בהנדסת חשמל: בטעינה ופריקה של קבלים, בדעיכה של אותות, בחישוב סיבוכיות זמן ריצה ב-C ($O(n \log n)$), ובחדו"א. בנוסף נכיר כאן שתי "אחיות" חדשות שלא לומדים בתיכון — $\sinh x$ ו-$\cosh x$ — שהן בסך הכול קיצור כתיבה לשילוב של $e^x$ ו-$e^{-x}$.
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $e$ | מספר אוילר ($\approx 2.718$) | בסיס החזקה "הטבעי" — הפונקציה $e^x$ שווה לנגזרת של עצמה! | $e^0 = 1$, $e^1 \approx 2.718$ |
+| $\ln x$ | "לאן של $x$" ($\log_e x$) | הפונקציה ההפוכה ל-$e^x$: "באיזו חזקה צריך להעלות את $e$ כדי לקבל $x$?" | $\ln 1 = 0$, $\ln e = 1$, מוגדר **רק** ל-$x > 0$ |
+| $\sinh x$ | "סינוס היפרבולי" | קיצור ל-$\frac{e^x - e^{-x}}{2}$ (פונקציה אי-זוגית) | $\sinh 0 = 0$ |
+| $\cosh x$ | "קוסינוס היפרבולי" | קיצור ל-$\frac{e^x + e^{-x}}{2}$ (פונקציה זוגית, תמיד $\ge 1$) | $\cosh 0 = 1$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב (כמו מורה פרטי)
+
+#### 1. כללי הברזל של $e^x$ ו-$\ln x$
+- **ביטול הדדי:** $e^{\ln x} = x$ (לכל $x > 0$) ו-$\ln(e^y) = y$ (לכל $y \in \mathbb{R}$).
+- **לוגריתם הופך כפל לחיבור וחזקה לכפל:**
+$$\ln(ab) = \ln a + \ln b, \qquad \ln\left(\frac{a}{b}\right) = \ln a - \ln b, \qquad \ln(a^p) = p\ln a$$
+- **מעבר בסיס (טריק חובה בנגזרות ובמדמ"ח!):** כל חזקה עם בסיס חיובי $a > 0$ אפשר לכתוב בעזרת $e$ ו-$\ln$:
+$$a^x = e^{x\ln a}, \qquad \log_a x = \frac{\ln x}{\ln a}$$
+למה זה מדהים? כי ברגע שאתה יודע לגזור $e^u$, אתה יודע אוטומטית לגזור גם $2^x$ ואפילו $x^x = e^{x\ln x}$!
+
+#### 2. הזהות ההיפרבולית (התאומה של פיתגורס)
+אם מעלים בריבוע ומחסרים (שים לב: **מינוס** ולא פלוס!), מקבלים:
+$$\cosh^2 x - \sinh^2 x = 1$$
+וגם הנגזרות שלהן הכי נוחות בעולם (בלי מינוסים!): $(\sinh x)'' = \cosh x$ ו-$(\cosh x)'' = \sinh x$.', '**שאלה:**
+א. פתור את המשוואה $e^{2x} - 5e^x + 6 = 0$.
+ב. פשט את הביטוי $x^{\log_2 8} \cdot 2^{\log_2(x+1)}$ עבור $x > 0$.
+
+**פתרון חלק א'' — זיהוי משוואה ריבועית מוסווית:**
+1. נשים לב שלפי חוקי חזקות, $e^{2x} = (e^x)^2$. לכן נסמן משתנה עזר $t = e^x$.
+2. **בדיקת תחום חשובה:** לכל $x$ ממשי, $e^x$ תמיד **חיובי ממש**, לכן $t > 0$.
+3. נציב $t$ במשוואה ונקבל משוואה ריבועית רגילה מהתיכון:
+$$t^2 - 5t + 6 = 0 \implies (t - 2)(t - 3) = 0$$
+4. קיבלנו שני פתרונות חיוביים (שניהם תקינים!): $t = 2$ או $t = 3$.
+5. נחזור למשתנה $x$ ע"י הפעלת $\ln$ על שני האגפים (כי $\ln(e^x) = x$):
+$$e^x = 2 \implies x = \ln 2, \qquad e^x = 3 \implies x = \ln 3$$
+
+**פתרון חלק ב'' — פישוט לוגריתמים בשני צעדים:**
+1. מהו $\log_2 8$? השאלה היא "באיזו חזקה מעלים את $2$ כדי לקבל $8$?" התשובה היא $3$ (כי $2^3 = 8$). לכן $x^{\log_2 8} = x^3$.
+2. מהו $2^{\log_2(x+1)}$? מכיוון שהעלאה בחזקת $2$ ו-$\log_2$ הן פונקציות הפוכות שמבטלות זו את זו (ו-$x+1 > 0$ כי $x > 0$), מקבלים פשוט $x + 1$.
+3. נכפול את שתי התוצאות:
+$$x^3 \cdot (x + 1) = x^4 + x^3 \quad \blacksquare$$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[4],"note":"הרצאה #04 של פרופ'' אביב צנזור — פונקציות אלמנטריות, מונוטוניות וחסמים"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[2],"note":"תרגול #02 של חן מרמור — מניפולציות אלגבריות ופונקציות יסוד"}]'::jsonb, 40, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-03-U1', 'BRG-03', 1, 'וקטורים ב-2D ו-3D, מכפלה סקלרית ומכפלה וקטורית', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+בפיזיקה בתיכון עבדת בעיקר עם חצים על דף דו-ממדי ($x$ ו-$y$) ופירוק בעזרת $\sin\theta$ ו-$\cos\theta$. בטכניון (פיזיקה 1מ'') עוברים מיד לשלושה ממדים ($x, y, z$) ומוסיפים שני כלים חדשים שמחברים פיזיקה ואלגברה: **מכפלה סקלרית** (שנותנת מספר, למשל עבודה ואנרגיה) ו**מכפלה וקטורית** (שנותנת וקטור ניצב, למשל מומנט כוח ותנע זוויתי).
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $\hat{i}, \hat{j}, \hat{k}$ | "איי-כובע, ג''יי-כובע, קיי-כובע" | וקטורי יחידה (באורך 1) בכיוון ציר $x$, ציר $y$ וציר $z$ | $\vec{A} = 3\hat{i} - 2\hat{j} + 5\hat{k}$ הוא פשוט $(3, -2, 5)$ |
+| $|\vec{A}|$ | "הגודל (אורך) של $\vec{A}$" | משפט פיתגורס בתלת-ממד: $\sqrt{A_x^2 + A_y^2 + A_z^2}$ | עבור $(3,4,0)$: $|\vec{A}| = \sqrt{9+16} = 5$ |
+| $\vec{A} \cdot \vec{B}$ | "מכפלה סקלרית" (Dot Product) | מכפלה של שני וקטורים שנותנת **מספר אחד (סקלר)** | עבודה: $W = \vec{F} \cdot \Delta\vec{r}$ |
+| $\vec{A} \times \vec{B}$ | "מכפלה וקטורית" (Cross Product) | מכפלה של שני וקטורים שנותנת **וקטור חדש** שניצב לשניהם | מומנט כוח: $\vec{\tau} = \vec{r} \times \vec{F}$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב (כמו מורה פרטי)
+
+#### 1. מכפלה סקלרית ($\vec{A} \cdot \vec{B}$)
+יש לה שתי נוסחאות שוות (גאומטרית ואלגברית):
+$$\vec{A} \cdot \vec{B} = |\vec{A}||\vec{B}|\cos\theta = A_x B_x + A_y B_y + A_z B_z$$
+- **מבחן ניצבות מהיר:** שני וקטורים (שונים מאפס) ניצבים זה לזה **אם ורק אם** $\vec{A} \cdot \vec{B} = 0$ (כי $\cos 90^\circ = 0$!).
+
+#### 2. מכפלה וקטורית ($\vec{A} \times \vec{B}$)
+- **גודל:** $|\vec{A} \times \vec{B}| = |\vec{A}||\vec{B}|\sin\theta$ (זהו שטח המקבילית ששני הוקטורים פורשים!). אם הוקטורים מקבילים ($\theta = 0^\circ$), המכפלה היא $\vec{0}$.
+- **כיוון:** ניצב לשני הוקטורים לפי **כלל יד ימין** (אצבעות מ-$\vec{A}$ אל $\vec{B}$ ← האגודל מצביע על כיוון $\vec{A} \times \vec{B}$).
+- **הסדר משנה סימן!** $\vec{B} \times \vec{A} = -(\vec{A} \times \vec{B})$.
+- **נוסחת החישוב ברכיבים (דטרמיננטה 3×3):**
+$$\vec{A} \times \vec{B} = \begin{vmatrix} \hat{i} & \hat{j} & \hat{k} \\ A_x & A_y & A_z \\ B_x & B_y & B_z \end{vmatrix} = (A_y B_z - A_z B_y)\hat{i} - (A_x B_z - A_z B_x)\hat{j} + (A_x B_y - A_y B_x)\hat{k}$$
+> **טיפ חישובי:** שים לב תמיד ל**מינוס** לפני רכיב $\hat{j}$! זהו המקום היחיד שבו טועים בחישוב מכפלה וקטורית.', '**שאלה:** כוח $\vec{F} = (0, 3, 4)\text{ N}$ פועל על מוט בנקודה $\vec{r} = (2, -1, 0)\text{ m}$.
+חשב את וקטור מומנט הכוח $\vec{\tau} = \vec{r} \times \vec{F}$, ובדוק באמצעות מכפלה סקלרית שהוא אכן ניצב ל-$\vec{r}$.
+
+**שלב 1 — כתיבת הטבלה (הדטרמיננטה) לפי הסדר $\vec{r}$ למעלה ו-$\vec{F}$ למטה:**
+$$\vec{\tau} = \begin{vmatrix} \hat{i} & \hat{j} & \hat{k} \\ 2 & -1 & 0 \\ 0 & 3 & 4 \end{vmatrix}$$
+
+**שלב 2 — חישוב כל רכיב בנפרד (מכסים את העמודה שלו ועושים "הצלבה"):**
+- **רכיב $\hat{i}$:** מכסים את עמודה 1. נשארו $(-1, 0)$ ו-$(3, 4)$ ← $(-1)\cdot 4 - 0 \cdot 3 = -4$.
+- **רכיב $\hat{j}$ (זכור את המינוס החיצוני!):** מכסים את עמודה 2. נשארו $(2, 0)$ ו-$(0, 4)$ ← $-(2 \cdot 4 - 0 \cdot 0) = -8$.
+- **רכיב $\hat{k}$:** מכסים את עמודה 3. נשארו $(2, -1)$ ו-$(0, 3)$ ← $2 \cdot 3 - (-1)\cdot 0 = +6$.
+
+לכן וקטור המומנט הוא:
+$$\vec{\tau} = (-4, -8, 6)\text{ N}\cdot\text{m}$$
+
+**שלב 3 — בדיקת שפיות (ניצבות ל-$\vec{r}$):**
+נחשב את המכפלה הסקלרית $\vec{\tau} \cdot \vec{r}$ (כופלים רכיב ברכיב ומחברים):
+$$\vec{\tau} \cdot \vec{r} = (-4)(2) + (-8)(-1) + (6)(0) = -8 + 8 + 0 = 0$$
+קיבלנו $0$ — המומנט אכן ניצב ל-$\vec{r}$ (בדיקה מצוינת שתופסת טעויות סימן במבחן!). $\blacksquare$', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[1,2],"note":"הרצאות #01–#02 של פרופ'' שלמה דדו — מבוא לוקטורים, פירוק לרכיבים ומכפלות"},{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[1,2,38],"note":"השלמה מעולה של פרופ'' מריו ליביו — וקטורים (#01–#02) ומכפלה וקטורית (#38)"}]'::jsonb, 50, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-03-U2', 'BRG-03', 2, 'גזירה ואינטגרציה טכנית של מיקום, מהירות ותאוצה תלויי-זמן', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+בתיכון רוב בעיות התנועה היו עם **תאוצה קבועה** ($x = x_0 + v_0 t + \frac{1}{2}at^2$). בטכניון התאוצה משתנה בזמן — למשל $a(t) = 6t - 2$ — ופיזיקה 1מ'' מתחילה להשתמש בנגזרות ואינטגרלים עוד לפני שתגיע אליהם בחדו"א! בשיעור הקצר הזה ננעל בדיוק את כלי הגזירה והאינטגרציה הטכניים שצריך כדי לטוס בפיזיקה מהיום הראשון.
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $\dot{x}$ (נקודה מעל) | "איקס-דוט" | סימון ניוטון ל**נגזרת לפי הזמן** $\frac{dx}{dt}$ (= מהירות $v_x$) | אם $x(t) = 5t^2$, אז $\dot{x}(t) = 10t$ |
+| $\ddot{x}$ (שתי נקודות) | "איקס-דאבל-דוט" | **נגזרת שנייה לפי הזמן** $\frac{d^2 x}{dt^2}$ (= תאוצה $a_x$) | אם $x(t) = 5t^2$, אז $\ddot{x}(t) = 10$ |
+| $\vec{r}(t)$ | "וקטור המיקום בזמן $t$" | $(x(t), y(t), z(t))$ — שלוש פונקציות של זמן יחד | $\vec{r}(t) = t^2\hat{i} + 3t\hat{j}$ |
+| $\int_{t_0}^{t} a(\tau)\,d\tau$ | "אינטגרל מ-$t_0$ עד $t$" | השינוי המצטבר (השטח מתחת לגרף התאוצה) מרגע ההתחלה $t_0$ עד הרגע $t$ | $\Delta v = \int_0^t a(\tau)\,d\tau$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב (כמו מורה פרטי)
+
+#### 1. איך גוזרים וקטור $\vec{r}(t)$?
+במערכת צירים רגילה (קרטזית, שבה $\hat{i}, \hat{j}, \hat{k}$ קבועים ולא זזים), פשוט גוזרים כל רכיב בנפרד:
+$$\vec{v}(t) = \dot{\vec{r}}(t) = \dot{x}(t)\hat{i} + \dot{y}(t)\hat{j} + \dot{z}(t)\hat{k}, \qquad \vec{a}(t) = \ddot{\vec{r}}(t) = \ddot{x}(t)\hat{i} + \ddot{y}(t)\hat{j} + \ddot{z}(t)\hat{k}$$
+
+#### 2. איך חוזרים אחורה (מתאוצה למהירות ולמיקום)?
+במקום להשתמש בקבוע אינטגרציה $+C$ ואז להציב $t=0$, בפיזיקה הרבה יותר נקי להשתמש ב**אינטגרל מסוים** מרגע ההתחלה $t_0$:
+$$v(t) = v(t_0) + \int_{t_0}^{t} a(\tau)\,d\tau, \qquad x(t) = x(t_0) + \int_{t_0}^{t} v(\tau)\,d\tau$$
+(משתמשים באות $\tau$ — "טאו" — בתוך האינטגרל רק כדי לא לכתוב את אותה אות $t$ גם בגבול העליון וגם בפנים.)
+
+#### 3. כלל המכפלה לוקטורים
+עובד בדיוק כמו נגזרת מכפלה מהתיכון $(fg)'' = f''g + fg''$:
+$$\frac{d}{dt}(\vec{A} \cdot \vec{B}) = \dot{\vec{A}} \cdot \vec{B} + \vec{A} \cdot \dot{\vec{B}}, \qquad \frac{d}{dt}(\vec{A} \times \vec{B}) = \dot{\vec{A}} \times \vec{B} + \vec{A} \times \dot{\vec{B}}$$
+(במכפלה וקטורית שומרים על הסדר $\vec{A}$ משמאל ו-$\vec{B}$ מימין!)', '**שאלה:** חלקיק נע על ציר $x$ בתאוצה משתנה $a(t) = 6t - 2\;\text{m/s}^2$.
+ידוע שברגע $t = 0$ מהירותו היא $v(0) = 3\;\text{m/s}$ ומיקומו $x(0) = 1\;\text{m}$. מצא את $v(t)$ ואת $x(t)$ לכל זמן $t$.
+
+**למה אסור להשתמש בנוסחת התיכון $x = x_0 + v_0 t + \frac{1}{2}at^2$?**
+כי התאוצה $a(t) = 6t - 2$ תלויה ב-$t$ (לא קבועה!). לכן נעבור מתאוצה למהירות ולמיקום בעזרת אינטגרציה.
+
+**שלב 1 — מציאת המהירות $v(t)$ מאינטגרציה של התאוצה:**
+נזכור את כלל האינטגרל של חזקה מהתיכון: $\int \tau^n\,d\tau = \frac{\tau^{n+1}}{n+1}$.
+$$v(t) = v(0) + \int_0^t (6\tau - 2)\,d\tau = 3 + \Big[3\tau^2 - 2\tau\Big]_0^t = 3 + 3t^2 - 2t$$
+*בדיקה מהירה:* נגזור את $v(t) = 3t^2 - 2t + 3$ ← מקבלים $6t - 2 = a(t)$, וב-$t=0$ מקבלים $3$ ✓!
+
+**שלב 2 — מציאת המיקום $x(t)$ מאינטגרציה של המהירות:**
+$$x(t) = x(0) + \int_0^t (3\tau^2 - 2\tau + 3)\,d\tau = 1 + \Big[\tau^3 - \tau^2 + 3\tau\Big]_0^t = t^3 - t^2 + 3t + 1$$
+*בדיקה מהירה:* נגזור את $x(t)$ ← מקבלים $3t^2 - 2t + 3 = v(t)$, וב-$t=0$ מקבלים $x(0) = 1$ ✓! $\blacksquare$', '[{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[30],"note":"הרצאה #30 של פרופ'' מריו ליביו — אתנחתא מתמטית: נגזרות ואינטגרלים בקינמטיקה"},{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[3],"note":"הרצאה #03 של פרופ'' שלמה דדו — שימוש בנגזרות וקטוריות בפיזיקה 1מ''"}]'::jsonb, 45, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-03-U3', 'BRG-03', 3, 'קואורדינטות פולריות (קוטביות) וגזירת וקטורי יחידה מסתובבים', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+כשחלקיק נע במסלול מעגלי, על מוט מסתובב או מסביב לכוכב, שימוש בצירים קבועים $(x, y)$ הופך את המשוואות לסיוט. במקום זה עוברים ל**קואורדינטות פולריות (קוטביות)** $(r, \theta)$: המרחק מהראשית והזווית! הרעיון המבריק כאן (שלא נלמד בתיכון) הוא שוקטורי הכיוון $\hat{r}$ ו-$\hat{\theta}$ **מסתובבים יחד עם החלקיק**, ולכן יש להם נגזרת שאינה אפס!
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $r, \theta$ | "אר ותטא" | $r =$ מרחק מהראשית, $\theta =$ זווית מציר $x$ החיובי (ברדיאנים) | נקודה $(0, 5)$ היא $r = 5, \theta = \frac{\pi}{2}$ |
+| $\hat{r}$ | "אר-כובע" (רדיאלי) | וקטור באורך 1 המצביע **החוצה** מהראשית דרך החלקיק | $\hat{r} = \cos\theta\,\hat{i} + \sin\theta\,\hat{j}$ |
+| $\hat{\theta}$ | "תטא-כובע" (משיקי) | וקטור באורך 1 הניצב ל-$\hat{r}$ בכיוון **הגדלת הזווית** (נגד השעון) | $\hat{\theta} = -\sin\theta\,\hat{i} + \cos\theta\,\hat{j}$ |
+| $\dot{\theta}$ (או $\omega$) | "מהירות זוויתית" | קצב שינוי הזווית ברדיאנים לשנייה | סיבוב קבוע: $\dot{\theta} = \omega, \ddot{\theta} = 0$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב (כמו מורה פרטי)
+
+#### 1. גזירת וקטורי היחידה (כלל השרשרת מהתיכון!)
+בואו נגזור את $\hat{r} = \cos\theta(t)\,\hat{i} + \sin\theta(t)\,\hat{j}$ לפי הזמן $t$. נזכור ש-$\frac{d}{dt}(\cos\theta) = -\sin\theta \cdot \dot{\theta}$:
+$$\dot{\hat{r}} = (-\sin\theta\,\hat{i} + \cos\theta\,\hat{j})\dot{\theta} = \dot{\theta}\,\hat{\theta}$$
+ובאותה דרך בדיוק עבור $\hat{\theta}$:
+$$\dot{\hat{\theta}} = (-\cos\theta\,\hat{i} - \sin\theta\,\hat{j})\dot{\theta} = -\dot{\theta}\,\hat{r}$$
+> **דרך קלה לזכור:** גזירה של $\hat{r}$ או $\hat{\theta}$ לפי הזמן פשוט "מסובבת" את הוקטור ב-$90^\circ$ נגד השעון וכופלת ב-$\dot{\theta}$!
+
+#### 2. נוסחאות המהירות והתאוצה הפולריות (מופיעות בדף הנוסחאות של פיזיקה 1מ''!)
+וקטור המיקום הוא פשוט $\vec{r} = r\hat{r}$. נגזור אותו לפי כלל המכפלה:
+$$\vec{v} = \dot{r}\hat{r} + r\dot{\hat{r}} = \dot{r}\hat{r} + r\dot{\theta}\hat{\theta}$$
+נגזור עוד פעם ונקבץ את האיברים של $\hat{r}$ ושל $\hat{\theta}$:
+$$\vec{a} = (\ddot{r} - r\dot{\theta}^2)\hat{r} + (r\ddot{\theta} + 2\dot{r}\dot{\theta})\hat{\theta}$$
+- שים לב! בתנועה מעגלית קבועה מהתיכון ($r = R$ קבוע, $\dot{r} = \ddot{r} = 0$, $\dot{\theta} = \omega$ קבוע) הנוסחה מצטמצמת ל-$\vec{a} = -R\omega^2\hat{r}$ — בדיוק התאוצה הצנטריפטלית פנימה שאתה כבר מכיר!', '**שאלה:** מוט ישר מסתובב במישור במהירות זוויתית קבועה $\dot{\theta} = \omega$. על המוט מושחל חרוז שמתרחק מהציר בקצב קבוע כך שמרחקו הוא $r(t) = v_0 t$. מצא את וקטורי המהירות $\vec{v}(t)$ והתאוצה $\vec{a}(t)$.
+
+**שלב 1 — הכנת 4 הנגזרות של $r$ ושל $\theta$ (הדרך הכי נקייה למנוע טעויות!):**
+- נתון $r(t) = v_0 t$ ← נגזרת ראשונה $\dot{r} = v_0$ (קבוע) ← נגזרת שנייה $\ddot{r} = 0$.
+- נתון $\dot{\theta} = \omega$ (קבוע) ← נגזרת שנייה $\ddot{\theta} = 0$.
+
+**שלב 2 — הצבה בנוסחת המהירות:**
+$$\vec{v}(t) = \dot{r}\hat{r} + r\dot{\theta}\hat{\theta} = v_0\hat{r} + (v_0 t\,\omega)\hat{\theta}$$
+*משמעות פיזיקלית:* החרוז גם מתרחק החוצה לאורך המוט במהירות $v_0$, וגם נסחף הצידה במהירות משיקית $v_0\omega t$ שגדלה ככל שהוא מתרחק מהמרכז.
+
+**שלב 3 — הצבה בנוסחת התאוצה:**
+$$\vec{a}(t) = (\ddot{r} - r\dot{\theta}^2)\hat{r} + (r\ddot{\theta} + 2\dot{r}\dot{\theta})\hat{\theta}$$
+נציב $\ddot{r} = 0$ ו-$\ddot{\theta} = 0$:
 $$\vec{a}(t) = (-v_0 t\,\omega^2)\hat{r} + (2v_0\omega)\hat{\theta}$$
-שימו לב לאיבר $2v_0\omega\hat{\theta}$ — זוהי בדיוק תאוצת קוריוליס שתופיע שוב ב-`PHYS-04`!', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[5],"note":"תצוגה מקדימה להרצאה #05 של דדו — קואורדינטות קוטביות (1מ'')"}]'::jsonb, 45, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-03-U4', 'BRG-03', 4, 'אינטגרל קווי בסיסי ומבוא טכני למד"ר פשוטות (הפרדת משתנים ומתנד)', '### אינטגרל קווי ומד"ר של פיזיקה 1מ''
-1. **אינטגרל קווי לעבודה:** $W = \int_A^B \vec{F}\cdot d\vec{r} = \int_{t_1}^{t_2} \vec{F}(\vec{r}(t))\cdot \vec{v}(t)\,dt$.
-2. **מד"ר בהפרדת משתנים (דדו #07–08):** משוואה מהצורה $\frac{dv}{dt} = f(v)g(t)$ נפתרת ע"י $\int \frac{dv}{f(v)} = \int g(t)\,dt$, או באמצעות כלל השרשרת $a = v\frac{dv}{dx}$ כאשר הכוח תלוי במיקום $F(x)$.
-3. **משוואת המתנד ההרמוני:** ל-$\ddot{x} + \omega_0^2 x = 0$ הפתרון הכללי הוא $x(t) = A\cos(\omega_0 t + \varphi)$.', '**דוגמה פתורה:** חלקיק שמסתו $m$ נע במהירות התחלתית $v_0$ תחת כוח גרר $F = -bv$. מצא $v(t)$.
+האיבר הראשון הוא התאוצה הצנטריפטלית פנימה, והאיבר השני $2v_0\omega\hat{\theta}$ הוא **תאוצת קוריוליס** (המוט חייב לדחוף את החרוז הצידה כדי לשמור על מהירות זוויתית קבועה בזמן שהוא מתרחק!). $\blacksquare$', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[5],"note":"הרצאה #05 של פרופ'' שלמה דדו — קואורדינטות קוטביות (פיזיקה 1מ'')"},{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[21,22],"note":"השלמת רקע של פרופ'' מריו ליביו — תנועה מעגלית ותאוצה רדיאלית (#21–#22)"}]'::jsonb, 45, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('BRG-03-U4', 'BRG-03', 4, 'אינטגרל קווי בסיסי ומבוא טכני למשוואות דיפרנציאליות פשוטות (מד"ר)', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+כשחוק שני של ניוטון ($F = ma$) פוגש כוח שאינו קבוע — כמו התנגדות אוויר $F = -bv$ או קפיץ $F = -kx$ — מקבלים **משוואה דיפרנציאלית (מד"ר)**: משוואה שבה הנעלם הוא לא מספר, אלא **פונקציה** שלמה (כמו $v(t)$ או $x(t)$) יחד עם הנגזרת שלה! בשיעור הזה נלמד שתי שיטות פשוטות שמכסות 90% מהמשוואות בפיזיקה 1מ''.
 
-1. חוק שני: $m\frac{dv}{dt} = -bv \implies \frac{dv}{v} = -\frac{b}{m}\,dt$.
-2. אינטגרציה מ-$(0, v_0)$ עד $(t, v)$: $\ln\left(\frac{v}{v_0}\right) = -\frac{b}{m}t$.
-3. לכן $v(t) = v_0 e^{-(b/m)t}$ — דעיכה אקספוננציאלית.', '[]'::jsonb, 50, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('ALG-01-U1', 'ALG-01', 1, 'אקסיומות שדה ומבנה המספרים המרוכבים C', '### שדות ושדה המספרים המרוכבים $\mathbb{C}$
-**שדה** $(\mathbb{F}, +, \cdot)$ הוא קבוצה עם פעולות חיבור וכפל המקיימות אסוציאטיביות, חילופיות, פילוג, איברי יחידה ($0 \neq 1$), נגדי לכל איבר והופכי לכל איבר שונה מ-$0$. דוגמאות: $\mathbb{Q}, \mathbb{R}, \mathbb{C}, \mathbb{Z}_p$ ($p$ ראשוני).
+---
 
-ב-$\mathbb{C} = \{a + bi : a, b \in \mathbb{R},\; i^2 = -1\}$:
-- **צמוד:** $\overline{a+bi} = a-bi$, מקיים $\overline{z+w} = \bar{z}+\bar{w}$ ו-$\overline{zw} = \bar{z}\bar{w}$.
-- **ערך מוחלט:** $|z| = \sqrt{a^2+b^2} = \sqrt{z\bar{z}}$, ומכאן $z^{-1} = \frac{\bar{z}}{|z|^2}$.', '**דוגמה פתורה:** כתוב בצורה אלגברית $a+bi$ את $z = \frac{3+4i}{1-2i}$ ומצא את $|z|$.
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
 
-$$z = \frac{(3+4i)(1+2i)}{(1-2i)(1+2i)} = \frac{3+6i+4i-8}{1+4} = \frac{-5+10i}{5} = -1 + 2i$$
-ערך מוחלט: $|z| = \sqrt{(-1)^2 + 2^2} = \sqrt{5}$ (ובדיקה: $\frac{|3+4i|}{|1-2i|} = \frac{5}{\sqrt{5}} = \sqrt{5}$).', '[{"source":"chilag","instructor":"פרופ'' דוד צילג","playlist_id":"PL3FE95A15AFC19789","playlist_url":"https://www.youtube.com/playlist?list=PL3FE95A15AFC19789","items":[1,2],"note":"הקדמה, שדות והגדרת שדה המרוכבים"},{"source":"malek","instructor":"אילנה מאלק","playlist_id":"PLC29CB5253267E4F0","playlist_url":"https://www.youtube.com/playlist?list=PLC29CB5253267E4F0","items":[1],"note":"תרגול מבוא לשדות ומרוכבים"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('ALG-01-U2', 'ALG-01', 2, 'הצגה קוטבית (טריגונומטרית) ונוסחת דה-מואבר', '### הצגה קוטבית וכפל גאומטרי
-לכל $z \neq 0$ קיימים $r = |z| > 0$ וזווית $\theta = \arg(z)$ כך ש-$z = r(\cos\theta + i\sin\theta) = r\,\text{cis}\,\theta = re^{i\theta}$.
-- **כפל וחילוק:** $r_1\text{cis}\theta_1 \cdot r_2\text{cis}\theta_2 = (r_1 r_2)\text{cis}(\theta_1 + \theta_2)$.
-- **נוסחת דה-מואבר:** לכל $n \in \mathbb{Z}$, $(r\,\text{cis}\,\theta)^n = r^n\,\text{cis}(n\theta)$.', '**דוגמה פתורה:** חשב את $(1 + i\sqrt{3})^{12}$.
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| מד"ר | משוואה דיפרנציאלית רגילה | משוואה הקושרת פונקציה (כמו $v(t)$) לנגזרת שלה ($\frac{dv}{dt}$) | $m\frac{dv}{dt} = -bv$ |
+| $d\vec{r}$ | "העתק אינפיניטסימלי" | צעד זעיר לאורך המסלול: $d\vec{r} = \vec{v}(t)\,dt$ | $dW = \vec{F} \cdot d\vec{r}$ (עבודה בצעד קטנטן) |
+| $\int_A^B \vec{F} \cdot d\vec{r}$ | "אינטגרל קווי" | סכום כל העבודות הקטנטנות של הכוח לאורך המסלול מ-$A$ ל-$B$ | אם הכוח קבוע בקו ישר: פשוט $\vec{F} \cdot \Delta\vec{r}$ |
+| $\omega_0$ | "תדירות עצמית" | הקצב הטבעי שבו קפיץ מתנדנד: $\omega_0 = \sqrt{\frac{k}{m}}$ | $x(t) = A\cos(\omega_0 t + \varphi)$ |
 
-1. $r = \sqrt{1 + 3} = 2$, ו-$\theta = \arctan(\sqrt{3}) = \frac{\pi}{3}$ (רביע ראשון).
-2. לפי דה-מואבר: $(2\,\text{cis}\,\tfrac{\pi}{3})^{12} = 2^{12}\,\text{cis}(4\pi) = 4096\cdot 1 = 4096$.', '[{"source":"chilag","instructor":"פרופ'' דוד צילג","playlist_id":"PL3FE95A15AFC19789","playlist_url":"https://www.youtube.com/playlist?list=PL3FE95A15AFC19789","items":[3,4],"note":"צמוד, ערך מוחלט והצגה טריגונומטרית"},{"source":"malek","instructor":"אילנה מאלק","playlist_id":"PLC29CB5253267E4F0","playlist_url":"https://www.youtube.com/playlist?list=PLC29CB5253267E4F0","items":[2],"note":"תרגול הצגה קוטבית ודה-מואבר"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('ALG-01-U3', 'ALG-01', 3, 'שורשים מרוכבים מסדר n ושורשי היחידה', '### פתרון המשוואה $z^n = w$
-עבור $w = R\,\text{cis}\,\varphi \neq 0$, קיימים בדיוק $n$ שורשים שונים המהווים קודקודי מצולע משוכלל:
-$$z_k = \sqrt[n]{R}\;\text{cis}\left(\frac{\varphi + 2\pi k}{n}\right), \qquad k = 0, 1, \dots, n-1$$
-- **שורשי היחידה ($z^n = 1$):** $1, \omega, \omega^2, \dots, \omega^{n-1}$ כאשר $\omega = e^{2\pi i/n}$, וסכומם תמיד אפס ($n \ge 2$): $\sum_{k=0}^{n-1} \omega^k = 0$.', '**דוגמה פתורה:** מצא את כל פתרונות המשוואה $z^4 = -16$.
+---
 
-נרשום $-16 = 16\,\text{cis}\,\pi$. אז $R^{1/4} = 2$ ו-$z_k = 2\,\text{cis}\left(\frac{\pi + 2\pi k}{4}\right)$ ל-$k=0,1,2,3$:
-הזוויות הן $\frac{\pi}{4}, \frac{3\pi}{4}, \frac{5\pi}{4}, \frac{7\pi}{4}$, ולכן הפתרונות הם $\pm\sqrt{2} \pm i\sqrt{2}$.', '[{"source":"chilag","instructor":"פרופ'' דוד צילג","playlist_id":"PL3FE95A15AFC19789","playlist_url":"https://www.youtube.com/playlist?list=PL3FE95A15AFC19789","items":[5],"note":"הרצאה #05 — שורשים של מספרים מרוכבים"},{"source":"malek","instructor":"אילנה מאלק","playlist_id":"PLC29CB5253267E4F0","playlist_url":"https://www.youtube.com/playlist?list=PLC29CB5253267E4F0","items":[3],"note":"תרגול הוצאת שורשים ומשוואות במרוכבים"}]'::jsonb, 50, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('ALG-01-U4', 'ALG-01', 4, 'פולינומים מעל שדה והמשפט היסודי של האלגברה', '### פולינומים ב-$\mathbb{F}[x]$
-- **חילוק עם שארית:** לכל $p(x), d(x) \neq 0$ קיימים יחידים $q, r$ כך ש-$p = dq + r$ עם $\deg r < \deg d$.
-- **משפט בזו:** $\alpha$ שורש של $p(x)$ אם ורק אם $(x - \alpha) \mid p(x)$.
-- **המשפט היסודי של האלגברה:** כל פולינום ממעלה $n \ge 1$ מעל $\mathbb{C}$ מתפרק לגורמים ליניאריים.
-- **פולינום ממשי:** אם $p(x) \in \mathbb{R}[x]$ ו-$z_0$ שורש שלו, אז גם $\overline{z_0}$ שורש שלו באותו ריבוי.', '**דוגמה פתורה:** נתון כי $1 + i$ הוא שורש של $p(x) = x^4 - 2x^3 + 3x^2 - 2x + 2 \in \mathbb{R}[x]$. פרק את $p(x)$ מעל $\mathbb{R}$ ומעל $\mathbb{C}$.
+### 📖 הסבר מלא שלב-אחר-שלב (כמו מורה פרטי)
 
-1. המקדמים ממשיים, לכן גם $1-i$ שורש. המכפלה $(x-(1+i))(x-(1-i)) = x^2 - 2x + 2$ מחלקת את $p(x)$.
-2. בחילוק פולינומים: $p(x) = (x^2 - 2x + 2)(x^2 + 1)$ (פירוק מלא מעל $\mathbb{R}$).
-3. מעל $\mathbb{C}$: $p(x) = (x - 1 - i)(x - 1 + i)(x - i)(x + i)$.', '[{"source":"malek","instructor":"אילנה מאלק","playlist_id":"PLC29CB5253267E4F0","playlist_url":"https://www.youtube.com/playlist?list=PLC29CB5253267E4F0","items":[4],"note":"תרגול פולינומים, שורשים צמודים ופירוק לגורמים"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+#### 1. הפרדת משתנים (השיטה השימושית ביותר בפיזיקה 1מ''!)
+כשיש לנו משוואה מהצורה $\frac{dv}{dt} = f(v) \cdot g(t)$, פשוט מעבירים את כל מה שתלוי ב-$v$ (כולל $dv$) לצד שמאל, ואת כל מה שתלוי ב-$t$ (כולל $dt$) לצד ימין, ועושים אינטגרל לשני הצדדים:
+$$\int_{v_0}^{v} \frac{dv''}{f(v'')} = \int_{t_0}^{t} g(t'')\,dt''$$
+
+#### 2. הטריק לכוח תלוי מיקום $F(x)$
+אם הכוח תלוי במיקום $x$ ולא בזמן $t$, משתמשים בכלל השרשרת כדי להעלים את $t$:
+$$a = \frac{dv}{dt} = \frac{dv}{dx}\cdot\frac{dx}{dt} = v\frac{dv}{dx}$$
+ואז מפרידים משתנים: $m v\,dv = F(x)\,dx$, ואינטגרציה נותנת מיד את **משפט עבודה-אנרגיה**: $\frac{1}{2}mv^2 - \frac{1}{2}mv_0^2 = \int_{x_0}^{x} F(x'')\,dx''$!
+
+#### 3. משוואת המתנד ההרמוני (הקפיץ)
+מחוק הוק $m\ddot{x} = -kx$ מקבלים $\ddot{x} + \omega_0^2 x = 0$ (כאשר $\omega_0 = \sqrt{k/m}$). זו משוואה ששואלת: "איזו פונקציה כשגוזרים אותה פעמיים מקבלים מינוס קבוע כפול עצמה?" התשובה: סינוס וקוסינוס!
+$$x(t) = A\cos(\omega_0 t + \varphi)$$', '**שאלה:** סירה שמסתה $m$ מכבה מנוע ברגע $t = 0$ במהירות התחלתית $v_0 > 0$. המים מפעילים עליה כוח התנגדות (גרר) שמתכונתי למהירות: $F = -bv$ (כאשר $b > 0$ קבוע). מצא את המהירות $v(t)$ כפונקציה של הזמן.
+
+**שלב 1 — כתיבת החוק השני של ניוטון כמד"ר:**
+$$m a = F \implies m\frac{dv}{dt} = -bv$$
+
+**שלב 2 — הפרדת משתנים (כל ה-$v$ שמאלה, כל ה-$t$ ימינה):**
+נחלק ב-$m$ וב-$v$, ונכפול ב-$dt$:
+$$\frac{dv}{v} = -\frac{b}{m}\,dt$$
+
+**שלב 3 — אינטגרציה של שני האגפים מהמצב ההתחלתי $(t=0, v=v_0)$ עד מצב כללי $(t, v)$:**
+נזכור ש-$\int \frac{1}{v}\,dv = \ln|v|$ (וכאן $v > 0$):
+$$\int_{v_0}^{v} \frac{dv''}{v''} = \int_{0}^{t} \left(-\frac{b}{m}\right)dt''$$
+$$\ln v - \ln v_0 = -\frac{b}{m}t$$
+
+**שלב 4 — בידוד $v(t)$ בעזרת כללי הלוגריתם והאקספוננט (מ-`BRG-02-U3`!):**
+1. נאחד את הפרש הלוגריתמים: $\ln\left(\frac{v}{v_0}\right) = -\frac{b}{m}t$.
+2. נעלה את $e$ בחזקת שני האגפים כדי לבטל את ה-$\ln$:
+$$\frac{v(t)}{v_0} = e^{-\frac{b}{m}t} \implies v(t) = v_0 e^{-\frac{b}{m}t}$$
+*בדיקה פיזיקלית:* ב-$t = 0$ מקבלים $v(0) = v_0 e^0 = v_0$, וככל ש-$t \to \infty$ המהירות דועכת בהדרגה לאפס! $\blacksquare$', '[{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[30],"note":"הרצאה #30 של פרופ'' מריו ליביו — אינטגרלים בפיזיקה ומשוואות תנועה"},{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[7,8],"note":"הרצאות #07–#08 של פרופ'' שלמה דדו — פתרון משוואות ניוטון עם כוחות תלויי מהירות ומיקום"}]'::jsonb, 50, 'bridge') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('ALG-01-U1', 'ALG-01', 1, 'אקסיומות שדה ומבנה המספרים המרוכבים C', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+באלגברה בתיכון עבדת בעיקר עם מספרים רגילים (ממשיים) וקצת עם מספרים מרוכבים ($i^2 = -1$). בשיעור הראשון באלגברה 1מ1 בטכניון, פרופ'' צילג עושה צעד אחורה ושואל: *"מה בעצם מאפשר לנו לחבר, לחסר, לכפול ולחלק מספרים?"* התשובה נקראת **שדה** — וזהו הבסיס שעליו נבנה את כל המטריצות והמרחבים הוקטוריים בסמסטר.
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $\mathbb{F}$ | "שדה כללי" (Field) | קבוצת מספרים שאפשר לחבר, לחסר, לכפול ולחלק (חוץ מ-0) לפי כללי האלגברה הרגילים | $\mathbb{Q}, \mathbb{R}, \mathbb{C}$ הם שדות; $\mathbb{Z}$ **אינו** שדה (אין הופכי ל-2) |
+| $\mathbb{C}$ | "המספרים המרוכבים" | כל המספרים מהצורה $a + bi$ כאשר $a, b \in \mathbb{R}$ ו-$i^2 = -1$ | $3 - 4i \in \mathbb{C}$ |
+| $\bar{z}$ | "הצמוד של $z$" | הופכים את הסימן של החלק המדומה בלבד: $\overline{a + bi} = a - bi$ | $\overline{3 + 4i} = 3 - 4i$ |
+| $|z|$ | "הערך המוחלט של $z$" | המרחק של $z$ מהראשית במישור: $\sqrt{a^2 + b^2}$ | $|3 + 4i| = \sqrt{9 + 16} = 5$ |
+| $\mathbb{Z}_p$ | "שדה שאריות מודולו $p$" | המספרים $\{0, 1, \dots, p-1\}$ עם חיבור וכפל בשארית חלוקה בראשוני $p$ | ב-$\mathbb{Z}_2$: $1 + 1 = 0$ (כמו ביטים במחשב!) |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+#### 1. למה $\mathbb{Z}$ (השלמים) אינו שדה?
+בשדה חייב להיות לכל איבר $a \neq 0$ איבר **הופכי** $a^{-1}$ כך ש-$a \cdot a^{-1} = 1$. בשלמים $\mathbb{Z}$, למספר $2$ אין הופכי שלם (כי $\frac{1}{2} \notin \mathbb{Z}$). לכן $\mathbb{Z}$ אינו שדה, אבל $\mathbb{Q}, \mathbb{R}, \mathbb{C}$ הם כן שדות!
+
+#### 2. הקסם של הצמוד בחילוק מרוכבים
+כשכופלים מספר מרוכב $z = a + bi$ בצמוד שלו $\bar{z} = a - bi$, החלק המדומה נעלם לגמרי ומקבלים מספר ממשי חיובי:
+$$z \cdot \bar{z} = (a + bi)(a - bi) = a^2 - (bi)^2 = a^2 + b^2 = |z|^2$$
+לכן כדי לחלק ב-$w$, פשוט כופלים מונה ומכנה ב-$\bar{w}$ — המכנה הופך למספר ממשי נקי $|w|^2$!
+- **תכונות צמוד שימושיות:** $\overline{z + w} = \bar{z} + \bar{w}$, $\overline{z \cdot w} = \bar{z} \cdot \bar{w}$, ו-$z$ הוא ממשי אם ורק אם $z = \bar{z}$.', '**שאלה:** הבא את המספר $z = \frac{3 + 4i}{1 - 2i}$ לצורה אלגברית נקייה $a + bi$, ומצא את $|z|$.
+
+**שלב 1 — למה כופלים בצמוד של המכנה?**
+המכנה הוא $1 - 2i$, ואנחנו לא יודעים "לחלק במספר עם $i$". הצמוד של המכנה הוא $1 + 2i$, וכפל בו יהפוך את המכנה למספר ממשי רגיל.
+
+**שלב 2 — כפל מונה ומכנה ב-$(1 + 2i)$:**
+$$z = \frac{(3 + 4i)(1 + 2i)}{(1 - 2i)(1 + 2i)}$$
+- **מכנה:** $1^2 + (-2)^2 = 1 + 4 = 5$.
+- **מונה (פתיחת סוגריים רגילה + שימוש ב-$i^2 = -1$):**
+  $$(3 + 4i)(1 + 2i) = 3 + 6i + 4i + 8i^2 = 3 + 10i - 8 = -5 + 10i$$
+
+**שלב 3 — חלוקה ב-5:**
+$$z = \frac{-5 + 10i}{5} = -1 + 2i$$
+
+**שלב 4 — חישוב הערך המוחלט ובדיקה כפולה:**
+$$|z| = \sqrt{(-1)^2 + 2^2} = \sqrt{1 + 4} = \sqrt{5}$$
+*בדיקה מהירה (טריק מבחנים):* $\left|\frac{3+4i}{1-2i}\right| = \frac{|3+4i|}{|1-2i|} = \frac{\sqrt{9+16}}{\sqrt{1+4}} = \frac{5}{\sqrt{5}} = \sqrt{5}$ ✓! $\blacksquare$', '[{"source":"chilag","instructor":"פרופ'' דוד צילג","playlist_id":"PL3FE95A15AFC19789","playlist_url":"https://www.youtube.com/playlist?list=PL3FE95A15AFC19789","items":[1,2],"note":"הקדמה, שדות והגדרת שדה המרוכבים"},{"source":"malek","instructor":"אילנה מאלק","playlist_id":"PLC29CB5253267E4F0","playlist_url":"https://www.youtube.com/playlist?list=PLC29CB5253267E4F0","items":[1],"note":"תרגול מבוא לשדות ומרוכבים"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('ALG-01-U2', 'ALG-01', 2, 'הצגה קוטבית (טריגונומטרית) ונוסחת דה-מואבר', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+לחבר מספרים מרוכבים זה קל בצורה $a + bi$, אבל לנסות לחשב $(1 + i\sqrt{3})^{12}$ בפתיחת 12 סוגריים זה סיוט. בשיעור הזה עוברים ל**הצגה קוטבית (טריגונומטרית)** — במקום לתת "ימינה ולמעלה" $(a, b)$, נותנים **אורך $r$ וזווית $\theta$** — וכך העלאה בחזקת 12 לוקחת בדיוק שתי שניות!
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $\text{cis}\,\theta$ | "סיס של תטא" | קיצור ל-$\cos\theta + i\sin\theta$ (נקודה על מעגל היחידה בזווית $\theta$) | $\text{cis}\,\frac{\pi}{2} = 0 + i\cdot 1 = i$ |
+| $e^{i\theta}$ | נוסחת אוילר | זהה לחלוטין ל-$\text{cis}\,\theta = \cos\theta + i\sin\theta$! | $e^{i\pi} = -1$ |
+| $\arg(z)$ | "הארגומנט של $z$" | הזווית $\theta$ של הוקטור $z$ מציר $x$ החיובי (ברדיאנים) | $\arg(1 + i) = \frac{\pi}{4}$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+1. **מעבר מהצגה אלגברית לקוטבית:** לכל $z = a + bi \neq 0$:
+   $$r = |z| = \sqrt{a^2 + b^2}, \qquad \cos\theta = \frac{a}{r}, \quad \sin\theta = \frac{b}{r}$$
+   *(זהירות! תמיד בדוק באיזה רביע הנקודה $(a, b)$ נמצאת לפני שקובעים את $\theta$!)*
+2. **כפל = כופלים אורכים, מחברים זוויות:**
+   $$(r_1\,\text{cis}\,\theta_1)(r_2\,\text{cis}\,\theta_2) = (r_1 r_2)\,\text{cis}(\theta_1 + \theta_2)$$
+3. **נוסחת דה-מואבר (לחזקות גבוהות):** לכל מספר שלם $n \in \mathbb{Z}$:
+   $$(r\,\text{cis}\,\theta)^n = r^n\,\text{cis}(n\theta)$$', '**שאלה:** חשב בצורה אלגברית את $(1 + i\sqrt{3})^{12}$.
+
+**שלב 1 — מעבר של הבסיס $z = 1 + i\sqrt{3}$ להצגה קוטבית:**
+- האורך: $r = \sqrt{1^2 + (\sqrt{3})^2} = \sqrt{1 + 3} = 2$.
+- הרביע: גם $a = 1 > 0$ וגם $b = \sqrt{3} > 0$, לכן הנקודה ברביע הראשון.
+- הזווית: $\cos\theta = \frac{1}{2}$ ו-$\sin\theta = \frac{\sqrt{3}}{2}$, כלומר $\theta = \frac{\pi}{3}$ ($60^\circ$).
+לכן $1 + i\sqrt{3} = 2\,\text{cis}\left(\frac{\pi}{3}\right)$.
+
+**שלב 2 — הפעלת נוסחת דה-מואבר לחזקת 12:**
+$$(1 + i\sqrt{3})^{12} = 2^{12}\,\text{cis}\left(12 \cdot \frac{\pi}{3}\right) = 4096\,\text{cis}(4\pi)$$
+
+**שלב 3 — חזרה למספר רגיל:**
+הזווית $4\pi$ היא שני סיבובים שלמים סביב המעגל, כלומר בדיוק כמו זווית $0$: $\cos(4\pi) = 1, \sin(4\pi) = 0$.
+לכן התשובה היא $4096 \cdot (1 + 0i) = 4096$. $\blacksquare$', '[{"source":"chilag","instructor":"פרופ'' דוד צילג","playlist_id":"PL3FE95A15AFC19789","playlist_url":"https://www.youtube.com/playlist?list=PL3FE95A15AFC19789","items":[3,4],"note":"צמוד, ערך מוחלט והצגה טריגונומטרית"},{"source":"malek","instructor":"אילנה מאלק","playlist_id":"PLC29CB5253267E4F0","playlist_url":"https://www.youtube.com/playlist?list=PLC29CB5253267E4F0","items":[2],"note":"תרגול הצגה קוטבית ודה-מואבר"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('ALG-01-U3', 'ALG-01', 3, 'שורשים מרוכבים מסדר n ושורשי היחידה', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+בתיכון למדת ש-$x^2 = -1$ "אין לה פתרון". במספרים מרוכבים מתגלה סדר גאומטרי יפהפה: למשוואה $z^n = w$ (עבור $w \neq 0$) יש **תמיד בדיוק $n$ פתרונות**, והם יושבים בצורה סימטרית מושלמת כקודקודים של מצולע משוכלל על מעגל!
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $\sqrt[n]{R}$ | "השורש הממשי החיובי מסדר $n$" | שורש רגיל של מספר חיובי (אורך הרדיוס) | $\sqrt[4]{16} = 2$ |
+| $2\pi k$ | "כפולות של סיבוב שלם" | הוספת $k$ סיבובים מלאים לזווית לא משנה את המספר, אבל **אחרי חלוקה ב-$n$** היא נותנת שורשים חדשים! | ל-$n=4$ מציבים $k = 0, 1, 2, 3$ |
+| שורשי היחידה | פתרונות $z^n = 1$ | $n$ נקודות מפוזרות שווה בשווה על מעגל היחידה ($r=1$) | ל-$n=4$: $1, i, -1, -i$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+כדי לפתור $z^n = w$ כאשר $w = R\,\text{cis}\,\varphi$:
+$$z_k = \sqrt[n]{R}\;\text{cis}\left(\frac{\varphi + 2\pi k}{n}\right), \qquad k = 0, 1, 2, \dots, n-1$$
+- **אינטואיציה גאומטרית:** מוצאים את השורש הראשון ($k=0$), ואז פשוט מסובבים כל פעם בקפיצה קבועה של $\frac{2\pi}{n}$ (למשל $90^\circ$ כש-$n=4$, או $120^\circ$ כש-$n=3$).
+- **תכונה יפה שמופיעה במבחנים:** סכום כל $n$ השורשים של $z^n = w$ הוא תמיד **אפס** (עבור $n \ge 2$) — כי מרכז הכובד של מצולע משוכלל נמצא בראשית!', '**שאלה:** מצא את כל 4 הפתרונות של המשוואה $z^4 = -16$.
+
+**שלב 1 — המרת אגף ימין ($-16$) להצגה קוטבית:**
+המספר $-16$ נמצא על ציר $x$ השלילי במרחק $R = 16$ מהראשית, כלומר בזווית $\varphi = \pi$ ($180^\circ$):
+$$-16 = 16\,\text{cis}(\pi)$$
+
+**שלב 2 — הצבה בנוסחת השורשים עבור $n = 4$:**
+הרדיוס של כל השורשים הוא $\sqrt[4]{16} = 2$, והזוויות הן $\theta_k = \frac{\pi + 2\pi k}{4}$ עבור $k = 0, 1, 2, 3$:
+- $k = 0$: $\theta_0 = \frac{\pi}{4} \implies z_0 = 2(\frac{\sqrt{2}}{2} + i\frac{\sqrt{2}}{2}) = \sqrt{2} + i\sqrt{2}$
+- $k = 1$: $\theta_1 = \frac{3\pi}{4} \implies z_1 = -\sqrt{2} + i\sqrt{2}$
+- $k = 2$: $\theta_2 = \frac{5\pi}{4} \implies z_2 = -\sqrt{2} - i\sqrt{2}$
+- $k = 3$: $\theta_3 = \frac{7\pi}{4} \implies z_3 = \sqrt{2} - i\sqrt{2}$
+
+*בדיקה:* שים לב שהם יוצרים ריבוע סימטרי מושלם סביב הראשית וסכומם אכן $0$ ✓! $\blacksquare$', '[{"source":"chilag","instructor":"פרופ'' דוד צילג","playlist_id":"PL3FE95A15AFC19789","playlist_url":"https://www.youtube.com/playlist?list=PL3FE95A15AFC19789","items":[5],"note":"הרצאה #05 — שורשים של מספרים מרוכבים"},{"source":"malek","instructor":"אילנה מאלק","playlist_id":"PLC29CB5253267E4F0","playlist_url":"https://www.youtube.com/playlist?list=PLC29CB5253267E4F0","items":[3],"note":"תרגול הוצאת שורשים ומשוואות במרוכבים"}]'::jsonb, 50, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('ALG-01-U4', 'ALG-01', 4, 'פולינומים מעל שדה והמשפט היסודי של האלגברה', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+פולינומים (כמו $x^3 - 2x + 1$) מוכרים לך מהתיכון, אבל באלגברה 1מ1 הם מופיעים שוב בפרק הערכים העצמיים ("הפולינום האופייני"). בשיעור הזה נבין את חילוק הפולינומים עם שארית, את הקשר בין שורש לגורם $(x - \alpha)$, ואת הכלל המועיל של שורשים צמודים.
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $\mathbb{F}[x]$ | "אוסף הפולינומים מעל השדה $\mathbb{F}$" | כל הפולינומים שהמקדמים שלהם לקוחים מהשדה $\mathbb{F}$ | $x^2 + 1 \in \mathbb{R}[x]$ |
+| $\deg p$ | "המעלה של הפולינום $p$" | החזקה הגבוהה ביותר של $x$ שמופיעה עם מקדם שונה מאפס | $\deg(3x^4 - x + 2) = 4$ |
+| $d(x) \mid p(x)$ | "$d$ מחלק את $p$" | כשמחלקים את $p$ ב-$d$, השארית היא אפס | $(x - 2) \mid (x^2 - 4)$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+1. **משפט בזו (השורש והחלוקה):** מספר $\alpha$ הוא שורש של $p(x)$ (כלומר $p(\alpha) = 0$) **אם ורק אם** $(x - \alpha)$ מחלק את $p(x)$ ללא שארית.
+2. **המשפט היסודי של האלגברה:** לכל פולינום ממעלה $n \ge 1$ מעל $\mathbb{C}$ יש בדיוק $n$ שורשים מרוכבים (כולל ריבוי), ולכן הוא מתפרק לגמרי לגורמים לינאריים $(x - z_1)\cdots(x - z_n)$.
+3. **חוק הזוגות הממשי (שימושי מאוד!):** אם כל המקדמים של $p(x)$ הם **ממשיים** ($p \in \mathbb{R}[x]$) ומצאת שורש מרוכב $z_0$ — אז גם **הצמוד $\overline{z_0}$** הוא אוטומטית שורש שלו! ומכפלת שני הגורמים שלהם תמיד נותנת פולינום ריבועי **ממשי**:
+$$(x - z_0)(x - \overline{z_0}) = x^2 - (2\,\text{Re}(z_0))x + |z_0|^2$$', '**שאלה:** נתון כי $z_0 = 1 + i$ הוא שורש של הפולינום $p(x) = x^4 - 2x^3 + 3x^2 - 2x + 2$.
+פרק את $p(x)$ לגורמים מעל $\mathbb{R}$ ומעל $\mathbb{C}$.
+
+**שלב 1 — ניצול חוק השורש הצמוד:**
+כל המקדמים של $p(x)$ הם מספרים ממשיים ($1, -2, 3, -2, 2$). לכן אם $1 + i$ שורש, גם הצמוד שלו **$1 - i$** חייב להיות שורש!
+
+**שלב 2 — איחוד שני השורשים לגורם ריבועי ממשי:**
+$$(x - (1+i))(x - (1-i)) = ((x-1) - i)((x-1) + i) = (x-1)^2 - i^2 = x^2 - 2x + 1 + 1 = x^2 - 2x + 2$$
+לכן $(x^2 - 2x + 2)$ מחלק את $p(x)$ ללא שארית.
+
+**שלב 3 — חילוק פולינומים ארוך:**
+נחלק $x^4 - 2x^3 + 3x^2 - 2x + 2$ ב-$(x^2 - 2x + 2)$:
+- $x^2(x^2 - 2x + 2) = x^4 - 2x^3 + 2x^2$. נחסר מ-$p(x)$ ← נשאר בדיוק $x^2 - 2x + 2$!
+- לכן המנה היא $x^2 + 1$, וקיבלנו:
+$$p(x) = (x^2 - 2x + 2)(x^2 + 1)$$
+זהו הפירוק המלא מעל $\mathbb{R}$ (לאף אחד מהגורמים אין שורש ממשי).
+
+**שלב 4 — פירוק מלא מעל $\mathbb{C}$:**
+נפרק גם את $x^2 + 1 = (x - i)(x + i)$:
+$$p(x) = (x - 1 - i)(x - 1 + i)(x - i)(x + i) \quad \blacksquare$$', '[{"source":"malek","instructor":"אילנה מאלק","playlist_id":"PLC29CB5253267E4F0","playlist_url":"https://www.youtube.com/playlist?list=PLC29CB5253267E4F0","items":[4],"note":"תרגול פולינומים, שורשים צמודים ופירוק לגורמים"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
 INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('ALG-02-U1', 'ALG-02', 1, 'אלגברה של מטריצות, כפל מטריצות ושחלוף', '### פעולות במטריצות מעל $\mathbb{F}$
 ל-$A \in M_{m\times n}(\mathbb{F})$ ו-$B \in M_{n\times p}(\mathbb{F})$, הכפל מוגדר ע"י $(AB)_{ij} = \sum_{k=1}^n A_{ik}B_{kj}$.
 - **אין חילופיות:** באופן כללי $AB \neq BA$, וייתכן $AB = 0$ אף ש-$A \neq 0, B \neq 0$.
@@ -437,27 +1061,119 @@ INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md
 1. $p_A(\lambda) = \lambda^2 - 5\lambda - 2$, לכן $A^2 - 5A - 2I = 0 \implies A^2 = 5A + 2I$.
 2. להופכית: $A(A - 5I) = 2I \implies A^{-1} = \frac{1}{2}(A - 5I) = \frac{1}{2}\begin{pmatrix} -4 & 2 \\ 3 & -1 \end{pmatrix}$.
 3. ל-$A^4$: $A^4 = (A^2)^2 = (5A+2I)^2 = 25A^2 + 20A + 4I = 25(5A+2I) + 20A + 4I = 145A + 54I = \begin{pmatrix} 199 & 290 \\ 435 & 634 \end{pmatrix}$.', '[{"source":"chilag","instructor":"פרופ'' דוד צילג","playlist_id":"PL3FE95A15AFC19789","playlist_url":"https://www.youtube.com/playlist?list=PL3FE95A15AFC19789","items":[34,35],"note":"הרצאות #34-35 — משפט קיילי-המילטון (חסר אצל מאלק ויקותיאלי!)"}]'::jsonb, 50, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CALC-01-U1', 'CALC-01', 1, 'אקסיומות R, ערך מוחלט ואי-שוויונים', '### שדה המספרים הממשיים וערך מוחלט
-$\mathbb{R}$ הוא שדה סדור ושלם. סביבת $\delta$ של $a$ היא $(a-\delta, a+\delta) = \{x : |x-a| < \delta\}$.
-- תכונת ארכימדס: לכל $x \in \mathbb{R}$ קיים $n \in \mathbb{N}$ כך ש-$n > x$.
-- צפיפות $\mathbb{Q}$ ו-$\mathbb{R}\setminus\mathbb{Q}$ ב-$\mathbb{R}$: בין כל שני ממשיים שונים יש רציונלי ואי-רציונלי.', '**דוגמה פתורה:** מצא את כל $x \in \mathbb{R}$ המקיימים $|2x - 3| < |x + 1|$.
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CALC-01-U1', 'CALC-01', 1, 'אקסיומות R, ערך מוחלט ואי-שוויונים', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+חדו"א 1ת'' בונה מחדש ובצורה מדויקת את כל מה שהשתמשת בו בתיכון (גבולות, נגזרות ואינטגרלים). בשיעור הראשון מוודאים שאנחנו מבינים היטב את **ציר המספרים הממשיים $\mathbb{R}$**: מהי "סביבה" של נקודה, למה אין מספר טבעי הכי גדול (תכונת ארכימדס), ולמה בין כל שני מספרים קרובים ככל שנרצה מסתתרים אינסוף מספרים רציונליים ואי-רציונליים.
 
-נעלה בריבוע (שני האגפים אי-שליליים): $(2x-3)^2 < (x+1)^2 \iff 4x^2 - 12x + 9 < x^2 + 2x + 1 \iff 3x^2 - 14x + 8 < 0 \iff (3x-2)(x-4) < 0 \iff x \in \left(\frac{2}{3}, 4\right)$.', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[1,2],"note":"ממשיים וערך מוחלט"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[1,2],"note":"תרגול אי-שוויונים וערך מוחלט"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CALC-01-U2', 'CALC-01', 2, 'חסמים, סופרימום (sup), אינפימום (inf) ואקסיומת השלמות', '### סופרימום ואינפימום
-**אקסיומת השלמות:** לכל קבוצה לא ריקה $A \subseteq \mathbb{R}$ החסומה מלעיל קיים חסם עליון מינימלי $M = \sup A$.
-- **אפיון $\varepsilon$ של $\sup A$:** $M = \sup A \iff$ (1) $\forall a \in A,\; a \le M$, וגם (2) $\forall \varepsilon > 0\; \exists a \in A,\; M - \varepsilon < a$.
-- **הבדל ממקסימום:** $\max A$ קיים רק אם $\sup A \in A$.', '**דוגמה פתורה:** הוכח כי עבור $A = \left\{1 - \frac{1}{n} : n \in \mathbb{N}\right\}$, מתקיים $\sup A = 1$ ואין מקסימום.
+---
 
-1. לכל $n \ge 1$, $1 - \frac{1}{n} < 1$, לכן $1$ חסם מלעיל (ו-$1 \notin A$ לכן אין מקסימום).
-2. לכל $\varepsilon > 0$, מתכונת ארכימדס קיים $n \in \mathbb{N}$ כך ש-$n > \frac{1}{\varepsilon} \implies \frac{1}{n} < \varepsilon \implies 1 - \varepsilon < 1 - \frac{1}{n} \in A$. לכן $\sup A = 1$. $\blacksquare$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[3,4],"note":"חסמים, סופרימום, אינפימום ופונקציה חסומה"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[3,4],"note":"תרגול הוכחות sup/inf"}]'::jsonb, 50, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CALC-01-U3', 'CALC-01', 3, 'פונקציות: מונוטוניות, חסימות, חח"ע, על והפיכות', '### תכונות יסוד של פונקציות ממשיות
-- פונקציה $f: D \to \mathbb{R}$ **חסומה** אם $\exists M > 0\; \forall x \in D,\; |f(x)| \le M$.
-- **מונוטוניות ממש גוררת חח"ע:** אם $f$ עולה ממש (או יורדת ממש), אז היא חח"ע והפיכה על תמונתה, והופכיתה מונוטונית מאותו סוג.
-- פונקציה זוגית ($f(-x)=f(x)$) ואי-זוגית ($f(-x)=-f(x)$); כל פונקציה על תחום סימטרי מתפרקת יחידה לסכום זוגית ואי-זוגית.', '**דוגמה פתורה:** הוכח כי $f(x) = e^x - e^{-x}$ ($2\sinh x$) הפיכה מ-$\mathbb{R}$ ל-$\mathbb{R}$ ומצא את $f^{-1}(y)$.
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
 
-1. $e^x$ עולה ממש ו-$-e^{-x}$ עולה ממש ← סכומן עולה ממש ← חח"ע.
-2. נפתור $y = e^x - e^{-x}$: נציב $t = e^x > 0 \implies t^2 - yt - 1 = 0 \implies t = \frac{y + \sqrt{y^2+4}}{2}$ (השורש החיובי היחיד!).
-3. לכן $f^{-1}(y) = \ln\left(\frac{y + \sqrt{y^2+4}}{2}\right)$ מוגדר לכל $y \in \mathbb{R}$, ולכן $f$ גם על.', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[4,5],"note":"פונקציות, חח\"ע, על והפיכות"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[5],"note":"תרגול פונקציות הפוכות ומונוטוניות"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| $(a - \delta, a + \delta)$ | "סביבת דלתא של $a$" | כל המספרים במרחק קטן מ-$\delta$ מהנקודה $a$, כלומר $|x - a| < \delta$ | סביבת $0.1$ של $3$ היא $(2.9, 3.1)$ |
+| תכונת ארכימדס | — | לכל מספר ממשי $x$ (גדול ככל שיהיה), יש מספר טבעי $n$ שגדול ממנו | ל-$x = 1000.7$, קח $n = 1001$ |
+| צפיפות $\mathbb{Q}$ ב-$\mathbb{R}$ | — | בין כל שני מספרים ממשיים $a < b$ קיים לפחות שבר אחד $q \in \mathbb{Q}$ | בין $1.41$ ל-$1.42$ יש את $1.415 = \frac{283}{200}$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+1. **איך תכונת ארכימדס משמשת אותנו בכל הוכחות הגבול?**
+   הגרסה הכי שימושית שלה היא הפוכה: לכל מספר חיובי קטן $\varepsilon > 0$ (כמו $0.00001$), קיים מספר טבעי $n \in \mathbb{N}$ גדול מספיק כך ש:
+   $$\frac{1}{n} < \varepsilon$$
+   (פשוט בוחרים $n > \frac{1}{\varepsilon}$!).
+2. **שיטת העלאה בריבוע באי-שוויונות עם ערך מוחלט:**
+   מכיוון ש-$|u| \ge 0$ ו-$|v| \ge 0$ תמיד אי-שליליים, מתקיים $|u| < |v| \iff u^2 < v^2$. זה חוסך פיצול ל-4 מקרים של פלוס ומינוס!', '**שאלה:** מצא את כל המספרים הממשיים $x \in \mathbb{R}$ המקיימים $|2x - 3| < |x + 1|$.
+
+**שלב 1 — למה מותר להעלות בריבוע בלי חשש?**
+שני אגפי האי-שוויון הם ערכים מוחלטים, ולכן שניהם $\ge 0$. עבור מספרים אי-שליליים, העלאה בריבוע שומרת על כיוון האי-שוויון (ו-$|u|^2 = u^2$).
+
+**שלב 2 — פתיחת סוגריים ואיסוף לצד אחד:**
+$$(2x - 3)^2 < (x + 1)^2$$
+$$4x^2 - 12x + 9 < x^2 + 2x + 1$$
+$$3x^2 - 14x + 8 < 0$$
+
+**שלב 3 — מציאת שורשי הפרבולה וסימן:**
+לפי נוסחת השורשים (או טרינום): $3x^2 - 14x + 8 = (3x - 2)(x - 4)$.
+הפרבולה "מחייכת" (מקדם $x^2$ חיובי) ולכן היא שלילית **בין** שני השורשים $x_1 = \frac{2}{3}$ ו-$x_2 = 4$.
+
+**תשובה סופית:** $x \in \left(\frac{2}{3}, 4\right)$. *בדיקה מהירה:* נציב $x = 1$: $|2 - 3| = 1 < |1 + 1| = 2$ ✓! $\blacksquare$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[1,2],"note":"ממשיים וערך מוחלט"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[1,2],"note":"תרגול אי-שוויונים וערך מוחלט"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CALC-01-U2', 'CALC-01', 2, 'חסמים, סופרימום (sup), אינפימום (inf) ואקסיומת השלמות', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+אם נסתכל על הקטע הפתוח $(0, 1)$, מהו המספר **הכי גדול** שנמצא בתוכו? אין כזה! כי על כל $0.999$ שתגיד, תמיד יש $0.9999$ שגדול ממנו ועדיין קטן מ-$1$. אבל ברור לכולנו שהמספר $1$ הוא "התקרה הצמודה ביותר" של הקבוצה הזו! לתקרה הצמודה ביותר הזו קוראים **סופרימום ($\sup$)**, ולרצפה הצמודה ביותר קוראים **אינפימום ($\inf$)**.
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| חסם מלעיל | "תקרה" של קבוצה $A$ | כל מספר $U$ שגדול או שווה לכל האיברים ב-$A$ | ל-$(0,1)$, גם $1$, גם $5$ וגם $100$ הם חסמים מלעיל |
+| $\sup A$ | "סופרימום של $A$" | חסם מלעיל **הכי קטן** (התקרה הכי צמודה שאפשר) | $\sup(0, 1) = 1$ (למרות ש-$1 \notin (0,1)$!) |
+| $\inf A$ | "אינפימום של $A$" | חסם מלרע **הכי גדול** (הרצפה הכי צמודה שאפשר) | $\inf(0, 1) = 0$ |
+| $\max A$ | "מקסימום של $A$" | האיבר הכי גדול **שבאמת שייך לקבוצה** $A$ | ל-$[0, 1]$ יש $\max = 1$; ל-$(0, 1)$ **אין** מקסימום |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+#### 1. איך מוכיחים ש-$M = \sup A$? (המבחן הדו-שלבי!)
+כדי להוכיח שמספר $M$ הוא אכן הסופרימום של קבוצה $A$, תמיד בודקים **בדיוק שני תנאים**:
+1. **$M$ הוא באמת תקרה (חסם מלעיל):** לכל $a \in A$, מתקיים $a \le M$.
+2. **אי אפשר להוריד את התקרה אפילו בטיפ-טיפה ($\varepsilon$):** לכל $\varepsilon > 0$ שתנסה להוריד מ-$M$ (כלומר $M - \varepsilon$), תמיד נצליח למצוא איבר $a \in A$ שכבר גבוה ממנה: $M - \varepsilon < a$.
+
+#### 2. אקסיומת השלמות של $\mathbb{R}$
+כל קבוצה לא ריקה של מספרים ממשיים שיש לה איזושהי תקרה — יש לה **תמיד** סופרימום ב-$\mathbb{R}$. (ב-$\mathbb{Q}$ זה לא עובד: לקבוצה $\{q \in \mathbb{Q} : q^2 < 2\}$ התקרה הצמודה היא $\sqrt{2}$ שאינו רציונלי!)', '**שאלה:** נתונה הקבוצה $A = \left\{1 - \frac{1}{n} : n \in \mathbb{N}\right\} = \left\{0, \frac{1}{2}, \frac{2}{3}, \frac{3}{4}, \dots\right\}$.
+הוכח ש-$\sup A = 1$, והסבר מדוע אין לקבוצה מקסימום.
+
+**שלב 1 — הוכחה ש-$1$ הוא חסם מלעיל (תנאי 1):**
+לכל מספר טבעי $n \ge 1$, השבר $\frac{1}{n}$ הוא חיובי ממש ($\frac{1}{n} > 0$). לכן:
+$$1 - \frac{1}{n} < 1$$
+כלומר כל איברי $A$ קטנים ממש מ-$1$, ולכן $1$ הוא חסם מלעיל (ובנוסף, $1 \notin A$, כי אם $1 - \frac{1}{n} = 1$ אז $\frac{1}{n} = 0$, בלתי אפשרי — לכן אין מקסימום!).
+
+**שלב 2 — הוכחה שאי אפשר להוריד את התקרה אפילו ב-$\varepsilon$ (תנאי 2):**
+יהי $\varepsilon > 0$ כלשהו. המטרה שלנו היא למצוא $n \in \mathbb{N}$ כך שהאיבר $1 - \frac{1}{n}$ גדול מ-$1 - \varepsilon$.
+- נפתח על דף טיוטה מה אנחנו צריכים: $1 - \frac{1}{n} > 1 - \varepsilon \iff \frac{1}{n} < \varepsilon \iff n > \frac{1}{\varepsilon}$.
+- כעת נכתוב את ההוכחה הנקייה: לפי **תכונת ארכימדס**, עבור המספר הממשי $\frac{1}{\varepsilon}$ קיים מספר טבעי $n \in \mathbb{N}$ כך ש-$n > \frac{1}{\varepsilon}$.
+- מכאן $\frac{1}{n} < \varepsilon$, ולכן האיבר $a = 1 - \frac{1}{n} \in A$ מקיים $1 - \varepsilon < 1 - \frac{1}{n}$.
+
+**מסקנה:** שני התנאים התקיימו, ולכן $\sup A = 1$. $\blacksquare$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[3,4],"note":"חסמים, סופרימום, אינפימום ופונקציה חסומה"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[3,4],"note":"תרגול הוכחות sup/inf"}]'::jsonb, 50, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CALC-01-U3', 'CALC-01', 3, 'פונקציות: מונוטוניות, חסימות, חח"ע, על והפיכות', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+השיעור הזה מחבר ישירות את מה שלמדנו ב-`BRG-01-U3` (פונקציות חח"ע, על והפיכות) אל עולם הפונקציות הממשיות של חדו"א 1ת'': פונקציות חסומות, פונקציות מונוטוניות (עולות/יורדות) והדרך האלגברית למצוא פונקציה הפוכה.
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
+
+| המושג | איך קוראים/כותבים | מה הוא אומר במילים פשוטות | דוגמה פשוטה |
+| :---: | :--- | :--- | :--- |
+| פונקציה חסומה | $\exists M > 0\; \forall x,\; |f(x)| \le M$ | הגרף של הפונקציה כולו "כלוא" בין שני קווים אופקיים $-M$ ו-$+M$ | $\sin x$ חסומה ($M=1$); $x^2$ אינה חסומה |
+| עולה ממש | $x_1 < x_2 \implies f(x_1) < f(x_2)$ | כשזזים ימינה על ציר $x$, הגרף **תמיד** עולה למעלה | $e^x$, $\ln x$, $x^3$ |
+| פונקציה זוגית / אי-זוגית | $f(-x) = f(x)$ / $f(-x) = -f(x)$ | זוגית: סימטרית סביב ציר $y$; אי-זוגית: סימטרית סביב הראשית | $\cos x, x^2$ זוגיות; $\sin x, x^3$ אי-זוגיות |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+- **טריק מהיר להוכחת חח"ע:** אם פונקציה היא **עולה ממש** (או יורדת ממש), היא **אוטומטית חח"ע**! למה? כי אם $x_1 \neq x_2$, אז אחד מהם קטן מהשני (נגיד $x_1 < x_2$), ולכן $f(x_1) < f(x_2)$, אז בוודאות $f(x_1) \neq f(x_2)$!
+- **כלל חשוב על פונקציות מונוטוניות:** סכום של שתי פונקציות עולות ממש הוא תמיד עולה ממש.', '**שאלה:** הוכח שהפונקציה $f: \mathbb{R} \to \mathbb{R}$ המוגדרת ע"י $f(x) = e^x - e^{-x}$ היא הפיכה, ומצא נוסחה ל-$f^{-1}(y)$.
+
+**שלב 1 — הוכחה שהיא חח"ע בשורה אחת (בעזרת מונוטוניות):**
+- $e^x$ עולה ממש לכל $x$.
+- $e^{-x}$ יורדת ממש, ולכן עם מינוס לפניה, $-e^{-x}$ **עולה ממש**!
+- סכום שתי פונקציות עולות ממש ($e^x + (-e^{-x})$) הוא עולה ממש ← לכן $f$ **חח"ע** ✓.
+
+**שלב 2 — בידוד $x$ עבור כל $y \in \mathbb{R}$ (מוכיח גם שהיא "על" וגם מוצא את $f^{-1}$):**
+נתחיל מ-$y = e^x - e^{-x}$. נציב משתנה עזר $t = e^x$ (ונזכור שתמיד $t > 0$ ו-$e^{-x} = \frac{1}{t}$):
+$$y = t - \frac{1}{t}$$
+נכפול ב-$t$ (חיובי!) ונסדר למשוואה ריבועית ב-$t$:
+$$t^2 - y t - 1 = 0$$
+נפעיל נוסחת שורשים עבור הנעלם $t$ (כאשר $y$ מתפקד כפרמטר):
+$$t = \frac{y \pm \sqrt{y^2 + 4}}{2}$$
+שימו לב ש-$\sqrt{y^2 + 4} > \sqrt{y^2} = |y|$, ולכן השורש עם המינוס שלילי (פסול כי $t = e^x > 0$!), ואילו השורש עם הפלוס תמיד **חיובי ממש** לכל $y \in \mathbb{R}$!
+
+**שלב 3 — חזרה ל-$x$ ע"י $\ln$:**
+$$e^x = \frac{y + \sqrt{y^2 + 4}}{2} \implies x = f^{-1}(y) = \ln\left(\frac{y + \sqrt{y^2 + 4}}{2}\right)$$
+כיוון שלכל $y \in \mathbb{R}$ נמצא $x$ חוקי, $f$ היא גם **על** ולכן הפיכה. $\blacksquare$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[4,5],"note":"פונקציות, חח\"ע, על והפיכות"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[5],"note":"תרגול פונקציות הפוכות ומונוטוניות"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
 INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CALC-02-U1', 'CALC-02', 1, 'הגדרת הגבול לפי קושי (ε-δ), יחידות וחסומות מקומית', '### הגדרת קושי לגבול פונקציה
 $\lim_{x\to x_0} f(x) = L$ אם ורק אם:
 $$\forall \varepsilon > 0\; \exists \delta > 0\; \forall x \in D,\; \big(0 < |x - x_0| < \delta \implies |f(x) - L| < \varepsilon\big)$$
@@ -679,10 +1395,34 @@ INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md
 
 $$\int_1^R \frac{\sin x}{x}\,dx = \left[-\frac{\cos x}{x}\right]_1^R - \int_1^R \frac{\cos x}{x^2}\,dx = \cos(1) - \frac{\cos R}{R} - \int_1^R \frac{\cos x}{x^2}\,dx$$
 כש-$R\to\infty$: $\frac{\cos R}{R} \to 0$, והאינטגרל $\int_1^\infty \frac{\cos x}{x^2}\,dx$ מתכנס בהחלט כי $\left|\frac{\cos x}{x^2}\right| \le \frac{1}{x^2}$. $\blacksquare$', '[{"source":"censor","instructor":"פרופ'' אביב צנזור","playlist_id":"PLF11B3F0849F4A503","playlist_url":"https://www.youtube.com/playlist?list=PLF11B3F0849F4A503","items":[58],"note":"התכנסות בהחלט ובתנאי, דוגמת sin(x)/x"},{"source":"marmor","instructor":"חן מרמור","playlist_id":"PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHKC7ZzVOCx05m5S-s7vmuAl","items":[44],"note":"תרגול התכנסות בתנאי באמצעות אינטגרציה בחלקים"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-01-U1', 'CS-01', 1, 'ארכיטקטורת מחשב, ייצוג בינארי, קומפילציה ותוכנית C ראשונה', '### ממקור C לקוד מכונה
-תהליך ההידור (Compilation) עובר 4 שלבים: **Preprocessor** (`#include`, `#define`) ← **Compiler** (לקוד אסמבלי) ← **Assembler** (לקובץ אובייקט `.o`) ← **Linker** (לקובץ הרצה).
-- כל מידע בזיכרון מיוצג כרצף ביטים (`1 byte = 8 bits`); שלמים שליליים מיוצגים בשיטת **משלים ל-2** (`Two''s Complement`).
-- בטכניון מהדרים תמיד עם אזהרות מחמירות: `gcc -std=c99 -Wall -Werror -pedantic-errors`.', '**דוגמה פתורה:** תוכנית מינימלית הקוראת שני שלמים ומדפיסה את סכומם עם בדיקת קלט.
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-01-U1', 'CS-01', 1, 'ארכיטקטורת מחשב, ייצוג בינארי, קומפילציה ותוכנית C ראשונה', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+גם אם מעולם לא תכנתת בשפת C (או שלא תכנתת בכלל), השיעור הזה מניח לך את הקרקע מאפס. שפת C היא "שפת האם" של מהנדסי חשמל — היא יושבת קרוב מאוד לחומרה ולזיכרון המחשב, ומלמדת בדיוק איך קוד שכתבת באנגלית הופך לאפסים ואחדים שהמעבד מריץ.
+
+---
+
+### 🔤 מילון מושגים וסימנים חדשים בשפת C (מאפס)
+
+| הסימן / מילה | איך קוראים | מה זה עושה במילים פשוטות | דוגמה |
+| :---: | :--- | :--- | :--- |
+| `#include <stdio.h>` | ספריית קלט/פלט | מביאה לתוכנית את פקודות ההדפסה (`printf`) והקריאה מהמקלדת (`scanf`) | שורה ראשונה כמעט בכל תוכנית |
+| `int main(void)` | הפונקציה הראשית | נקודת ההתחלה שבה המחשב מתחיל להריץ את הקוד שלך | `return 0;` בסוף אומר "הסתיים בהצלחה" |
+| `;` (נקודה-פסיק) | סוף פקודה | כמו נקודה בסוף משפט בעברית — שוכחים אותה והקומפיילר מתלונן! | `int a = 5;` |
+| `scanf("%d", &a)` | קריאת מספר שלם | קוראת מספר שלם מהקלט ושומרת אותו בכתובת (`&`) של המשתנה `a` | `&a` = "הכתובת של `a` בזיכרון" |
+| `bit` ו-`byte` | ביט ובית | ביט הוא `0` או `1`; `1 byte = 8 bits` (יכול לייצג $2^8 = 256$ ערכים) | `int` תופס לרוב 4 בתים (32 ביט) |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+1. **מה קורה כשלוחצים "הרץ" (תהליך הקומפילציה)?**
+   המעבד לא מבין אנגלית — רק בינארי. תוכנה בשם **קומפיילר (`gcc`)** מתרגמת את קובץ הקוד שלך ב-4 תחנות: `Preprocessor` (מטפל ב-`#include`) ← `Compiler` (מתרגם לשפת סף) ← `Assembler` (לשפת מכונה) ← `Linker` (מחבר ספריות לקובץ הרצה).
+2. **הסטנדרט הטכניוני (`-Wall -Wextra -pedantic-errors`):**
+   אנחנו מפעילים את הקומפיילר עם כל האזהרות דלוקות כדי שיתפוס טעויות קטנות (כמו משתנה שלא אותחל) עוד לפני שהתוכנית רצה.', '**שאלה:** כתוב תוכנית C שלמה שקולטת שני מספרים שלמים מהמשתמש ומדפיסה את סכומם, כולל בדיקה שהקלט תקין.
+
+**פירוק הקוד שורה-אחר-שורה לפני שכותבים:**
+- נכלול `<stdio.h>` כדי שיהיו לנו `scanf` ו-`printf`.
+- נגדיר שני משתנים שלמים `int a, b;`.
+- הפקודה `scanf("%d %d", &a, &b)` מחזירה את **כמות המספרים שהצליחה לקרוא**. אם המשתמש הזין טקסט במקום מספרים, היא תחזיר פחות מ-2 — ואז נצא בצורה מסודרת (`return 1;`).
 
 ```c
 #include <stdio.h>
@@ -696,28 +1436,78 @@ int main(void) {
     return 0;
 }
 ```
-שימו לב: `scanf` מחזירה את מספר הפריטים שנקלטו בהצלחה, ויש להעביר את **כתובת** המשתנה (`&a`).', '[{"source":"bar_yehuda","instructor":"פרופ'' ראובן בר-יהודה","playlist_id":"PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","items":["1.1-1.8"],"note":"מבוא למדמ\"ח, מחשב וקומפילציה"},{"source":"nabwani","instructor":"נימר נבואני","playlist_id":"PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","items":["Intro",1],"note":"מנהלה ותוכנית ראשונה"},{"source":"campus_il","instructor":"הטכניון — קמפוס IL","url":"https://campus.gov.il/course/iit-acd-rfp4-computerscienceintroc-he/","weeks":[1],"note":"שבוע 1 — מבוא"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-01-U2', 'CS-01', 2, 'טיפוסי נתונים (int, double, char), טבלת ASCII וגלישה (Overflow)', '### טיפוסים וייצוג תווים ב-ASCII
-- `char` הוא מספר שלם בגודל בית אחד: `''0''..''9''` (48–57), `''A''..''Z''` (65–90), `''a''..''z''` (97–122).
-- המרת ספרה תווית למספר: `int digit = ch - ''0'';` והמרת אות גדולה לקטנה: `ch - ''A'' + ''a''`.
-- `double` מייצג נקודה צפה (IEEE-754) — **לעולם אין להשוות `double` עם `==`** בגלל שגיאות עיגול; משווים `fabs(a - b) < EPS`.', '**דוגמה פתורה:** קלוט אות קטנה באנגלית והדפס את מיקומה באלפבית (1–26) ואת האות הגדולה המקבילה.
+שימו לב ל-`\n` בתוך `printf`: הוא מוריד שורה בפלט — כלל חובה בטסטים אוטומטיים!', '[{"source":"bar_yehuda","instructor":"פרופ'' ראובן בר-יהודה","playlist_id":"PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","items":["1.1-1.8"],"note":"מבוא למדמ\"ח, מחשב וקומפילציה"},{"source":"nabwani","instructor":"נימר נבואני","playlist_id":"PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","items":["Intro",1],"note":"מנהלה ותוכנית ראשונה"},{"source":"campus_il","instructor":"הטכניון — קמפוס IL","url":"https://campus.gov.il/course/iit-acd-rfp4-computerscienceintroc-he/","weeks":[1],"note":"שבוע 1 — מבוא"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-01-U2', 'CS-01', 2, 'טיפוסי נתונים (int, double, char), טבלת ASCII וגלישה (Overflow)', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+למחשב אין באמת "אותיות" — הכול בזיכרון הוא מספרים! אפילו האות `''A''` נשמרת כמספר `65` לפי טבלה בינלאומית בשם **ASCII**. בשיעור הזה נכיר את שלושת טיפוסי הנתונים הבסיסיים (`int`, `double`, `char`) ונבין את המלכודת המפורסמת של השוואת מספרים עשרוניים.
+
+---
+
+### 🔤 מילון טיפוסים וסימנים חדשים
+
+| טיפוס / קוד | מה הוא שומר | פורמט ב-`printf`/`scanf` | הערה חשובה |
+| :---: | :--- | :---: | :--- |
+| `int` | מספר שלם (חיובי, שלילי או אפס) | `%d` | טווח של כ-$\pm 2.1\times 10^9$; מעבר לזה יש **גלישה (Overflow)** |
+| `double` | מספר ממשי (עם נקודה עשרונית) | `%lf` (בקלט), `%f` (בפלט) | דיוק של כ-15 ספרות; לעולם לא משווים עם `==`! |
+| `char` | תו אחד בודד בגרש יחיד (`''a''`) | `%c` | בפועל מספר שלם בגודל בית אחד (קוד ASCII) |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+1. **אריתמטיקה של תווים (ASCII) — סופר שימושי!**
+   הספרות `''0''..''9''` (48–57), האותיות הגדולות `''A''..''Z''` (65–90) והקטנות `''a''..''z''` (97–122) מסודרות **ברצף עוקב**!
+   - כדי להפוך תו של ספרה (למשל `''7''`) למספר `7`: מחסרים `''0''` ← `int d = ch - ''0'';`.
+   - כדי להפוך אות קטנה לגדולה: `char upper = (char)(ch - ''a'' + ''A'');` (בלי לשנן אף מספר ASCII בעל-פה!).
+2. **למה אסור לכתוב `if (x == 0.3)` על `double`?**
+   בבינארי, כמו ש-$\frac{1}{3} = 0.3333\dots$ בעשרוני, המספר `0.1 + 0.2` יוצא `0.30000000000000004`! לכן תמיד בודקים שהמרחק קטן מאפסילון: `fabs(a - b) < 1e-9`.', '**שאלה:** קלוט אות אנגלית קטנה (`''a''` עד `''z''`) והדפס את מיקומה באלפבית (`1` עד `26`) ואת האות הגדולה המקבילה.
+
+**הסבר צעד-אחר-שורה:**
+- שמים **רווח לפני `%c`** (`" %c"`) כדי ש-`scanf` ידלג על רווחים או Enter שנשארו בקלט.
+- ההפרש `c - ''a''` נותן `0` עבור `''a''`, `1` עבור `''b''` וכו'' — לכן מוסיפים `+ 1` כדי לקבל מספור מ-1 עד 26.
 
 ```c
-char c;
-scanf(" %c", &c); // הרווח לפני %c מדלג על תווי רווח/ירידת שורה
-int pos = (c - ''a'') + 1;
-char upper = (char)(c - ''a'' + ''A'');
-printf("%d %c\n", pos, upper);
+#include <stdio.h>
+
+int main(void) {
+    char c;
+    if (scanf(" %c", &c) != 1) return 1;
+    int pos = (c - ''a'') + 1;
+    char upper = (char)(c - ''a'' + ''A'');
+    printf("%d %c\n", pos, upper);
+    return 0;
+}
 ```', '[{"source":"bar_yehuda","instructor":"פרופ'' ראובן בר-יהודה","playlist_id":"PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","items":["2.1-2.2"],"note":"משתנים, טיפוסים ו-ASCII"},{"source":"nabwani","instructor":"נימר נבואני","playlist_id":"PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","items":[2,4],"note":"משתנים וטיפוסים"},{"source":"campus_il","instructor":"הטכניון — קמפוס IL","url":"https://campus.gov.il/course/iit-acd-rfp4-computerscienceintroc-he/","weeks":[2],"note":"שבוע 2 — יסודות ו-ASCII"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-01-U3', 'CS-01', 3, 'אופרטורים, חלוקת שלמים, מודולו (%) והמרות טיפוסים (Casting)', '### מלכודות חישוב קלאסיות ב-C
-- **חלוקת שלמים:** `5 / 2` נותן `2` (ולא `2.5`!). כדי לקבל ממשי נדרש casting מפורש: `(double)a / b`.
-- **קידום אוטומטי (Implicit Promotion):** בביטוי מעורב `int` ו-`double`, ה-`int` מומר ל-`double` *רק* באופרטור עצמו: `1/2 + 0.5` הוא `0 + 0.5 = 0.5`!
-- אופרטורים `++i` (מקדם ואז מחזיר ערך חדש) מול `i++` (מחזיר ערך ישן ואז מקדם).', '**דוגמה פתורה:** חשב ממוצע מדויק של שלושה שלמים `a, b, c` בלי לאבד דיוק.
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-01-U3', 'CS-01', 3, 'אופרטורים, חלוקת שלמים, מודולו (%) והמרות טיפוסים (Casting)', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+הבאג מספר 1 של מתחילים בשפת C הוא לכתוב `double x = 5 / 2;` ולהיות מופתעים שיצא `2.0` במקום `2.5`! השיעור הזה מסביר בדיוק למה זה קורה ואיך שולטים בחלוקת שלמים, בשארית (`%`) ובהמרות טיפוסים (`Casting`).
+
+---
+
+### 🔤 מילון אופרטורים חדשים
+
+| האופרטור | מה הוא עושה | דוגמה | מלכודת שכדאי להכיר |
+| :---: | :--- | :--- | :--- |
+| `/` על שני `int` | **חלוקת שלמים** (זורק את השארית!) | `7 / 2` שווה `3` | לא מעגל — פשוט חותך לכיוון אפס! |
+| `%` (מודולו) | **שארית החלוקה** (רק לשלמים!) | `7 % 2` שווה `1`, `12 % 5` שווה `2` | שימושי לבדיקת זוגיות: `n % 2 == 0` |
+| `(double)a` | **המרת טיפוס מפורשת (Casting)** | `(double)5 / 2` שווה `2.5` | מספיק להמיר אחד מהמספרים ל-`double` |
+| `++i` מול `i++` | מקדם את `i` ב-1 | `++i` מקדם ואז מחזיר; `i++` מחזיר ישן ואז מקדם | כשזה לבד בשורה (`i++;`) שניהם זהים |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+- ב-C, המחשב מסתכל על כל פעולה **בנפרד**: בביטוי `double avg = (a + b + c) / 3;` — אם `a, b, c` הם `int` וגם `3` הוא `int`, החלוקה מתבצעת כחלוקת שלמים ו**רק אחר כך** התוצאה השלמה מוכנסת ל-`double`!
+- **הפתרון הפשוט:** כותבים `3.0` (או `(double)(a + b + c) / 3`) — ברגע שצד אחד הוא `double`, החלוקה כולה הופכת לעשרונית מדויקת.', '**שאלה:** נתונים שלושה ציונים שלמים `a = 3, b = 4, c = 3`. חשב והדפס את הממוצע שלהם בדיוק של 2 ספרות אחרי הנקודה.
 
 ```c
-int a = 3, b = 4, c = 3;
-double avg = (a + b + c) / 3.0; // 3.333333 (ולא 3.0!)
-printf("%.2f\n", avg);
+#include <stdio.h>
+
+int main(void) {
+    int a = 3, b = 4, c = 3;
+    /* חלוקה ב-3.0 (ולא ב-3!) מונעת חלוקת שלמים שהייתה נותנת 3.00 */
+    double avg = (a + b + c) / 3.0;
+    printf("%.2f\n", avg); /* מדפיס 3.33 */
+    return 0;
+}
 ```', '[{"source":"bar_yehuda","instructor":"פרופ'' ראובן בר-יהודה","playlist_id":"PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","items":["2.3-2.4"],"note":"ביטויים, חלוקה והמרות"},{"source":"nabwani","instructor":"נימר נבואני","playlist_id":"PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","items":[3,4],"note":"קלט/פלט, תנאים וטיפוסי ביטויים"}]'::jsonb, 40, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
 INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-02-U1', 'CS-02', 1, 'לוגיקה בוליאנית, Short-Circuit ומשפטי תנאי (if/else/switch)', '### לוגיקה בוליאנית והערכה מקוצרת
 ב-C, הערך `0` הוא שקר (`false`) וכל ערך שונה מ-0 הוא אמת (`true`).
@@ -1055,7 +1845,7 @@ Complex mul(const Complex *a, const Complex *b) {
                     a->re * b->im + a->im * b->re };
     return res;
 }
-```', '[]'::jsonb, 45, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+```', '[{"source":"bar_yehuda","instructor":"פרופ'' ראובן בר-יהודה","playlist_id":"PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","items":["6.6-6.8"],"note":"הרצאות בסיס של פרופ'' ראובן בר-יהודה בזיכרון דינמי ומצביעים — הכנה ישירה למבני struct ומצביע חץ (->)"},{"source":"nabwani","instructor":"נימר נבואני","playlist_id":"PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","items":[18],"note":"תרגול #18 של נימר נבואני — עבודה מעשית עם מצביעים וזיכרון דינמי"}]'::jsonb, 45, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
 INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-11-U2', 'CS-11', 2, '[השלמת פער] מבוא לרשימה מקושרת (Linked List Node)', '### רשימה מקושרת חד-כיוונית
 מבנה עצמי-התייחסותי (`struct Node { int val; struct Node *next; };`) מאפשר הוספה בראש הרשימה בזמן $O(1)$ ללא צורך בזיכרון רציף.
 - בשחרור רשימה, **חובה לשמור את `curr->next` במשתנה זמני** לפני `free(curr)`!', '**דוגמה פתורה:** הוספה לראש רשימה ושחרור מלא ללא דליפות:
@@ -1073,7 +1863,7 @@ Node *push_front(Node *head, int val) {
 void free_list(Node *head) {
     while (head) { Node *next = head->next; free(head); head = next; }
 }
-```', '[]'::jsonb, 50, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+```', '[{"source":"bar_yehuda","instructor":"פרופ'' ראובן בר-יהודה","playlist_id":"PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","items":["6.7-6.8"],"note":"הרצאות פרופ'' ראובן בר-יהודה — הקצאה דינמית (malloc/free) ומבנה הזיכרון שעליהם נבנית רשימה מקושרת"},{"source":"nabwani","instructor":"נימר נבואני","playlist_id":"PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","items":[20],"note":"תרגול #20 של נימר נבואני — הקצאה דינמית וניהול מצביעים ללא דליפות זיכרון"}]'::jsonb, 50, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
 INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('CS-11-U3', 'CS-11', 3, '[השלמת פער] עבודה בסיסית עם קבצי טקסט (FILE*, fopen, fscanf, fclose)', '### קלט/פלט מקבצים ב-`<stdio.h>`
 - `FILE *fp = fopen("data.txt", "r");` — תמיד בודקים `if (!fp)`.
 - `fscanf(fp, ...)`, `fprintf(fp, ...)`, `fgets(buf, sizeof(buf), fp)` עובדות בדיוק כמו `scanf`/`printf`.
@@ -1086,22 +1876,99 @@ int x, sum = 0;
 while (fscanf(fp, "%d", &x) == 1) sum += x;
 fclose(fp);
 printf("%d\n", sum);
-```', '[]'::jsonb, 40, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-01-U1', 'PHYS-01', 1, 'וקטורים, קואורדינטות וטרנספורמציית רכיבים בסיבוב', '### וקטור פיזיקלי מעבר לחץ
-בפיזיקה 1מ'' וקטור מוגדר כגודל שמתחלף לפי כללי טרנספורמציית סיבוב של מערכת צירים ($v''_x = v_x\cos\theta + v_y\sin\theta$, $v''_y = -v_x\sin\theta + v_y\cos\theta$).
-- גודל הוקטור $|\vec{v}|$ והמכפלה הסקלרית $\vec{A}\cdot\vec{B}$ הם **אינווריאנטים** (שמורים תחת סיבוב מערכת הצירים).', '**דוגמה פתורה:** הראה כי גודל וקטור נשמר תחת סיבוב מערכת הצירים בזווית $\theta$.
+```', '[{"source":"bar_yehuda","instructor":"פרופ'' ראובן בר-יהודה","playlist_id":"PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHInHGvrNUncL40o3JAOnWLf","items":["7.1-7.3"],"note":"הרצאות פרופ'' ראובן בר-יהודה — מחרוזות וקלט/פלט מובנה ב-C (הבסיס הישיר ל-FILE* ו-fscanf)"},{"source":"nabwani","instructor":"נימר נבואני","playlist_id":"PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","playlist_url":"https://www.youtube.com/playlist?list=PLW3u28VuDAHLuAGw-62QyWby24RwvN7YE","items":[19],"note":"תרגול #19 של נימר נבואני — עיבוד מחרוזות וקלט טקסטואלי"}]'::jsonb, 40, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-01-U1', 'PHYS-01', 1, 'וקטורים, קואורדינטות וטרנספורמציית רכיבים בסיבוב', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+בתיכון למדת ש"וקטור הוא גודל וכיוון" — וזה לגמרי נכון לאינטואיציה! בשיעור הראשון בפיזיקה 1מ'', פרופ'' דדו מעלה את הרמה בצעד אחד: אם שתי מעבדות מודדות את אותה תנועה, אבל מערכת הצירים של מעבדה אחת **מסובבת בזווית $\theta$** ביחס לשנייה, הרכיבים $(v_x, v_y)$ משתנים — אבל הגודל $|\vec{v}|$ וחוקי הפיזיקה **נשארים זהים**!
 
-$$(v''_x)^2 + (v''_y)^2 = (v_x\cos\theta + v_y\sin\theta)^2 + (-v_x\sin\theta + v_y\cos\theta)^2 = v_x^2(\cos^2\theta+\sin^2\theta) + v_y^2(\sin^2\theta+\cos^2\theta) = v_x^2 + v_y^2$$', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[1],"note":"הרצאה #01 — מבוא, סקלרים, וקטורים ופירוק"},{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[1,2],"note":"השלמה: ליביו #01-02 וקטורים ופעולות"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-01-U2', 'PHYS-01', 2, 'מכפלה סקלרית, מכפלה וקטורית ומכפלה מעורבת בפיזיקה', '### המכפלה המעורבת ושימושה הפיזיקלי
-$\vec{A}\cdot(\vec{B}\times\vec{C})$ שווה לנפח המקבילון (עם סימן), ומתאפסת אם שניים מהוקטורים מקבילים.
-- **דוגמה קלאסית (דדו #03):** עבודת הכוח המגנטי $\vec{F}_B = q\vec{v}\times\vec{B}$ היא $dW = (q\vec{v}\times\vec{B})\cdot d\vec{r} = q(\vec{v}\times\vec{B})\cdot\vec{v}\,dt = 0$ — לכן הכוח המגנטי אינו משנה את האנרגיה הקינטית!', '**דוגמה פתורה:** הוכח ש-$\frac{d}{dt}(v^2) = 0$ עבור חלקיק טעון הנע אך ורק תחת כוח מגנטי $\vec{F} = q\vec{v}\times\vec{B}$.
+---
 
-$\frac{d}{dt}(\vec{v}\cdot\vec{v}) = 2\vec{v}\cdot\vec{a} = \frac{2q}{m}\vec{v}\cdot(\vec{v}\times\vec{B}) = 0$ (מכפלה מעורבת עם שני וקטורים זהים).', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[2,3],"note":"הרצאות #02-03 — מכפלות והוכחה שכוח מגנטי אינו מבצע עבודה"},{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[38],"note":"מכפלה וקטורית וכלל יד ימין"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-01-U3', 'PHYS-01', 3, 'דמויי-וקטורים (פסבדו-וקטורים) תחת שיקוף', '### וקטור אמיתי (פולרי) מול פסבדו-וקטור (אקסיאלי)
-תחת שיקוף בראשית ($\vec{r} \mapsto -\vec{r}$), וקטור אמיתי הופך סימן ($\vec{A}'' = -\vec{A}$), אך מכפלה וקטורית של שני וקטורים אמיתיים **אינה הופכת סימן**: $(-\vec{A})\times(-\vec{B}) = +\vec{A}\times\vec{B}$.
-- דוגמאות לפסבדו-וקטורים: מהירות זוויתית $\vec{\omega}$, מומנט כוח $\vec{\tau}$, תנע זוויתי $\vec{L}$ ושדה מגנטי $\vec{B}$.', '**דוגמה פתורה:** מהו אופי הגודל $\vec{v}\cdot\vec{L}$ תחת שיקוף בראשית?
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
 
-$\vec{v}$ וקטור אמיתי ($-\vec{v}$) ו-$\vec{L} = \vec{r}\times\vec{p}$ פסבדו-וקטור ($+\vec{L}$), לכן $\vec{v}''\cdot\vec{L}'' = -(\vec{v}\cdot\vec{L})$ — זהו **פסבדו-סקלר**.', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[3],"note":"הרצאה #03 — דמויי-וקטורים (פסבדו-וקטורים)"}]'::jsonb, 40, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+| הסימן / מושג | איך קוראים | מה הוא אומר במילים פשוטות | דוגמה |
+| :---: | :--- | :--- | :--- |
+| $v''_x, v''_y$ | "וי-תג" (במערכת המסובבת) | הרכיבים של **אותו וקטור** במערכת צירים שסובבה בזווית $\theta$ | $v''_x = v_x\cos\theta + v_y\sin\theta$ |
+| אינווריאנט | גודל שמור | גודל מספרי שלא משתנה בכלל כשמסובבים את מערכת הצירים | אורך וקטור $|\vec{v}|$ ומכפלה סקלרית $\vec{A}\cdot\vec{B}$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+כאשר מסובבים את צירי $x, y$ נגד כיוון השעון בזווית $\theta$ למערכת $(x'', y'')$, רכיבי כל וקטור $\vec{v}$ מתחלפים לפי:
+$$v''_x = v_x\cos\theta + v_y\sin\theta, \qquad v''_y = -v_x\sin\theta + v_y\cos\theta$$
+- **בדיקת שפיות:** נסה להציב $\theta = 0$ ← מקבלים $v''_x = v_x, v''_y = v_y$. נסה להציב $\theta = 90^\circ$ ← ציר $x''$ החדש הוא ציר $y$ הישן, ואכן $v''_x = v_y$ ו-$v''_y = -v_x$!', '**שאלה:** הוכח ישירות מנוסחאות הסיבוב שאורך הוקטור בריבוע ($v_x^2 + v_y^2$) הוא **אינווריאנט** — כלומר $(v''_x)^2 + (v''_y)^2 = v_x^2 + v_y^2$ לכל זווית $\theta$.
+
+**שלב 1 — פתיחת הריבועים של $v''_x$ ו-$v''_y$:**
+$$(v''_x)^2 = v_x^2\cos^2\theta + 2v_x v_y\cos\theta\sin\theta + v_y^2\sin^2\theta$$
+$$(v''_y)^2 = v_x^2\sin^2\theta - 2v_x v_y\sin\theta\cos\theta + v_y^2\cos^2\theta$$
+
+**שלב 2 — חיבור שתי השורות (האיברים המעורבים מתבטלים בדיוק!):**
+$$(v''_x)^2 + (v''_y)^2 = v_x^2(\cos^2\theta + \sin^2\theta) + v_y^2(\sin^2\theta + \cos^2\theta)$$
+
+**שלב 3 — שימוש בזהות פיתגורס $\cos^2\theta + \sin^2\theta = 1$:**
+$$(v''_x)^2 + (v''_y)^2 = v_x^2 + v_y^2$$
+אורך הוקטור באמת לא תלוי בזווית שבה בחרנו להניח את הסרגל! $\blacksquare$', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[1],"note":"הרצאה #01 — מבוא, סקלרים, וקטורים ופירוק"},{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[1,2],"note":"השלמה: ליביו #01-02 וקטורים ופעולות"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-01-U2', 'PHYS-01', 2, 'מכפלה סקלרית, מכפלה וקטורית ומכפלה מעורבת בפיזיקה', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+לאחר שהכרנו ב-`BRG-03-U1` את המכפלה הסקלרית והוקטורית, נחבר אותן עכשיו ל**מכפלה מעורבת** $\vec{A} \cdot (\vec{B} \times \vec{C})$ ונראה הוכחה פיזיקלית אלגנטית שלוקחת שורה אחת: למה שדה מגנטי יכול לסובב מטען חשמלי, אבל **לעולם לא יכול לשנות את המהירות (גודל המהירות) שלו**!
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים
+
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | משמעות גאומטרית / פיזיקלית |
+| :---: | :--- | :--- | :--- |
+| $\vec{A}\cdot(\vec{B}\times\vec{C})$ | "מכפלה מעורבת" | קודם מכפלה וקטורית ואז סקלרית (נותן מספר!) | נפח המקבילון ששלושת הוקטורים פורשים |
+| $\vec{F}_B = q\vec{v}\times\vec{B}$ | כוח לורנץ מגנטי | הכוח שמפעיל שדה מגנטי $\vec{B}$ על מטען $q$ הנע במהירות $\vec{v}$ | תמיד ניצב גם ל-$\vec{v}$ וגם ל-$\vec{B}$! |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+- **תכונת מפתח של מכפלה מעורבת:** אם שניים מתוך שלושת הוקטורים זהים (או מקבילים), המכפלה המעורבת היא **תמיד $0$**! (כי $\vec{v} \times \vec{B}$ ניצב ל-$\vec{v}$, ומכפלה סקלרית של שני וקטורים ניצבים היא אפס.)
+- **התוצאה הפיזיקלית (דדו #03):** עבודת הכוח המגנטי בצעד $d\vec{r} = \vec{v}\,dt$ היא:
+$$dW = \vec{F}_B \cdot d\vec{r} = q(\vec{v} \times \vec{B}) \cdot \vec{v}\,dt = 0$$
+אין עבודה ← האנרגיה הקינטית $\frac{1}{2}mv^2$ קבועה!', '**שאלה:** חלקיק שמסתו $m$ ומטענו $q$ נע בהשפעת כוח מגנטי בלבד $\vec{F} = q\vec{v} \times \vec{B}$. הוכח ישירות שגודל המהירות שלו נשאר קבוע בזמן (כלומר $\frac{d}{dt}(v^2) = 0$).
+
+**שלב 1 — כתיבת $v^2$ כמכפלה סקלרית וגזירה לפי כלל המכפלה (מ-`BRG-03-U2`):**
+נזכור ש-$v^2 = \vec{v} \cdot \vec{v}$ ו-$\dot{\vec{v}} = \vec{a}$:
+$$\frac{d}{dt}(v^2) = \frac{d}{dt}(\vec{v} \cdot \vec{v}) = \dot{\vec{v}} \cdot \vec{v} + \vec{v} \cdot \dot{\vec{v}} = 2\vec{v} \cdot \vec{a}$$
+
+**שלב 2 — הצבת החוק השני של ניוטון $\vec{a} = \frac{\vec{F}}{m} = \frac{q}{m}(\vec{v} \times \vec{B})$:**
+$$\frac{d}{dt}(v^2) = \frac{2q}{m}\,\vec{v} \cdot (\vec{v} \times \vec{B})$$
+
+**שלב 3 — שימוש בתכונת המכפלה המעורבת:**
+הוקטור $(\vec{v} \times \vec{B})$ ניצב ל-$\vec{v}$, ולכן המכפלה הסקלרית שלהם היא $0$:
+$$\frac{d}{dt}(v^2) = 0 \implies v(t) = \text{const} \quad \blacksquare$$', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[2,3],"note":"הרצאות #02-03 — מכפלות והוכחה שכוח מגנטי אינו מבצע עבודה"},{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[38],"note":"מכפלה וקטורית וכלל יד ימין"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-01-U3', 'PHYS-01', 3, 'דמויי-וקטורים (פסבדו-וקטורים) תחת שיקוף', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+זהו נושא מיוחד לפיזיקה 1מ'' (הרצאה #03 של דדו) שלא פוגשים בתיכון, והוא מפתיע בפשטותו: מה קורה לוקטור כשמסתכלים עליו דרך **מראה** (או כשמחליפים את הכיוון של כל שלושת הצירים: $\vec{r} \mapsto -\vec{r}$)? מתברר שחלק מה"וקטורים" בפיזיקה מתנהגים אחרת לגמרי — להם קוראים **פסבדו-וקטורים (דמויי-וקטורים)**.
+
+---
+
+### 🔤 מילון מושגים חדשים
+
+| המושג | מה קורה בשיקוף ($\vec{r} \mapsto -\vec{r}$) | דוגמאות בפיזיקה |
+| :---: | :--- | :--- |
+| **וקטור אמיתי** (פולרי) | **הופך סימן:** $\vec{A}'' = -\vec{A}$ | מיקום $\vec{r}$, מהירות $\vec{v}$, תאוצה $\vec{a}$, כוח $\vec{F}$, תנע $\vec{p}$ |
+| **פסבדו-וקטור** (אקסיאלי) | **לא הופך סימן!** $\vec{C}'' = +\vec{C}$ | מכפלה וקטורית של שני אמיתיים: מומנט $\vec{\tau} = \vec{r}\times\vec{F}$, תנע זוויתי $\vec{L} = \vec{r}\times\vec{p}$, מהירות זוויתית $\vec{\omega}$, שדה מגנטי $\vec{B}$ |
+| **פסבדו-סקלר** | מספר ש**הופך סימן** בשיקוף! | מכפלה סקלרית של אמיתי × פסבדו (למשל $\vec{v}\cdot\vec{L}$) |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+למה מכפלה וקטורית של שני וקטורים אמיתיים **לא** הופכת סימן? פשוט עושים אלגברה של מינוס כפול מינוס:
+$$\vec{C}'' = \vec{A}'' \times \vec{B}'' = (-\vec{A}) \times (-\vec{B}) = (-1)(-1)(\vec{A} \times \vec{B}) = +\vec{A} \times \vec{B} = +\vec{C}$$
+כלל אצבע מהיר למבחן: תחת שיקוף, אמיתי מקבל `(-)` ופסבדו מקבל `(+)`, ואז פשוט כופלים את הסימנים!', '**שאלה:** סווג תחת שיקוף בראשית את הגדלים הבאים: (א) $\vec{v} \cdot \vec{L}$, (ב) $\vec{\omega} \times \vec{r}$ (המהירות המשיקית).
+
+**פתרון (א) — $\vec{v} \cdot \vec{L}$:**
+1. $\vec{v}$ הוא וקטור אמיתי ← תחת שיקוף הופך ל-$-\vec{v}$.
+2. $\vec{L} = \vec{r} \times \vec{p}$ הוא פסבדו-וקטור ← תחת שיקוף נשאר $+\vec{L}$.
+3. מכפלתם הסקלרית: $(-\vec{v}) \cdot (+\vec{L}) = -(\vec{v} \cdot \vec{L})$.
+זהו מספר שהופך סימן בשיקוף ← **פסבדו-סקלר**.
+
+**פתרון (ב) — $\vec{\omega} \times \vec{r}$:**
+1. $\vec{\omega}$ הוא פסבדו-וקטור (`+`), ו-$\vec{r}$ הוא וקטור אמיתי (`-`).
+2. מכפלתם: $(+\vec{\omega}) \times (-\vec{r}) = -(\vec{\omega} \times \vec{r})$.
+הופך סימן בשיקוף ← **וקטור אמיתי** (ובאמת — זוהי מהירות $\vec{v}$, וחייבת להיות וקטור אמיתי!). $\blacksquare$', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[3],"note":"הרצאה #03 — דמויי-וקטורים (פסבדו-וקטורים)"}]'::jsonb, 40, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
 INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-02-U1', 'PHYS-02', 1, 'קינמטיקה קלאסית ב-1D/2D: שוות-תאוצה, מהירות יחסית וזריקה משופעת', '### משוואות התנועה בקואורדינטות קרטזיות
 כאשר $\vec{a}$ קבועה: $\vec{v}(t) = \vec{v}_0 + \vec{a}t$, $\vec{r}(t) = \vec{r}_0 + \vec{v}_0 t + \frac{1}{2}\vec{a}t^2$, ובמימד אחד $v^2 = v_0^2 + 2a\Delta x$.
 - בזריקה משופעת (ללא גרר), ציר $x$ במהירות קבועה $v_0\cos\alpha$ וציר $y$ בתאוצה $-g$; הטווח האופקי $R = \frac{v_0^2\sin(2\alpha)}{g}$ מקסימלי ב-$\alpha=45^\circ$.', '**דוגמה פתורה:** קליע נורה בזווית $\alpha$ ובמהירות $v_0$ מצוק בגובה $H$. מצא את משוואת המסלול $y(x)$.
@@ -1248,7 +2115,7 @@ $$z_0 = \frac{F_0/m}{(\omega_0^2 - \omega^2) + 2i\gamma\omega} \implies A(\omega
 - **גורם איכות $Q$:** $Q = \frac{\omega_0}{2\gamma}$ — ככל ש-$Q$ גדול יותר, שיא התהודה חד וגבוה יותר (בסיס ישיר למסנני תדר בהנדסת חשמל!).', '**דוגמה פתורה:** מתנד עם $\omega_0 = 10\text{ rad/s}$ ו-$\gamma = 1\text{ s}^{-1}$ מאולץ ע"י $F_0/m = 20\text{ m/s}^2$. מצא את אמפליטודת המצב המתמיד ב-$\omega = \omega_0$ ואת תדר תהודת האמפליטודה.
 
 1. ב-$\omega = \omega_0 = 10$: $A(\omega_0) = \frac{20}{2\gamma\omega_0} = \frac{20}{2\cdot 1\cdot 10} = 1\text{ m}$ (ופיגור פאזה $\delta = \frac{\pi}{2}$).
-2. תדר שיא האמפליטודה: $\omega_{\text{res}} = \sqrt{100 - 2} = \sqrt{98} \approx 9.90\text{ rad/s}$.', '[]'::jsonb, 50, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+2. תדר שיא האמפליטודה: $\omega_{\text{res}} = \sqrt{100 - 2} = \sqrt{98} \approx 9.90\text{ rad/s}$.', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[26],"note":"הרצאה #26 של פרופ'' שלמה דדו — תנודות מרוסנות (הבסיס הישיר לתנודות מאולצות ותהודה)"},{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[33],"note":"הרצאה #33 של פרופ'' מריו ליביו — מתנד הרמוני ותכונות התהודה"}]'::jsonb, 50, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
 INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-10-U1', 'PHYS-10', 1, 'פוסטולטים של איינשטיין, התארכות הזמן והתקצרות האורך', '### גורם לורנץ, זמן עצמי ואורך עצמי
 $\beta = \frac{v}{c}$, $\gamma = \frac{1}{\sqrt{1 - \beta^2}} \ge 1$.
 - **התארכות הזמן:** $\Delta t = \gamma \Delta\tau$, כאשר $\Delta\tau$ הוא **הזמן העצמי** (נמדד ע"י שעון אחד הנמצא בשני המאורעות).

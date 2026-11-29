@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {
   AlertTriangle,
   Award,
-  BookOpenCheck,
+  BookOpen,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -50,24 +50,24 @@ interface ExamPresetMeta {
 const EXAM_PRESETS: ExamPresetMeta[] = [
   {
     id: 'quiz',
-    labelHe: 'בוחן מהיר',
+    labelHe: 'בוחן קצר',
     questionCount: 3,
     minutes: 30,
-    descHe: '3 שאלות · 30 דקות — אידיאלי לחימום ובדיקת שליטה שבועית',
+    descHe: '3 שאלות · 30 דקות — רענון מהיר ובדיקת שליטה שבועית',
   },
   {
     id: 'midterm',
     labelHe: 'בוחן אמצע סמסטר',
     questionCount: 5,
     minutes: 60,
-    descHe: '5 שאלות · 60 דקות — דימוי בוחן אמצע טכניוני תקני',
+    descHe: '5 שאלות · 60 דקות — תרגול במתכונת בוחן אמצע בטכניון',
   },
   {
     id: 'full',
-    labelHe: 'מבחן טכניוני מלא',
+    labelHe: 'מבחן מסכם מלא',
     questionCount: 8,
     minutes: 120,
-    descHe: '8 שאלות · 120 דקות — מרתון סוף סמסטר מלא כולל פערים וקצה',
+    descHe: '8 שאלות · 120 דקות — סימולציה מלאה כהכנה למבחן סוף סמסטר',
   },
 ];
 
@@ -101,45 +101,42 @@ function formatTimer(totalSec: number): string {
 function getExerciseTypeLabelHe(type: EEExercise['exercise_type']): string {
   switch (type) {
     case 'c_code':
-      return 'קוד C99 (GCC Auto-Grader)';
+      return 'תכנות בשפת C';
     case 'multiple_choice':
-      return 'רב-ברירה';
+      return 'שאלת בחירה';
     case 'math_proof':
       return 'הוכחה מתמטית';
     case 'math_calc':
       return 'חישוב ופתרון מתמטי';
     case 'physics_problem':
-      return 'שאלת פיזיקה אנליטית';
+      return 'שאלה בפיזיקה';
     default:
       return type;
   }
 }
 
-function getTechnionGradeBadge(score: number): {
-  titleHe: string;
-  cls: string;
-} {
+function getGradeBadge(score: number): { titleHe: string; cls: string } {
   if (score >= 90) {
     return {
-      titleHe: 'מצטיין נשיא (90+)',
-      cls: 'bg-amber-500/20 text-amber-300 border-amber-400/50',
+      titleHe: 'מצוין (90+)',
+      cls: 'bg-emerald-50 text-emerald-800 border-emerald-200',
     };
   }
-  if (score >= 85) {
+  if (score >= 75) {
     return {
-      titleHe: 'מצטיין דיקן (85+)',
-      cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
+      titleHe: 'שליטה טובה מאוד (75+)',
+      cls: 'bg-blue-50 text-blue-800 border-blue-200',
     };
   }
   if (score >= 55) {
     return {
-      titleHe: 'עובר אקדמי (55+)',
-      cls: 'bg-sky-500/20 text-sky-300 border-sky-400/50',
+      titleHe: 'עובר (55+)',
+      cls: 'bg-amber-50 text-amber-800 border-amber-200',
     };
   }
   return {
-    titleHe: 'נדרש חיזוק / מועד ב׳ (<55)',
-    cls: 'bg-rose-500/20 text-rose-300 border-rose-400/50',
+    titleHe: 'כדאי לחזור על החומר',
+    cls: 'bg-rose-50 text-rose-800 border-rose-200',
   };
 }
 
@@ -153,7 +150,6 @@ export function ExamSimulatorClient() {
   const [prioritizeGaps, setPrioritizeGaps] = useState<boolean>(true);
   const [timerEnabled, setTimerEnabled] = useState<boolean>(true);
 
-  // Active exam state
   const [questions, setQuestions] = useState<EEExercise[]>([]);
   const [currentIdx, setCurrentIdx] = useState<number>(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -164,7 +160,6 @@ export function ExamSimulatorClient() {
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [confirmEarlySubmit, setConfirmEarlySubmit] = useState<boolean>(false);
 
-  // Grading & Report state
   const [gradingProgress, setGradingProgress] = useState<{ current: number; total: number }>({
     current: 0,
     total: 0,
@@ -194,12 +189,11 @@ export function ExamSimulatorClient() {
     return map;
   }, [dataset.modules]);
 
-  // Filtered candidate exercises matching setup
   const eligiblePool = useMemo(() => {
     return dataset.exercises.filter((ex) => {
       const cid = moduleCourseMap.get(ex.module_id) ?? '';
       if (courseFilter !== 'mixed' && cid !== courseFilter) return false;
-      if (courseFilter === 'mixed' && cid === '00000001') return false; // Mixed focuses on 4 core Semester 1 courses
+      if (courseFilter === 'mixed' && cid === '00000001') return false;
       if (tierFilter === 'tier2_3' && ex.tier < 2) return false;
       if (tierFilter === 'tier3_only' && ex.tier !== 3) return false;
       return true;
@@ -209,7 +203,6 @@ export function ExamSimulatorClient() {
   const selectedPreset =
     EXAM_PRESETS.find((p) => p.id === sizePreset) ?? EXAM_PRESETS[1];
 
-  // Timer tick during active phase
   useEffect(() => {
     if (phase !== 'active' || isPaused) return;
     const id = window.setInterval(() => {
@@ -231,7 +224,6 @@ export function ExamSimulatorClient() {
 
     const pickFrom = (candidates: EEExercise[], count: number) => {
       const shuffled = shuffleArray(candidates);
-      // Prefer gap fillers first when requested (up to ~40% of pick)
       const ordered = prioritizeGaps
         ? [
             ...shuffled.filter((e) => e.is_gap_filler).slice(0, Math.max(1, Math.floor(count / 2))),
@@ -251,7 +243,6 @@ export function ExamSimulatorClient() {
     };
 
     if (courseFilter === 'mixed') {
-      // Round-robin across the 4 core Semester 1 courses for authentic mixed exam
       const coreIds = ['01040064', '01040012', '02340117', '01140071'];
       const perCourseTarget = Math.max(1, Math.floor(targetCount / coreIds.length));
       for (const cid of coreIds) {
@@ -269,13 +260,11 @@ export function ExamSimulatorClient() {
           usedModules.add(ex.module_id);
         }
       }
-      // Fill remainder from full pool
       pickFrom(eligiblePool, targetCount);
     } else {
       pickFrom(eligiblePool, targetCount);
     }
 
-    // Fallback if strict module uniqueness left us short
     if (chosen.length < targetCount) {
       for (const ex of shuffleArray(eligiblePool)) {
         if (chosen.length >= targetCount) break;
@@ -286,10 +275,8 @@ export function ExamSimulatorClient() {
       }
     }
 
-    // Sort exam slightly by tier (easier -> harder like real Technion exams)
     chosen = chosen.sort((a, b) => a.tier - b.tier);
 
-    // Pre-populate starter_code for C99 questions
     const initialAnswers: Record<string, string> = {};
     for (const ex of chosen) {
       if (ex.exercise_type === 'c_code' && ex.starter_code) {
@@ -377,8 +364,8 @@ export function ExamSimulatorClient() {
           const score = data.score ?? 0;
           const passed = Boolean(data.passed);
           const feedbackMd = data.compileSuccess
-            ? `קומפילציית GCC C99 הצליחה (${data.compilerName ?? 'GCC'} · ${data.compileTimeMs}ms). עברו **${data.passedCount ?? 0}/${data.totalCount ?? 0}** טסטים.`
-            : `שגיאת קומפילציה ב-GCC:\n\`\`\`\n${data.compilerOutput || 'Compile failed'}\n\`\`\``;
+            ? `הקוד התקמפל בהצלחה. עברו **${data.passedCount ?? 0}/${data.totalCount ?? 0}** מקרי בדיקה.`
+            : `שגיאת קומפילציה:\n\`\`\`\n${data.compilerOutput || 'Compile failed'}\n\`\`\``;
 
           await recordExerciseSubmission({
             exercise: ex,
@@ -408,7 +395,7 @@ export function ExamSimulatorClient() {
           const feedbackMd = !studentAnswer
             ? `לא נבחרה תשובה. התשובה הנכונה היא **${correctOpt?.id ?? ''}**.`
             : isPassed
-              ? `בחירה מדויקת (**${picked?.id}**)!`
+              ? `תשובה נכונה (**${picked?.id}**)!`
               : `נבחרה אפשרות **${studentAnswer}**, אך התשובה הנכונה היא **${correctOpt?.id ?? ''}**.`;
 
           await recordExerciseSubmission({
@@ -428,54 +415,51 @@ export function ExamSimulatorClient() {
             isPassed,
             feedbackMd,
           });
+        } else if (!studentAnswer) {
+          const feedbackMd = 'השאלה הוגשה ללא תשובה (0/100). עיין בפתרון המלא למטה.';
+          await recordExerciseSubmission({
+            exercise: ex,
+            unitId: fallbackUnitId,
+            answerMd: '(ללא תשובה)',
+            score: 0,
+            isPassed: false,
+            feedbackMd,
+          });
+          results.push({
+            exercise: ex,
+            courseId: cid,
+            studentAnswer: '(לא נענה)',
+            score: 0,
+            isPassed: false,
+            feedbackMd,
+          });
         } else {
-          // math_proof / math_calc / physics_problem
-          if (!studentAnswer) {
-            const feedbackMd = 'השאלה הוגשה ריקה (0/100). עיין בפתרון הטכניוני הרשמי להלן ונסה לפתור שוב.';
-            await recordExerciseSubmission({
-              exercise: ex,
-              unitId: fallbackUnitId,
-              answerMd: '(ללא תשובה)',
-              score: 0,
-              isPassed: false,
-              feedbackMd,
-            });
-            results.push({
-              exercise: ex,
-              courseId: cid,
-              studentAnswer: '(לא נענה)',
-              score: 0,
-              isPassed: false,
-              feedbackMd,
-            });
-          } else {
-            const graded = await gradeSubmissionDualMode({
-              exercise: ex,
-              answerMd: studentAnswer,
-            });
-            const score = typeof graded.score === 'number' ? graded.score : 0;
-            const isPassed = Boolean(graded.passed);
-            const feedbackMd = graded.feedbackMd || 'הבדיקה הושלמה.';
+          const graded = await gradeSubmissionDualMode({
+            exercise: ex,
+            answerMd: studentAnswer,
+          });
+          const score = typeof graded.score === 'number' ? graded.score : 0;
+          const isPassed = Boolean(graded.passed);
+          const feedbackMd = graded.feedbackMd || 'הבדיקה הושלמה.';
 
-            await recordExerciseSubmission({
-              exercise: ex,
-              unitId: fallbackUnitId,
-              answerMd: studentAnswer,
-              score,
-              isPassed,
-              feedbackMd,
-            });
+          await recordExerciseSubmission({
+            exercise: ex,
+            unitId: fallbackUnitId,
+            answerMd: studentAnswer,
+            score,
+            isPassed,
+            feedbackMd,
+          });
 
-            results.push({
-              exercise: ex,
-              courseId: cid,
-              studentAnswer,
-              score,
-              isPassed,
-              feedbackMd,
-              rubricBreakdown: graded.rubricBreakdown,
-            });
-          }
+          results.push({
+            exercise: ex,
+            courseId: cid,
+            studentAnswer,
+            score,
+            isPassed,
+            feedbackMd,
+            rubricBreakdown: graded.rubricBreakdown,
+          });
         }
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'שגיאה בבדיקת השאלה';
@@ -485,7 +469,7 @@ export function ExamSimulatorClient() {
           studentAnswer: studentAnswer || '(ריק)',
           score: 0,
           isPassed: false,
-          feedbackMd: `שגיאה בבדיקה האוטומטית: ${msg}`,
+          feedbackMd: `שגיאה בבדיקה: ${msg}`,
         });
       }
     }
@@ -498,65 +482,59 @@ export function ExamSimulatorClient() {
   if (phase === 'setup') {
     const canStart = eligiblePool.length > 0;
     return (
-      <div className="space-y-6">
-        {/* Hero Banner */}
-        <section className="rounded-2xl border border-amber-500/35 bg-gradient-to-l from-[#10244a] via-[#0D1A33] to-[#081224] text-white p-6 sm:p-8 shadow-xl relative overflow-hidden">
-          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div className="max-w-5xl mx-auto space-y-6">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-2.5 max-w-2xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300 text-xs font-bold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-semibold">
                 <GraduationCap className="w-4 h-4" />
-                <span>Technion Viterbi EE · Exam Simulator v1.0</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
-                🎓 סימולטור מבחנים טכניוני — הכנה אמיתית למועדי א׳
+                <span>סימולטור מבחנים — סמסטר א׳</span>
+              </span>
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                סימולטור מבחנים טכניוני
               </h1>
-              <p className="text-sm text-slate-300 leading-6">
-                הרכב בוחן מהיר, בוחן אמצע או מבחן טכניוני מלא מתוך בנק{' '}
-                <strong className="text-amber-300">{dataset.exercises.length} תרגילים מאומתים</strong>{' '}
-                ב-42 מודולים. כל קוד C99 נבדק בזמן אמת ב-GCC, כל הוכחה מתמטית/פיזיקלית נבדקת מול
-                המחוון הטכניוני, והציונים מעדכנים אוטומטית את{' '}
-                <span className="font-mono text-cyan-300">ee_submissions</span> ותור החזרה{' '}
-                <span className="font-mono text-emerald-300">SM-2 SRS</span>!
+              <p className="text-sm text-slate-600 leading-relaxed">
+                הרכב בוחן קצר, בוחן אמצע או מבחן מלא מתוך מאגר של{' '}
+                <strong className="text-slate-900">{dataset.exercises.length} תרגילים</strong>.
+                תרגילי C נבדקים בהרצה אמיתית, והפתרונות המתמטיים והפיזיקליים מקבלים משוב מסודר
+                והשוואה לפתרון מלא.
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-3 shrink-0">
-              <div className="rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-center">
-                <div className="text-2xl font-black text-amber-300">{dataset.exercises.length}</div>
-                <div className="text-[11px] text-slate-300">תרגילים במאגר</div>
+              <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 px-4 py-3 text-center">
+                <div className="text-2xl font-extrabold text-blue-700">
+                  {dataset.exercises.length}
+                </div>
+                <div className="text-xs text-slate-600">תרגילים במאגר</div>
               </div>
-              <div className="rounded-xl bg-white/5 border border-white/10 px-4 py-3 text-center">
-                <div className="text-2xl font-black text-emerald-300">
+              <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 px-4 py-3 text-center">
+                <div className="text-2xl font-extrabold text-emerald-700">
                   {dataset.exercises.filter((e) => e.exercise_type === 'c_code').length}
                 </div>
-                <div className="text-[11px] text-slate-300">מבדקי C99 אוטומטיים</div>
+                <div className="text-xs text-slate-600">שאלות C עם בדיקה חיה</div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Configuration Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          {/* 1. Course Selector */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1A33] p-5 space-y-3 shadow-sm">
-            <h2 className="font-extrabold text-sm text-slate-900 dark:text-white">
-              1. בחר קורס / פורמט מבחן
-            </h2>
+          {/* 1. Course */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 shadow-sm">
+            <h2 className="font-bold text-sm text-slate-900">1. בחר קורס</h2>
             <div className="space-y-2">
               <button
                 type="button"
                 onClick={() => setCourseFilter('mixed')}
-                className={`w-full text-right p-3 rounded-xl border transition-all cursor-pointer ${
+                className={`w-full text-right p-3 rounded-xl border transition-colors cursor-pointer ${
                   courseFilter === 'mixed'
-                    ? 'border-amber-400 bg-amber-500/15 text-slate-950 dark:text-white'
-                    : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#091326] text-slate-700 dark:text-slate-300 hover:border-amber-400/50'
+                    ? 'border-blue-600 bg-blue-50/70 text-slate-900'
+                    : 'border-slate-200 bg-[#F8FAFC] text-slate-700 hover:border-blue-300'
                 }`}
               >
-                <div className="font-extrabold text-sm">
-                  ⚡ מעורב — כל 4 קורסי ליבת סמסטר א׳
-                </div>
-                <div className="text-[11px] opacity-80">
-                  אלגברה 1מ1 + חדו״א 1ת׳ + מדמ״ח C + פיזיקה 1מ׳
+                <div className="font-bold text-sm">מעורב — כל 4 קורסי הליבה</div>
+                <div className="text-xs text-slate-500 mt-0.5">
+                  אלגברה 1מ1, חדו״א 1ת׳, מדמ״ח C ופיזיקה 1מ׳
                 </div>
               </button>
 
@@ -568,20 +546,15 @@ export function ExamSimulatorClient() {
                     key={c.id}
                     type="button"
                     onClick={() => setCourseFilter(c.id)}
-                    className={`w-full text-right p-2.5 rounded-xl border transition-all flex items-center justify-between gap-2 cursor-pointer ${
+                    className={`w-full text-right p-2.5 rounded-xl border transition-colors flex items-center justify-between gap-2 cursor-pointer ${
                       selected
-                        ? 'border-amber-400 bg-amber-500/15 text-slate-950 dark:text-white'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#091326] text-slate-700 dark:text-slate-300 hover:border-slate-400'
+                        ? 'border-blue-600 bg-blue-50/70 text-slate-900'
+                        : 'border-slate-200 bg-[#F8FAFC] text-slate-700 hover:border-slate-300'
                     }`}
                   >
-                    <div>
-                      <div className="font-bold text-xs sm:text-sm">{c.title_he}</div>
-                      <div className="font-mono text-[10px] opacity-75" dir="ltr">
-                        {c.course_code}
-                      </div>
-                    </div>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${vis.badgeClass}`}>
-                      {vis.shortHe}
+                    <span className="font-semibold text-xs sm:text-sm">{vis.shortHe}</span>
+                    <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${vis.badgeClass}`}>
+                      {c.course_code === '00000001' ? 'גשר' : c.course_code}
                     </span>
                   </button>
                 );
@@ -590,10 +563,8 @@ export function ExamSimulatorClient() {
           </div>
 
           {/* 2. Size & Timer */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1A33] p-5 space-y-3 shadow-sm">
-            <h2 className="font-extrabold text-sm text-slate-900 dark:text-white">
-              2. אורך מבחן ותזמון
-            </h2>
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 shadow-sm">
+            <h2 className="font-bold text-sm text-slate-900">2. אורך מבחן וזמן</h2>
             <div className="space-y-2">
               {EXAM_PRESETS.map((p) => {
                 const selected = sizePreset === p.id;
@@ -602,67 +573,63 @@ export function ExamSimulatorClient() {
                     key={p.id}
                     type="button"
                     onClick={() => setSizePreset(p.id)}
-                    className={`w-full text-right p-3 rounded-xl border transition-all cursor-pointer ${
+                    className={`w-full text-right p-3 rounded-xl border transition-colors cursor-pointer ${
                       selected
-                        ? 'border-sky-400 bg-sky-500/15 text-slate-950 dark:text-white'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#091326] text-slate-700 dark:text-slate-300 hover:border-sky-400/50'
+                        ? 'border-blue-600 bg-blue-50/70 text-slate-900'
+                        : 'border-slate-200 bg-[#F8FAFC] text-slate-700 hover:border-blue-300'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-sm">{p.labelHe}</span>
-                      <span className="font-mono text-xs font-bold text-sky-600 dark:text-cyan-300">
+                      <span className="font-bold text-sm">{p.labelHe}</span>
+                      <span className="text-xs font-semibold text-blue-700">
                         {p.questionCount} שאלות · {p.minutes} דק׳
                       </span>
                     </div>
-                    <p className="text-[11px] opacity-80 mt-0.5">{p.descHe}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">{p.descHe}</p>
                   </button>
                 );
               })}
             </div>
 
-            <label className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#091326] cursor-pointer">
+            <label className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-[#F8FAFC] cursor-pointer">
               <div>
-                <div className="font-bold text-xs text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-amber-500" />
-                  <span>הפעל טיימר מבחן (אופציונלי)</span>
+                <div className="font-semibold text-xs text-slate-900 flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-blue-700" />
+                  <span>הפעל טיימר ספירה לאחור</span>
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                  ספירה לאחור עם אפשרות השהייה בכל שלב
-                </div>
+                <div className="text-[11px] text-slate-500">ניתן להשהות בכל רגע</div>
               </div>
               <input
                 type="checkbox"
                 checked={timerEnabled}
                 onChange={(e) => setTimerEnabled(e.target.checked)}
-                className="w-4 h-4 accent-amber-500"
+                className="w-4 h-4 accent-blue-700"
               />
             </label>
           </div>
 
-          {/* 3. Difficulty & Launch */}
-          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1A33] p-5 flex flex-col justify-between gap-4 shadow-sm">
+          {/* 3. Level & Launch */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 flex flex-col justify-between gap-4 shadow-sm">
             <div className="space-y-3">
-              <h2 className="font-extrabold text-sm text-slate-900 dark:text-white">
-                3. רמת קושי ומיקוד פערים
-              </h2>
+              <h2 className="font-bold text-sm text-slate-900">3. רמת קושי</h2>
 
               <div className="space-y-2">
                 {(
                   [
                     {
                       id: 'tier2_3',
-                      title: 'רמת מבחן טכניוני (Tier 2 + Tier 3)',
-                      sub: 'מומלץ — משלב תרגול מרכזי ושאלות מבחן מלאות',
+                      title: 'רמת מבחן מומלצת (רמה 2 + רמה 3)',
+                      sub: 'שילוב תרגילים מרכזיים ושאלות מבחן',
                     },
                     {
                       id: 'tier3_only',
-                      title: 'שאלות קצה ומבחן בלבד (Tier 3)',
-                      sub: 'רמת מועד א׳ מאתגרת בלבד',
+                      title: 'שאלות אתגר ומבחן בלבד (רמה 3)',
+                      sub: 'רמת מועד א׳ מאתגרת',
                     },
                     {
                       id: 'all_tiers',
-                      title: 'כל הרמות (Tier 1 + 2 + 3)',
-                      sub: 'כולל שאלות חימום ורב-ברירה מהירות',
+                      title: 'כל הרמות (מהקל אל הכבד)',
+                      sub: 'כולל שאלות חימום ובדיקת הבנה',
                     },
                   ] as Array<{ id: TierFilterPreset; title: string; sub: string }>
                 ).map((opt) => (
@@ -670,40 +637,40 @@ export function ExamSimulatorClient() {
                     key={opt.id}
                     type="button"
                     onClick={() => setTierFilter(opt.id)}
-                    className={`w-full text-right p-2.5 rounded-xl border transition-all cursor-pointer ${
+                    className={`w-full text-right p-2.5 rounded-xl border transition-colors cursor-pointer ${
                       tierFilter === opt.id
-                        ? 'border-violet-400 bg-violet-500/15 text-slate-950 dark:text-white'
-                        : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#091326] text-slate-700 dark:text-slate-300'
+                        ? 'border-blue-600 bg-blue-50/70 text-slate-900'
+                        : 'border-slate-200 bg-[#F8FAFC] text-slate-700 hover:border-slate-300'
                     }`}
                   >
-                    <div className="font-bold text-xs">{opt.title}</div>
-                    <div className="text-[11px] opacity-75">{opt.sub}</div>
+                    <div className="font-semibold text-xs">{opt.title}</div>
+                    <div className="text-[11px] text-slate-500">{opt.sub}</div>
                   </button>
                 ))}
               </div>
 
-              <label className="flex items-center justify-between gap-3 p-3 rounded-xl border border-rose-500/30 bg-rose-500/8 cursor-pointer">
+              <label className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-[#F8FAFC] cursor-pointer">
                 <div>
-                  <div className="font-bold text-xs text-rose-900 dark:text-rose-200">
-                    תעדף שאלות השלמת פערים (Gap Fillers)
+                  <div className="font-semibold text-xs text-slate-900">
+                    שלב נושאים חשובים שמופיעים תדיר במבחנים
                   </div>
-                  <div className="text-[11px] text-rose-700/80 dark:text-rose-300/80">
-                    SVD, טיילור/לופיטל, מבנים ב-C ותהודה/Q
+                  <div className="text-[11px] text-slate-500">
+                    טיילור, לופיטל, פירוקים, מבנים ב-C ותנודות
                   </div>
                 </div>
                 <input
                   type="checkbox"
                   checked={prioritizeGaps}
                   onChange={(e) => setPrioritizeGaps(e.target.checked)}
-                  className="w-4 h-4 accent-rose-500"
+                  className="w-4 h-4 accent-blue-700"
                 />
               </label>
             </div>
 
-            <div className="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
-              <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-300">
-                <span>שאלות זמינות לפי הסינון:</span>
-                <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="space-y-2.5 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-between text-xs text-slate-600">
+                <span>שאלות זמינות לפי הבחירה:</span>
+                <span className="font-bold text-blue-700">
                   {eligiblePool.length} מתוך {dataset.exercises.length}
                 </span>
               </div>
@@ -712,12 +679,11 @@ export function ExamSimulatorClient() {
                 type="button"
                 disabled={!canStart}
                 onClick={startExam}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-black bg-gradient-to-l from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 shadow-lg shadow-amber-500/20 transition-all disabled:opacity-50 cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition-colors disabled:opacity-50 cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" />
                 <span>
-                  התחל מבחן עכשיו ({Math.min(selectedPreset.questionCount, eligiblePool.length)}{' '}
-                  שאלות)
+                  התחל מבחן ({Math.min(selectedPreset.questionCount, eligiblePool.length)} שאלות)
                 </span>
               </button>
             </div>
@@ -730,23 +696,20 @@ export function ExamSimulatorClient() {
   // ==================== GRADING PHASE ====================
   if (phase === 'grading') {
     return (
-      <div className="max-w-xl mx-auto my-12 rounded-2xl border border-amber-500/35 bg-white dark:bg-[#0D1A33] p-8 text-center space-y-5 shadow-xl">
-        <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-500 flex items-center justify-center mx-auto">
-          <Loader2 className="w-8 h-8 animate-spin" />
+      <div className="max-w-xl mx-auto my-12 rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-5 shadow-sm">
+        <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200 text-blue-700 flex items-center justify-center mx-auto">
+          <Loader2 className="w-7 h-7 animate-spin" />
         </div>
         <div className="space-y-1.5">
-          <h2 className="text-xl font-black text-slate-900 dark:text-white">
-            בודק את המבחן הטכניוני שלך ומסנכרן לענן...
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            מריץ קומפילציית GCC C99 על שאלות תכנות, בודק הוכחות מול המחוון האקדמי ומעדכן את
-            תור ה-SRS.
+          <h2 className="text-xl font-bold text-slate-900">בודק את המבחן שלך...</h2>
+          <p className="text-xs text-slate-500">
+            מריץ בדיקות על שאלות התכנות ומנתח את הפתרונות המתמטיים והפיזיקליים.
           </p>
         </div>
         <div className="space-y-2">
-          <div className="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-l from-amber-400 to-emerald-400 transition-all duration-300"
+              className="h-full bg-blue-700 transition-all duration-300"
               style={{
                 width: `${Math.round(
                   (gradingProgress.current / Math.max(1, gradingProgress.total)) * 100
@@ -754,7 +717,7 @@ export function ExamSimulatorClient() {
               }}
             />
           </div>
-          <div className="text-xs font-mono text-slate-600 dark:text-slate-300">
+          <div className="text-xs font-medium text-slate-600">
             שאלה {gradingProgress.current} מתוך {gradingProgress.total}
           </div>
         </div>
@@ -769,9 +732,8 @@ export function ExamSimulatorClient() {
         ? Math.round(reportItems.reduce((s, r) => s + r.score, 0) / reportItems.length)
         : 0;
     const passedCount = reportItems.filter((r) => r.isPassed).length;
-    const badge = getTechnionGradeBadge(avgScore);
+    const badge = getGradeBadge(avgScore);
 
-    // Per-course summary
     const courseScores = new Map<string, { sum: number; count: number }>();
     for (const item of reportItems) {
       const prev = courseScores.get(item.courseId) ?? { sum: 0, count: 0 };
@@ -782,44 +744,38 @@ export function ExamSimulatorClient() {
     }
 
     return (
-      <div className="space-y-6">
-        {/* Overall Grade Banner */}
-        <section className="rounded-2xl border border-amber-500/40 bg-gradient-to-l from-[#11264f] via-[#0D1A33] to-[#081224] text-white p-6 sm:p-7 shadow-xl">
+      <div className="max-w-5xl mx-auto space-y-6">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold border ${badge.cls}`}>
+                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${badge.cls}`}>
                   <Award className="w-4 h-4" />
                   <span>{badge.titleHe}</span>
                 </span>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>נשמר ב-ee_submissions ועדכן SM-2 SRS ✓</span>
+                  <span>התוצאות נשמרו</span>
                 </span>
               </div>
 
-              <h1 className="text-2xl sm:text-3xl font-black">
-                דוח ציונים טכניוני — {selectedPreset.labelHe}
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                סיכום מבחן — {selectedPreset.labelHe}
               </h1>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-300">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600">
                 <span>
-                  עברו בהצלחה:{' '}
-                  <strong className="text-white">
-                    {passedCount} / {reportItems.length}
-                  </strong>{' '}
-                  שאלות
+                  עברו בהצלחה: <strong className="text-slate-900">{passedCount} מתוך {reportItems.length}</strong> שאלות
                 </span>
                 <span>·</span>
                 <span>
                   זמן פתרון:{' '}
-                  <strong className="font-mono text-cyan-300" dir="ltr">
+                  <strong className="font-mono text-blue-700" dir="ltr">
                     {formatTimer(elapsedSeconds)}
                   </strong>
                 </span>
               </div>
 
-              {/* Per-Course Score Pills */}
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 {Array.from(courseScores.entries()).map(([cid, stats]) => {
                   const vis = getCourseVisual(cid);
@@ -827,7 +783,7 @@ export function ExamSimulatorClient() {
                   return (
                     <span
                       key={cid}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold ${vis.badgeClass}`}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${vis.badgeClass}`}
                     >
                       <span>{vis.shortHe}:</span>
                       <span className="font-mono">{cAvg}%</span>
@@ -838,72 +794,63 @@ export function ExamSimulatorClient() {
             </div>
 
             <div className="flex items-center gap-5 shrink-0">
-              <div className="w-28 h-28 rounded-2xl bg-white/5 border-2 border-amber-400/50 flex flex-col items-center justify-center">
-                <span className="text-4xl font-black text-amber-300 font-mono">{avgScore}</span>
-                <span className="text-[11px] text-slate-300">ציון סופי / 100</span>
+              <div className="w-28 h-28 rounded-2xl bg-[#F8FAFC] border-2 border-blue-200 flex flex-col items-center justify-center">
+                <span className="text-4xl font-extrabold text-blue-700 font-mono">{avgScore}</span>
+                <span className="text-xs text-slate-500">ציון סופי</span>
               </div>
 
               <div className="flex flex-col gap-2">
                 <button
                   type="button"
                   onClick={() => setPhase('setup')}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white transition-colors cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
                   <span>מבחן חדש</span>
                 </button>
                 <Link
                   href="/"
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-white border border-white/15"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200/70 text-slate-800"
                 >
-                  <span>חזרה ללוח הבקרה</span>
+                  <span>חזרה לעמוד הבית</span>
                 </Link>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Per-Question Detailed Review vs Official Reference Solution */}
         <div className="space-y-4">
-          <h2 className="text-lg font-extrabold text-slate-900 dark:text-white">
-            ניתוח שאלה-אחר-שאלה מול הפתרון הטכניוני הרשמי
-          </h2>
+          <h2 className="text-lg font-bold text-slate-900">ניתוח שאלה-אחר-שאלה מול הפתרון המלא</h2>
 
           {reportItems.map((item, idx) => {
             const vis = getCourseVisual(item.courseId);
             return (
               <article
                 key={item.exercise.id}
-                className={`rounded-2xl border p-5 bg-white dark:bg-[#0D1A33] space-y-4 shadow-sm ${
-                  item.isPassed
-                    ? 'border-emerald-500/35'
-                    : 'border-rose-500/35'
-                }`}
+                className="rounded-2xl border border-slate-200 p-5 sm:p-6 bg-white space-y-4 shadow-sm"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
-                        שאלה #{idx + 1}
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                        שאלה {idx + 1}
                       </span>
-                      <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${vis.badgeClass}`}>
-                        {vis.shortHe} · {item.exercise.module_id}
+                      <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${vis.badgeClass}`}>
+                        {vis.shortHe}
                       </span>
-                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                        Tier {item.exercise.tier} · {getExerciseTypeLabelHe(item.exercise.exercise_type)}
+                      <span className="text-xs text-slate-500">
+                        רמה {item.exercise.tier} · {getExerciseTypeLabelHe(item.exercise.exercise_type)}
                       </span>
                     </div>
-                    <h3 className="font-extrabold text-base text-slate-900 dark:text-white">
-                      {item.exercise.title}
-                    </h3>
+                    <h3 className="font-bold text-base text-slate-900">{item.exercise.title}</h3>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-black font-mono ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-bold font-mono border ${
                         item.isPassed
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
-                          : 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/40'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : 'bg-rose-50 text-rose-800 border-rose-200'
                       }`}
                     >
                       {item.isPassed ? (
@@ -921,32 +868,30 @@ export function ExamSimulatorClient() {
                             ?.id ??
                           'BRG-01-U1'
                       )}`}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/15 text-sky-700 dark:text-cyan-300 border border-sky-500/35 hover:bg-sky-500/25"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100"
                     >
-                      <BookOpenCheck className="w-3.5 h-3.5" />
-                      <span>חיזוק היחידה ({item.exercise.atomic_unit_id ?? item.exercise.module_id})</span>
+                      <BookOpen className="w-3.5 h-3.5" />
+                      <span>חזור לשיעור</span>
                     </Link>
                   </div>
                 </div>
 
-                {/* Question Prompt */}
-                <div className="rounded-xl bg-slate-50 dark:bg-[#091326] border border-slate-200 dark:border-slate-800 p-3.5 text-sm">
+                <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-4 text-sm">
                   <MathMarkdown content={item.exercise.prompt_md} />
                 </div>
 
-                {/* Feedback & Rubric */}
-                <div className="rounded-xl border border-amber-500/30 bg-amber-500/8 p-3.5 space-y-2 text-xs">
-                  <div className="font-bold text-amber-800 dark:text-amber-300">משוב בודק:</div>
+                <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 space-y-2 text-xs">
+                  <div className="font-bold text-amber-900">משוב:</div>
                   <MathMarkdown content={item.feedbackMd} />
                   {item.rubricBreakdown && item.rubricBreakdown.length > 0 && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                       {item.rubricBreakdown.map((rb, rIdx) => (
                         <div
                           key={rIdx}
-                          className="rounded-lg bg-white/80 dark:bg-[#071122] border border-slate-200 dark:border-slate-800 p-2 flex items-center justify-between gap-2"
+                          className="rounded-lg bg-white border border-slate-200 p-2.5 flex items-center justify-between gap-2"
                         >
-                          <span className="text-slate-700 dark:text-slate-200">{rb.criterion}</span>
-                          <span className="font-mono font-bold text-amber-600 dark:text-amber-300 shrink-0">
+                          <span className="text-slate-700">{rb.criterion}</span>
+                          <span className="font-mono font-bold text-blue-800 shrink-0">
                             {rb.earned}/{rb.weight}
                           </span>
                         </div>
@@ -955,16 +900,13 @@ export function ExamSimulatorClient() {
                   )}
                 </div>
 
-                {/* Side-by-side: Student Answer vs Official Solution */}
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#071122] p-4 space-y-2">
-                    <div className="text-xs font-extrabold text-slate-700 dark:text-cyan-300">
-                      הפתרון שהגשת:
-                    </div>
+                  <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] p-4 space-y-2">
+                    <div className="text-xs font-bold text-slate-800">הפתרון שהגשת:</div>
                     {item.exercise.exercise_type === 'c_code' ? (
                       <pre
                         dir="ltr"
-                        className="text-left font-mono text-xs text-emerald-100 bg-[#050B16] p-3 rounded-lg overflow-x-auto whitespace-pre-wrap"
+                        className="text-left font-mono text-xs text-slate-100 bg-slate-900 p-3 rounded-lg overflow-x-auto whitespace-pre-wrap"
                       >
                         {item.studentAnswer || '(ריק)'}
                       </pre>
@@ -973,15 +915,13 @@ export function ExamSimulatorClient() {
                     )}
                   </div>
 
-                  <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4 space-y-2">
-                    <div className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
-                      הפתרון הטכניוני הרשמי:
-                    </div>
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-2">
+                    <div className="text-xs font-bold text-emerald-900">הפתרון המלא:</div>
                     <MathMarkdown content={item.exercise.official_solution_md} />
                     {item.exercise.reference_solution && (
                       <pre
                         dir="ltr"
-                        className="text-left font-mono text-xs text-emerald-100 bg-[#050B16] p-3 rounded-lg overflow-x-auto whitespace-pre-wrap mt-2"
+                        className="text-left font-mono text-xs text-slate-100 bg-slate-900 p-3 rounded-lg overflow-x-auto whitespace-pre-wrap mt-2"
                       >
                         {item.exercise.reference_solution}
                       </pre>
@@ -1006,16 +946,16 @@ export function ExamSimulatorClient() {
   const isLowTime = timerEnabled && secondsLeft <= 300;
 
   return (
-    <div className="space-y-5">
-      {/* Exam Top Control Bar */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1A33] p-4 shadow-sm space-y-3">
+    <div className="max-w-4xl mx-auto space-y-5">
+      {/* Control Bar */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/35 text-xs font-extrabold">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200 text-xs font-bold">
               <GraduationCap className="w-4 h-4" />
               <span>{selectedPreset.labelHe}</span>
             </span>
-            <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
+            <span className="text-xs font-semibold text-slate-600">
               שאלה {currentIdx + 1} מתוך {questions.length} · נענו {answeredCount}/{questions.length}
             </span>
           </div>
@@ -1023,20 +963,20 @@ export function ExamSimulatorClient() {
           <div className="flex flex-wrap items-center gap-2">
             {timerEnabled && (
               <div
-                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border font-mono text-sm font-black ${
+                className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border font-mono text-sm font-bold ${
                   isLowTime
-                    ? 'border-rose-500/50 bg-rose-500/15 text-rose-500 animate-pulse'
-                    : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#091326] text-slate-900 dark:text-cyan-300'
+                    ? 'border-rose-300 bg-rose-50 text-rose-700'
+                    : 'border-slate-200 bg-[#F8FAFC] text-slate-800'
                 }`}
                 dir="ltr"
               >
-                <Clock className="w-4 h-4" />
+                <Clock className="w-4 h-4 text-blue-700" />
                 <span>{formatTimer(secondsLeft)}</span>
                 <button
                   type="button"
                   onClick={() => setIsPaused((p) => !p)}
                   title={isPaused ? 'המשך טיימר' : 'השהה טיימר'}
-                  className="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer"
+                  className="p-1 rounded hover:bg-slate-200 cursor-pointer"
                 >
                   {isPaused ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
                 </button>
@@ -1049,7 +989,7 @@ export function ExamSimulatorClient() {
                 if (answeredCount < questions.length) setConfirmEarlySubmit(true);
                 else void submitFullExam();
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-l from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-xs transition-colors cursor-pointer"
             >
               <Send className="w-4 h-4" />
               <span>הגש מבחן לבדיקה</span>
@@ -1057,8 +997,8 @@ export function ExamSimulatorClient() {
           </div>
         </div>
 
-        {/* Question Strip Navigator */}
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200/80 dark:border-slate-800">
+        {/* Question Pills */}
+        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
           {questions.map((q, idx) => {
             const active = idx === currentIdx;
             const answered = isQuestionAnswered(q);
@@ -1068,19 +1008,19 @@ export function ExamSimulatorClient() {
                 key={q.id}
                 type="button"
                 onClick={() => setCurrentIdx(idx)}
-                className={`relative px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer border ${
+                className={`relative px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer border ${
                   active
-                    ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-sm'
+                    ? 'bg-blue-700 text-white border-blue-700'
                     : answered
-                      ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
-                      : 'bg-slate-100 dark:bg-[#091326] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-[#F8FAFC] text-slate-600 border-slate-200 hover:border-blue-300'
                 }`}
               >
-                <span>ש׳ {idx + 1}</span>
+                <span>שאלה {idx + 1}</span>
                 {flagged && (
                   <span
                     title="מסומן לחזרה"
-                    className="absolute -top-1 -left-1 w-2.5 h-2.5 rounded-full bg-rose-500 border border-white dark:border-[#0D1A33]"
+                    className="absolute -top-1 -left-1 w-2.5 h-2.5 rounded-full bg-rose-600 border border-white"
                   />
                 )}
               </button>
@@ -1088,54 +1028,47 @@ export function ExamSimulatorClient() {
           })}
         </div>
 
-        {/* Unanswered Confirmation Banner */}
         {confirmEarlySubmit && (
-          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-bold">
-              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 text-amber-900 font-semibold">
+              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
               <span>
-                נותרו {questions.length - answeredCount} שאלות ללא תשובה. האם להגיש את המבחן כעת
-                ולקבל ציון סופי?
+                נותרו {questions.length - answeredCount} שאלות ללא תשובה. להגיש בכל זאת?
               </span>
             </div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmEarlySubmit(false)}
-                className="px-3 py-1.5 rounded-lg font-bold bg-white dark:bg-[#091326] border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg font-semibold bg-white border border-slate-300 text-slate-700 cursor-pointer"
               >
                 חזור לפתור
               </button>
               <button
                 type="button"
                 onClick={() => void submitFullExam()}
-                className="px-3.5 py-1.5 rounded-lg font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg font-bold bg-blue-700 hover:bg-blue-800 text-white cursor-pointer"
               >
-                כן, הגש ובדוק עכשיו
+                כן, הגש ובדוק
               </button>
             </div>
           </div>
         )}
       </div>
 
-      {/* Active Question Workspace */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1A33] p-5 sm:p-6 space-y-5 shadow-sm">
+      {/* Active Question Card */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 space-y-5 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${currentVis.badgeClass}`}>
-                {currentVis.shortHe} · {currentQuestion.module_id} ({currentModTitle})
+              <span className={`text-xs font-semibold px-2.5 py-0.5 rounded-full ${currentVis.badgeClass}`}>
+                {currentVis.shortHe} · {currentModTitle}
               </span>
-              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
-                Tier {currentQuestion.tier} · {getExerciseTypeLabelHe(currentQuestion.exercise_type)}
+              <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                רמה {currentQuestion.tier} · {getExerciseTypeLabelHe(currentQuestion.exercise_type)}
               </span>
-              {currentQuestion.is_gap_filler && (
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/35">
-                  השלמת פער סילבוס
-                </span>
-              )}
             </div>
-            <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900">
               {currentQuestion.title}
             </h2>
           </div>
@@ -1148,10 +1081,10 @@ export function ExamSimulatorClient() {
                 [currentQuestion.id]: !prev[currentQuestion.id],
               }))
             }
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
               isFlagged
-                ? 'border-rose-500/50 bg-rose-500/15 text-rose-700 dark:text-rose-300'
-                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-rose-400'
+                ? 'border-rose-200 bg-rose-50 text-rose-800'
+                : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-rose-300'
             }`}
           >
             <Flag className="w-3.5 h-3.5" />
@@ -1159,12 +1092,10 @@ export function ExamSimulatorClient() {
           </button>
         </div>
 
-        {/* Prompt */}
-        <div className="rounded-xl bg-slate-50 dark:bg-[#091326] border border-slate-200 dark:border-slate-800 p-4">
+        <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-4 sm:p-5">
           <MathMarkdown content={currentQuestion.prompt_md} />
         </div>
 
-        {/* Answer Area by Exercise Type */}
         {currentQuestion.exercise_type === 'c_code' ? (
           <C99IdePanel
             key={currentQuestion.id}
@@ -1185,17 +1116,15 @@ export function ExamSimulatorClient() {
                   onClick={() =>
                     setAnswers((prev) => ({ ...prev, [currentQuestion.id]: opt.id }))
                   }
-                  className={`w-full text-right p-4 rounded-xl border transition-all flex items-start gap-3 cursor-pointer ${
+                  className={`w-full text-right p-4 rounded-xl border transition-colors flex items-start gap-3 cursor-pointer ${
                     picked
-                      ? 'border-amber-400 bg-amber-500/15 ring-2 ring-amber-400/30'
-                      : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#091326] hover:border-sky-400/50'
+                      ? 'border-blue-600 bg-blue-50/70'
+                      : 'border-slate-200 bg-[#F8FAFC] hover:border-blue-300'
                   }`}
                 >
                   <span
-                    className={`w-7 h-7 rounded-lg font-mono font-black text-xs flex items-center justify-center shrink-0 ${
-                      picked
-                        ? 'bg-amber-400 text-slate-950'
-                        : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                    className={`w-7 h-7 rounded-lg font-mono font-bold text-xs flex items-center justify-center shrink-0 ${
+                      picked ? 'bg-blue-700 text-white' : 'bg-slate-200 text-slate-700'
                     }`}
                   >
                     {opt.id}
@@ -1212,16 +1141,16 @@ export function ExamSimulatorClient() {
             <MathLatexToolbar onInsert={handleInsertLatex} />
 
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
-                כתוב הוכחה / פיתוח מלא ב-Markdown ו-LaTeX:
+              <span className="text-xs font-semibold text-slate-700">
+                כתוב כאן את ההוכחה או הפתרון המלא:
               </span>
               <button
                 type="button"
                 onClick={() => setShowPreview((v) => !v)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 cursor-pointer"
               >
                 <Eye className="w-3.5 h-3.5" />
-                <span>{showPreview ? 'הסתר תצוגת KaTeX' : 'הצג תצוגת KaTeX'}</span>
+                <span>{showPreview ? 'הסתר תצוגה' : 'הצג תצוגה מקדימה'}</span>
               </button>
             </div>
 
@@ -1233,17 +1162,17 @@ export function ExamSimulatorClient() {
                   setAnswers((prev) => ({ ...prev, [currentQuestion.id]: e.target.value }))
                 }
                 rows={11}
-                placeholder="רשום כאן את שלבי ההוכחה, המשוואות והתוצאה הסופית... (ניתן להיעזר בכפתור '📐 נוסחאון טכניוני' בסרגל העליון בלי לאבד את הטיוטה!)"
-                className="w-full rounded-xl p-4 text-sm bg-slate-50 dark:bg-[#091326] border border-slate-200 dark:border-slate-700/80 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400/50 leading-6"
+                placeholder="כתוב כאן את שלבי ההוכחה, החישוב והתשובה הסופית... (אפשר לפתוח את דף הנוסחאות בסרגל העליון מבלי לאבד מה שכתבת)"
+                className="w-full rounded-xl p-4 text-sm bg-[#F8FAFC] border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600/30 focus:border-blue-600 leading-7"
               />
 
               {showPreview && (
-                <div className="min-h-[260px] rounded-xl p-4 bg-slate-50/70 dark:bg-[#071122] border border-slate-200 dark:border-slate-800 overflow-x-auto">
+                <div className="min-h-[260px] rounded-xl p-4 bg-[#F8FAFC] border border-slate-200 overflow-x-auto">
                   {currentAns.trim() ? (
                     <MathMarkdown content={currentAns} />
                   ) : (
                     <p className="text-xs text-slate-400">
-                      תצוגה חיה של הפתרון שלך ב-KaTeX תופיע כאן בזמן אמת...
+                      הפתרון שלך יופיע כאן בזמן אמת...
                     </p>
                   )}
                 </div>
@@ -1252,13 +1181,13 @@ export function ExamSimulatorClient() {
           </div>
         )}
 
-        {/* Bottom Prev / Next Question Navigation */}
-        <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800">
+        {/* Bottom Prev / Next */}
+        <div className="flex items-center justify-between pt-4 border-t border-slate-100">
           <button
             type="button"
             disabled={currentIdx === 0}
             onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 disabled:opacity-40 cursor-pointer"
           >
             <ChevronRight className="w-4 h-4" />
             <span>שאלה קודמת</span>
@@ -1268,7 +1197,7 @@ export function ExamSimulatorClient() {
             <button
               type="button"
               onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 hover:bg-blue-800 text-white cursor-pointer"
             >
               <span>שאלה הבאה</span>
               <ChevronLeft className="w-4 h-4" />
@@ -1280,10 +1209,10 @@ export function ExamSimulatorClient() {
                 if (answeredCount < questions.length) setConfirmEarlySubmit(true);
                 else void submitFullExam();
               }}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 hover:bg-emerald-400 text-slate-950 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white cursor-pointer"
             >
               <Send className="w-4 h-4" />
-              <span>סיים והגש מבחן מלא</span>
+              <span>סיים והגש מבחן</span>
             </button>
           )}
         </div>

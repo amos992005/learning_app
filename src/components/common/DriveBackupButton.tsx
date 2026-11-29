@@ -77,7 +77,7 @@ export function DriveBackupButton({ variant = 'card' }: DriveBackupButtonProps) 
       driveFolderUrl: folderUrl,
       driveFileUrl: null,
       noticeHe:
-        'קובץ המחברת ודוח השליטה קומפל בדפדפן והורד אוטומטית למחשבך. לחץ על הכפתור לפתיחת תיקיית Technion_EE_Prep_Hub ב-Google Drive.',
+        'קובץ הסיכומים וההתקדמות הוכן והורד למחשב שלך. אפשר להעלות אותו ישירות לתיקיית Google Drive שלך.',
     };
   };
 
@@ -108,7 +108,7 @@ export function DriveBackupButton({ variant = 'card' }: DriveBackupButtonProps) 
             }
           }
         } catch {
-          // Seamlessly fall back to client-side Markdown compiler
+          // Seamlessly fall back to browser export
         }
       }
 
@@ -134,27 +134,27 @@ export function DriveBackupButton({ variant = 'card' }: DriveBackupButtonProps) 
           type="button"
           disabled={isBackingUp}
           onClick={() => void handleBackup()}
-          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition-colors disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-blue-50 hover:text-blue-800 hover:border-blue-200 transition-colors disabled:opacity-60 cursor-pointer"
         >
           {isBackingUp ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-700" />
           ) : (
-            <CloudUpload className="w-4 h-4" />
+            <CloudUpload className="w-3.5 h-3.5 text-blue-700" />
           )}
-          <span>☁️ גבה מחברות והתקדמות ל-Google Drive</span>
+          <span>גיבוי סיכומים ל-Google Drive</span>
         </button>
 
         {error && (
-          <div className="text-xs text-rose-600 dark:text-rose-300 flex items-center gap-1.5">
+          <div className="text-xs text-rose-700 flex items-center gap-1.5">
             <AlertCircle className="w-3.5 h-3.5 shrink-0" />
             <span>{error}</span>
           </div>
         )}
 
         {result?.ok && (
-          <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-900 dark:text-emerald-200 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-semibold">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>{result.noticeHe}</span>
             </span>
             {result.driveFolderUrl && (
@@ -162,9 +162,9 @@ export function DriveBackupButton({ variant = 'card' }: DriveBackupButtonProps) 
                 href={result.driveFileUrl || result.driveFolderUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-bold text-emerald-700 dark:text-emerald-300 underline"
+                className="inline-flex items-center gap-1 font-semibold text-blue-700 hover:underline"
               >
-                <span>פתח Technion_EE_Prep_Hub</span>
+                <span>פתח תיקיית Drive</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             )}
@@ -175,21 +175,18 @@ export function DriveBackupButton({ variant = 'card' }: DriveBackupButtonProps) 
   }
 
   return (
-    <div className="rounded-2xl border border-sky-500/30 bg-gradient-to-l from-sky-500/10 via-white to-white dark:from-sky-500/12 dark:via-[#0D1A33] dark:to-[#0D1A33] p-5 space-y-3 shadow-sm">
+    <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-sky-500/15 text-sky-500 border border-sky-500/30">
+          <div className="p-2.5 rounded-xl bg-blue-50 text-blue-700 border border-blue-200">
             <CloudUpload className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">
-              גיבוי וייצוא מחברות + דוח שליטה ל-Google Drive
+            <h3 className="font-bold text-sm sm:text-base text-slate-900">
+              גיבוי וייצוא הסיכומים וההתקדמות ל-Google Drive
             </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              מקמפל את כל המחברות האישיות (<span className="font-mono">notes_md</span>), מטריצת 42 המודולים ויומן ההגשות לקובץ{' '}
-              <span className="font-mono text-sky-700 dark:text-cyan-300">
-                Technion_EE_My_Notebook_and_Progress.md
-              </span>
+            <p className="text-xs text-slate-600 mt-0.5">
+              אוסף את כל הסיכומים האישיים וההתקדמות שלך לקובץ מסודר אחד שניתן לשמור ב-Google Drive.
             </p>
           </div>
         </div>
@@ -198,33 +195,34 @@ export function DriveBackupButton({ variant = 'card' }: DriveBackupButtonProps) 
           type="button"
           disabled={isBackingUp}
           onClick={() => void handleBackup()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-l from-sky-500 to-cyan-500 hover:from-sky-400 hover:to-cyan-400 text-slate-950 shadow-md shadow-sky-500/20 transition-all disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition-colors disabled:opacity-60 cursor-pointer"
         >
           {isBackingUp ? (
             <Loader2 className="w-4 h-4 animate-spin" />
           ) : (
             <CloudUpload className="w-4 h-4" />
           )}
-          <span>☁️ גבה מחברות והתקדמות ל-Google Drive</span>
+          <span>גבה סיכומים ל-Google Drive</span>
         </button>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-200 flex items-center gap-2">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800 flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {result?.ok && result.stats && (
-        <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-3.5 space-y-2 text-xs">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 space-y-2 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 font-bold text-emerald-900 dark:text-emerald-200">
-              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+            <div className="flex items-center gap-2 font-semibold text-emerald-900">
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
               <span>{result.noticeHe}</span>
             </div>
-            <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-300" dir="ltr">
-              {result.stats.completedUnits}/{result.stats.totalUnits} units · {result.stats.notesCount} notes · {result.stats.submissionsCount} subs
+            <span className="text-emerald-800 font-medium">
+              {result.stats.completedUnits} מתוך {result.stats.totalUnits} שיעורים ·{' '}
+              {result.stats.notesCount} סיכומים
             </span>
           </div>
 
@@ -233,10 +231,10 @@ export function DriveBackupButton({ variant = 'card' }: DriveBackupButtonProps) 
               <button
                 type="button"
                 onClick={() => triggerDownload(result.filename!, result.markdown!)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold bg-white dark:bg-[#091326] border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-500/10 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-white border border-emerald-200 text-emerald-900 hover:bg-emerald-100/60 cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>הורד שוב ({result.filename})</span>
+                <span>הורד קובץ שוב</span>
               </button>
             )}
 
@@ -245,9 +243,9 @@ export function DriveBackupButton({ variant = 'card' }: DriveBackupButtonProps) 
                 href={result.driveFileUrl || result.driveFolderUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-blue-700 hover:bg-blue-800 text-white transition-colors"
               >
-                <span>פתח תיקיית Technion_EE_Prep_Hub ב-Drive</span>
+                <span>פתח את תיקיית Google Drive</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             )}

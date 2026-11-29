@@ -4,21 +4,98 @@
 -- ============================================================================
 
 -- Seed: ee_atomic_units (PHYS-01..11)
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-01-U1', 'PHYS-01', 1, 'וקטורים, קואורדינטות וטרנספורמציית רכיבים בסיבוב', '### וקטור פיזיקלי מעבר לחץ
-בפיזיקה 1מ'' וקטור מוגדר כגודל שמתחלף לפי כללי טרנספורמציית סיבוב של מערכת צירים ($v''_x = v_x\cos\theta + v_y\sin\theta$, $v''_y = -v_x\sin\theta + v_y\cos\theta$).
-- גודל הוקטור $|\vec{v}|$ והמכפלה הסקלרית $\vec{A}\cdot\vec{B}$ הם **אינווריאנטים** (שמורים תחת סיבוב מערכת הצירים).', '**דוגמה פתורה:** הראה כי גודל וקטור נשמר תחת סיבוב מערכת הצירים בזווית $\theta$.
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-01-U1', 'PHYS-01', 1, 'וקטורים, קואורדינטות וטרנספורמציית רכיבים בסיבוב', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+בתיכון למדת ש"וקטור הוא גודל וכיוון" — וזה לגמרי נכון לאינטואיציה! בשיעור הראשון בפיזיקה 1מ'', פרופ'' דדו מעלה את הרמה בצעד אחד: אם שתי מעבדות מודדות את אותה תנועה, אבל מערכת הצירים של מעבדה אחת **מסובבת בזווית $\theta$** ביחס לשנייה, הרכיבים $(v_x, v_y)$ משתנים — אבל הגודל $|\vec{v}|$ וחוקי הפיזיקה **נשארים זהים**!
 
-$$(v''_x)^2 + (v''_y)^2 = (v_x\cos\theta + v_y\sin\theta)^2 + (-v_x\sin\theta + v_y\cos\theta)^2 = v_x^2(\cos^2\theta+\sin^2\theta) + v_y^2(\sin^2\theta+\cos^2\theta) = v_x^2 + v_y^2$$', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[1],"note":"הרצאה #01 — מבוא, סקלרים, וקטורים ופירוק"},{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[1,2],"note":"השלמה: ליביו #01-02 וקטורים ופעולות"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-01-U2', 'PHYS-01', 2, 'מכפלה סקלרית, מכפלה וקטורית ומכפלה מעורבת בפיזיקה', '### המכפלה המעורבת ושימושה הפיזיקלי
-$\vec{A}\cdot(\vec{B}\times\vec{C})$ שווה לנפח המקבילון (עם סימן), ומתאפסת אם שניים מהוקטורים מקבילים.
-- **דוגמה קלאסית (דדו #03):** עבודת הכוח המגנטי $\vec{F}_B = q\vec{v}\times\vec{B}$ היא $dW = (q\vec{v}\times\vec{B})\cdot d\vec{r} = q(\vec{v}\times\vec{B})\cdot\vec{v}\,dt = 0$ — לכן הכוח המגנטי אינו משנה את האנרגיה הקינטית!', '**דוגמה פתורה:** הוכח ש-$\frac{d}{dt}(v^2) = 0$ עבור חלקיק טעון הנע אך ורק תחת כוח מגנטי $\vec{F} = q\vec{v}\times\vec{B}$.
+---
 
-$\frac{d}{dt}(\vec{v}\cdot\vec{v}) = 2\vec{v}\cdot\vec{a} = \frac{2q}{m}\vec{v}\cdot(\vec{v}\times\vec{B}) = 0$ (מכפלה מעורבת עם שני וקטורים זהים).', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[2,3],"note":"הרצאות #02-03 — מכפלות והוכחה שכוח מגנטי אינו מבצע עבודה"},{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[38],"note":"מכפלה וקטורית וכלל יד ימין"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
-INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-01-U3', 'PHYS-01', 3, 'דמויי-וקטורים (פסבדו-וקטורים) תחת שיקוף', '### וקטור אמיתי (פולרי) מול פסבדו-וקטור (אקסיאלי)
-תחת שיקוף בראשית ($\vec{r} \mapsto -\vec{r}$), וקטור אמיתי הופך סימן ($\vec{A}'' = -\vec{A}$), אך מכפלה וקטורית של שני וקטורים אמיתיים **אינה הופכת סימן**: $(-\vec{A})\times(-\vec{B}) = +\vec{A}\times\vec{B}$.
-- דוגמאות לפסבדו-וקטורים: מהירות זוויתית $\vec{\omega}$, מומנט כוח $\vec{\tau}$, תנע זוויתי $\vec{L}$ ושדה מגנטי $\vec{B}$.', '**דוגמה פתורה:** מהו אופי הגודל $\vec{v}\cdot\vec{L}$ תחת שיקוף בראשית?
+### 🔤 מילון סימנים ומושגים חדשים (מאפס)
 
-$\vec{v}$ וקטור אמיתי ($-\vec{v}$) ו-$\vec{L} = \vec{r}\times\vec{p}$ פסבדו-וקטור ($+\vec{L}$), לכן $\vec{v}''\cdot\vec{L}'' = -(\vec{v}\cdot\vec{L})$ — זהו **פסבדו-סקלר**.', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[3],"note":"הרצאה #03 — דמויי-וקטורים (פסבדו-וקטורים)"}]'::jsonb, 40, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+| הסימן / מושג | איך קוראים | מה הוא אומר במילים פשוטות | דוגמה |
+| :---: | :--- | :--- | :--- |
+| $v''_x, v''_y$ | "וי-תג" (במערכת המסובבת) | הרכיבים של **אותו וקטור** במערכת צירים שסובבה בזווית $\theta$ | $v''_x = v_x\cos\theta + v_y\sin\theta$ |
+| אינווריאנט | גודל שמור | גודל מספרי שלא משתנה בכלל כשמסובבים את מערכת הצירים | אורך וקטור $|\vec{v}|$ ומכפלה סקלרית $\vec{A}\cdot\vec{B}$ |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+כאשר מסובבים את צירי $x, y$ נגד כיוון השעון בזווית $\theta$ למערכת $(x'', y'')$, רכיבי כל וקטור $\vec{v}$ מתחלפים לפי:
+$$v''_x = v_x\cos\theta + v_y\sin\theta, \qquad v''_y = -v_x\sin\theta + v_y\cos\theta$$
+- **בדיקת שפיות:** נסה להציב $\theta = 0$ ← מקבלים $v''_x = v_x, v''_y = v_y$. נסה להציב $\theta = 90^\circ$ ← ציר $x''$ החדש הוא ציר $y$ הישן, ואכן $v''_x = v_y$ ו-$v''_y = -v_x$!', '**שאלה:** הוכח ישירות מנוסחאות הסיבוב שאורך הוקטור בריבוע ($v_x^2 + v_y^2$) הוא **אינווריאנט** — כלומר $(v''_x)^2 + (v''_y)^2 = v_x^2 + v_y^2$ לכל זווית $\theta$.
+
+**שלב 1 — פתיחת הריבועים של $v''_x$ ו-$v''_y$:**
+$$(v''_x)^2 = v_x^2\cos^2\theta + 2v_x v_y\cos\theta\sin\theta + v_y^2\sin^2\theta$$
+$$(v''_y)^2 = v_x^2\sin^2\theta - 2v_x v_y\sin\theta\cos\theta + v_y^2\cos^2\theta$$
+
+**שלב 2 — חיבור שתי השורות (האיברים המעורבים מתבטלים בדיוק!):**
+$$(v''_x)^2 + (v''_y)^2 = v_x^2(\cos^2\theta + \sin^2\theta) + v_y^2(\sin^2\theta + \cos^2\theta)$$
+
+**שלב 3 — שימוש בזהות פיתגורס $\cos^2\theta + \sin^2\theta = 1$:**
+$$(v''_x)^2 + (v''_y)^2 = v_x^2 + v_y^2$$
+אורך הוקטור באמת לא תלוי בזווית שבה בחרנו להניח את הסרגל! $\blacksquare$', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[1],"note":"הרצאה #01 — מבוא, סקלרים, וקטורים ופירוק"},{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[1,2],"note":"השלמה: ליביו #01-02 וקטורים ופעולות"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-01-U2', 'PHYS-01', 2, 'מכפלה סקלרית, מכפלה וקטורית ומכפלה מעורבת בפיזיקה', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+לאחר שהכרנו ב-`BRG-03-U1` את המכפלה הסקלרית והוקטורית, נחבר אותן עכשיו ל**מכפלה מעורבת** $\vec{A} \cdot (\vec{B} \times \vec{C})$ ונראה הוכחה פיזיקלית אלגנטית שלוקחת שורה אחת: למה שדה מגנטי יכול לסובב מטען חשמלי, אבל **לעולם לא יכול לשנות את המהירות (גודל המהירות) שלו**!
+
+---
+
+### 🔤 מילון סימנים ומושגים חדשים
+
+| הסימן | איך קוראים אותו | מה הוא אומר במילים פשוטות | משמעות גאומטרית / פיזיקלית |
+| :---: | :--- | :--- | :--- |
+| $\vec{A}\cdot(\vec{B}\times\vec{C})$ | "מכפלה מעורבת" | קודם מכפלה וקטורית ואז סקלרית (נותן מספר!) | נפח המקבילון ששלושת הוקטורים פורשים |
+| $\vec{F}_B = q\vec{v}\times\vec{B}$ | כוח לורנץ מגנטי | הכוח שמפעיל שדה מגנטי $\vec{B}$ על מטען $q$ הנע במהירות $\vec{v}$ | תמיד ניצב גם ל-$\vec{v}$ וגם ל-$\vec{B}$! |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+- **תכונת מפתח של מכפלה מעורבת:** אם שניים מתוך שלושת הוקטורים זהים (או מקבילים), המכפלה המעורבת היא **תמיד $0$**! (כי $\vec{v} \times \vec{B}$ ניצב ל-$\vec{v}$, ומכפלה סקלרית של שני וקטורים ניצבים היא אפס.)
+- **התוצאה הפיזיקלית (דדו #03):** עבודת הכוח המגנטי בצעד $d\vec{r} = \vec{v}\,dt$ היא:
+$$dW = \vec{F}_B \cdot d\vec{r} = q(\vec{v} \times \vec{B}) \cdot \vec{v}\,dt = 0$$
+אין עבודה ← האנרגיה הקינטית $\frac{1}{2}mv^2$ קבועה!', '**שאלה:** חלקיק שמסתו $m$ ומטענו $q$ נע בהשפעת כוח מגנטי בלבד $\vec{F} = q\vec{v} \times \vec{B}$. הוכח ישירות שגודל המהירות שלו נשאר קבוע בזמן (כלומר $\frac{d}{dt}(v^2) = 0$).
+
+**שלב 1 — כתיבת $v^2$ כמכפלה סקלרית וגזירה לפי כלל המכפלה (מ-`BRG-03-U2`):**
+נזכור ש-$v^2 = \vec{v} \cdot \vec{v}$ ו-$\dot{\vec{v}} = \vec{a}$:
+$$\frac{d}{dt}(v^2) = \frac{d}{dt}(\vec{v} \cdot \vec{v}) = \dot{\vec{v}} \cdot \vec{v} + \vec{v} \cdot \dot{\vec{v}} = 2\vec{v} \cdot \vec{a}$$
+
+**שלב 2 — הצבת החוק השני של ניוטון $\vec{a} = \frac{\vec{F}}{m} = \frac{q}{m}(\vec{v} \times \vec{B})$:**
+$$\frac{d}{dt}(v^2) = \frac{2q}{m}\,\vec{v} \cdot (\vec{v} \times \vec{B})$$
+
+**שלב 3 — שימוש בתכונת המכפלה המעורבת:**
+הוקטור $(\vec{v} \times \vec{B})$ ניצב ל-$\vec{v}$, ולכן המכפלה הסקלרית שלהם היא $0$:
+$$\frac{d}{dt}(v^2) = 0 \implies v(t) = \text{const} \quad \blacksquare$$', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[2,3],"note":"הרצאות #02-03 — מכפלות והוכחה שכוח מגנטי אינו מבצע עבודה"},{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[38],"note":"מכפלה וקטורית וכלל יד ימין"}]'::jsonb, 45, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-01-U3', 'PHYS-01', 3, 'דמויי-וקטורים (פסבדו-וקטורים) תחת שיקוף', '### 🎯 על מה השיעור הזה ולמה הוא חשוב?
+זהו נושא מיוחד לפיזיקה 1מ'' (הרצאה #03 של דדו) שלא פוגשים בתיכון, והוא מפתיע בפשטותו: מה קורה לוקטור כשמסתכלים עליו דרך **מראה** (או כשמחליפים את הכיוון של כל שלושת הצירים: $\vec{r} \mapsto -\vec{r}$)? מתברר שחלק מה"וקטורים" בפיזיקה מתנהגים אחרת לגמרי — להם קוראים **פסבדו-וקטורים (דמויי-וקטורים)**.
+
+---
+
+### 🔤 מילון מושגים חדשים
+
+| המושג | מה קורה בשיקוף ($\vec{r} \mapsto -\vec{r}$) | דוגמאות בפיזיקה |
+| :---: | :--- | :--- |
+| **וקטור אמיתי** (פולרי) | **הופך סימן:** $\vec{A}'' = -\vec{A}$ | מיקום $\vec{r}$, מהירות $\vec{v}$, תאוצה $\vec{a}$, כוח $\vec{F}$, תנע $\vec{p}$ |
+| **פסבדו-וקטור** (אקסיאלי) | **לא הופך סימן!** $\vec{C}'' = +\vec{C}$ | מכפלה וקטורית של שני אמיתיים: מומנט $\vec{\tau} = \vec{r}\times\vec{F}$, תנע זוויתי $\vec{L} = \vec{r}\times\vec{p}$, מהירות זוויתית $\vec{\omega}$, שדה מגנטי $\vec{B}$ |
+| **פסבדו-סקלר** | מספר ש**הופך סימן** בשיקוף! | מכפלה סקלרית של אמיתי × פסבדו (למשל $\vec{v}\cdot\vec{L}$) |
+
+---
+
+### 📖 הסבר מלא שלב-אחר-שלב
+
+למה מכפלה וקטורית של שני וקטורים אמיתיים **לא** הופכת סימן? פשוט עושים אלגברה של מינוס כפול מינוס:
+$$\vec{C}'' = \vec{A}'' \times \vec{B}'' = (-\vec{A}) \times (-\vec{B}) = (-1)(-1)(\vec{A} \times \vec{B}) = +\vec{A} \times \vec{B} = +\vec{C}$$
+כלל אצבע מהיר למבחן: תחת שיקוף, אמיתי מקבל `(-)` ופסבדו מקבל `(+)`, ואז פשוט כופלים את הסימנים!', '**שאלה:** סווג תחת שיקוף בראשית את הגדלים הבאים: (א) $\vec{v} \cdot \vec{L}$, (ב) $\vec{\omega} \times \vec{r}$ (המהירות המשיקית).
+
+**פתרון (א) — $\vec{v} \cdot \vec{L}$:**
+1. $\vec{v}$ הוא וקטור אמיתי ← תחת שיקוף הופך ל-$-\vec{v}$.
+2. $\vec{L} = \vec{r} \times \vec{p}$ הוא פסבדו-וקטור ← תחת שיקוף נשאר $+\vec{L}$.
+3. מכפלתם הסקלרית: $(-\vec{v}) \cdot (+\vec{L}) = -(\vec{v} \cdot \vec{L})$.
+זהו מספר שהופך סימן בשיקוף ← **פסבדו-סקלר**.
+
+**פתרון (ב) — $\vec{\omega} \times \vec{r}$:**
+1. $\vec{\omega}$ הוא פסבדו-וקטור (`+`), ו-$\vec{r}$ הוא וקטור אמיתי (`-`).
+2. מכפלתם: $(+\vec{\omega}) \times (-\vec{r}) = -(\vec{\omega} \times \vec{r})$.
+הופך סימן בשיקוף ← **וקטור אמיתי** (ובאמת — זוהי מהירות $\vec{v}$, וחייבת להיות וקטור אמיתי!). $\blacksquare$', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[3],"note":"הרצאה #03 — דמויי-וקטורים (פסבדו-וקטורים)"}]'::jsonb, 40, 'core') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
 INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-02-U1', 'PHYS-02', 1, 'קינמטיקה קלאסית ב-1D/2D: שוות-תאוצה, מהירות יחסית וזריקה משופעת', '### משוואות התנועה בקואורדינטות קרטזיות
 כאשר $\vec{a}$ קבועה: $\vec{v}(t) = \vec{v}_0 + \vec{a}t$, $\vec{r}(t) = \vec{r}_0 + \vec{v}_0 t + \frac{1}{2}\vec{a}t^2$, ובמימד אחד $v^2 = v_0^2 + 2a\Delta x$.
 - בזריקה משופעת (ללא גרר), ציר $x$ במהירות קבועה $v_0\cos\alpha$ וציר $y$ בתאוצה $-g$; הטווח האופקי $R = \frac{v_0^2\sin(2\alpha)}{g}$ מקסימלי ב-$\alpha=45^\circ$.', '**דוגמה פתורה:** קליע נורה בזווית $\alpha$ ובמהירות $v_0$ מצוק בגובה $H$. מצא את משוואת המסלול $y(x)$.
@@ -165,7 +242,7 @@ $$z_0 = \frac{F_0/m}{(\omega_0^2 - \omega^2) + 2i\gamma\omega} \implies A(\omega
 - **גורם איכות $Q$:** $Q = \frac{\omega_0}{2\gamma}$ — ככל ש-$Q$ גדול יותר, שיא התהודה חד וגבוה יותר (בסיס ישיר למסנני תדר בהנדסת חשמל!).', '**דוגמה פתורה:** מתנד עם $\omega_0 = 10\text{ rad/s}$ ו-$\gamma = 1\text{ s}^{-1}$ מאולץ ע"י $F_0/m = 20\text{ m/s}^2$. מצא את אמפליטודת המצב המתמיד ב-$\omega = \omega_0$ ואת תדר תהודת האמפליטודה.
 
 1. ב-$\omega = \omega_0 = 10$: $A(\omega_0) = \frac{20}{2\gamma\omega_0} = \frac{20}{2\cdot 1\cdot 10} = 1\text{ m}$ (ופיגור פאזה $\delta = \frac{\pi}{2}$).
-2. תדר שיא האמפליטודה: $\omega_{\text{res}} = \sqrt{100 - 2} = \sqrt{98} \approx 9.90\text{ rad/s}$.', '[]'::jsonb, 50, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
+2. תדר שיא האמפליטודה: $\omega_{\text{res}} = \sqrt{100 - 2} = \sqrt{98} \approx 9.90\text{ rad/s}$.', '[{"source":"dado","instructor":"פרופ'' שלמה דדו","playlist_id":"PLF24AB788F5E9C493","playlist_url":"https://www.youtube.com/playlist?list=PLF24AB788F5E9C493","items":[26],"note":"הרצאה #26 של פרופ'' שלמה דדו — תנודות מרוסנות (הבסיס הישיר לתנודות מאולצות ותהודה)"},{"source":"livio","instructor":"פרופ'' מריו ליביו","playlist_id":"PLC5F5D57E843B310B","playlist_url":"https://www.youtube.com/playlist?list=PLC5F5D57E843B310B","items":[33],"note":"הרצאה #33 של פרופ'' מריו ליביו — מתנד הרמוני ותכונות התהודה"}]'::jsonb, 50, 'gap_filler') ON CONFLICT (id) DO UPDATE SET module_id = EXCLUDED.module_id, order_index = EXCLUDED.order_index, title = EXCLUDED.title, theory_md = EXCLUDED.theory_md, worked_example_md = EXCLUDED.worked_example_md, video_resources_json = EXCLUDED.video_resources_json, estimated_minutes = EXCLUDED.estimated_minutes, checkpoint_type = EXCLUDED.checkpoint_type;
 INSERT INTO public.ee_atomic_units (id, module_id, order_index, title, theory_md, worked_example_md, video_resources_json, estimated_minutes, checkpoint_type) VALUES ('PHYS-10-U1', 'PHYS-10', 1, 'פוסטולטים של איינשטיין, התארכות הזמן והתקצרות האורך', '### גורם לורנץ, זמן עצמי ואורך עצמי
 $\beta = \frac{v}{c}$, $\gamma = \frac{1}{\sqrt{1 - \beta^2}} \ge 1$.
 - **התארכות הזמן:** $\Delta t = \gamma \Delta\tau$, כאשר $\Delta\tau$ הוא **הזמן העצמי** (נמדד ע"י שעון אחד הנמצא בשני המאורעות).

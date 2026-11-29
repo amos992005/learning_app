@@ -2,18 +2,17 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import {
-  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   BookOpen,
   CheckCircle2,
   ChevronLeft,
   Clock,
-  FlaskConical,
   FolderOpen,
   Loader2,
+  PenTool,
   Sparkles,
 } from 'lucide-react';
 import { useLearningOS } from '@/context/LearningOSContext';
@@ -33,14 +32,22 @@ interface UnitWorkspaceProps {
 
 export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: UnitWorkspaceProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const isResumeQuery = isResumeProp || searchParams?.get('resume') === '1';
+  const [resumeFromUrl, setResumeFromUrl] = useState<boolean>(isResumeProp);
+  const isResumeQuery = isResumeProp || resumeFromUrl;
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('resume') === '1') {
+        setResumeFromUrl(true);
+      }
+    }
+  }, [unitId]);
 
   const {
     dataset,
     userState,
     progressMap,
-    evaluatedModules,
     saveState,
     syncSource,
     enterUnit,
@@ -71,7 +78,6 @@ export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: U
       .sort((a, b) => a.order_index - b.order_index);
   }, [dataset.atomicUnits, unit]);
 
-  const evaluatedMod = moduleData ? evaluatedModules.get(moduleData.id) : undefined;
   const unitProg = unit ? progressMap[unit.id] : undefined;
   const isCompleted = unitProg?.status === 'completed';
 
@@ -84,7 +90,6 @@ export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: U
 
   const enteredUnitRef = useRef<string | null>(null);
 
-  // Sync active unit into ee_user_state on arrival
   useEffect(() => {
     if (!unit) return;
     if (enteredUnitRef.current === unit.id) return;
@@ -102,9 +107,12 @@ export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: U
     });
   }, [unit, isResumeQuery, userState.last_atomic_unit_id, userState.last_active_tab, enterUnit]);
 
-  const handleTabChange = (nextTab: WorkspaceTab) => {
+  const handleTabChange = (nextTab: WorkspaceTab, scrollToTop = false) => {
     setActiveTab(nextTab);
     void updateUserState({ last_active_tab: nextTab as ActiveTab });
+    if (scrollToTop && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   };
 
   const handleVideoTimestampSync = useCallback(
@@ -132,19 +140,17 @@ export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: U
 
   if (!unit || !moduleData || !course) {
     return (
-      <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-8 text-center space-y-3">
-        <h1 className="text-xl font-extrabold text-slate-900 dark:text-white">
-          היחידה האטומית ({unitId}) לא נמצאה
-        </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-300">
-          בדוק את הקישור או חזור ללוח הבקרה כדי לבחור אחת מ-138 היחידות הפעילות.
+      <div className="max-w-xl mx-auto rounded-2xl border border-slate-200 bg-white p-8 text-center space-y-4 shadow-sm">
+        <h1 className="text-xl font-bold text-slate-900">השיעור המבוקש לא נמצא</h1>
+        <p className="text-sm text-slate-600">
+          אפשר לחזור לעמוד הבית ולבחור כל שיעור מתוך חמשת הקורסים.
         </p>
         <Link
           href="/"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-sm"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm"
         >
           <ArrowRight className="w-4 h-4" />
-          <span>חזרה ללוח הבקרה</span>
+          <span>חזרה לעמוד הבית</span>
         </Link>
       </div>
     );
@@ -153,76 +159,58 @@ export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: U
   const visual = getCourseVisual(course.id);
 
   return (
-    <div className="space-y-5">
-      {/* Sticky Unit Header & Controls Bar */}
-      <section className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1A33] p-5 shadow-sm space-y-4">
-        {/* Breadcrumbs & Save Status */}
+    <div className="space-y-6">
+      {/* Clean White Lesson Header & Navigation Card */}
+      <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+        {/* Breadcrumbs + Save Indicator */}
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <nav className="flex flex-wrap items-center gap-1.5 text-slate-500 dark:text-slate-400">
-            <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition-colors">
-              לוח בקרה
+          <nav className="flex flex-wrap items-center gap-1.5 text-slate-500">
+            <Link href="/" className="hover:text-blue-700 transition-colors font-medium">
+              עמוד הבית
             </Link>
-            <ChevronLeft className="w-3.5 h-3.5" />
-            <Link
-              href={`/?view=free_explorer&course=${encodeURIComponent(course.id)}#navigation-hub`}
-              className="hover:text-slate-900 dark:hover:text-white transition-colors"
-            >
-              {course.title_he}
-            </Link>
-            <ChevronLeft className="w-3.5 h-3.5" />
-            <span className="font-semibold text-slate-700 dark:text-slate-200">
-              {moduleData.id} · {moduleData.title_he}
-            </span>
-            <ChevronLeft className="w-3.5 h-3.5" />
-            <span className="font-mono font-bold text-sky-700 dark:text-amber-300" dir="ltr">
-              {unit.id}
-            </span>
+            <ChevronLeft className="w-3.5 h-3.5 text-slate-400" />
+            <span className="font-medium text-slate-700">{visual.shortHe}</span>
+            <ChevronLeft className="w-3.5 h-3.5 text-slate-400" />
+            <span className="text-slate-600">{moduleData.title_he}</span>
           </nav>
 
           <div className="flex items-center gap-2">
             {saveState === 'saving' ? (
-              <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-300 font-semibold">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              <span className="inline-flex items-center gap-1 text-slate-500 font-medium">
+                <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-700" />
                 <span>שומר...</span>
               </span>
             ) : syncSource === 'supabase' ? (
-              <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-semibold">
+              <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>נשמר בענן ✓</span>
+                <span>נשמר בענן</span>
               </span>
             ) : (
-              <span className="text-slate-500 dark:text-slate-400 font-semibold">
-                נשמר מקומית ✓
-              </span>
+              <span className="text-slate-500 font-medium">נשמר במכשיר</span>
             )}
           </div>
         </div>
 
-        {/* Unit Title & Main Action Row */}
+        {/* Title & Completion Controls */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className={`px-2.5 py-0.5 rounded-md font-bold ${visual.badgeClass}`}>
-                {visual.shortHe} · <span className="font-mono" dir="ltr">{course.course_code}</span>
+              <span className={`px-2.5 py-0.5 rounded-full font-semibold ${visual.badgeClass}`}>
+                {visual.shortHe}
               </span>
-              <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
-                <Clock className="w-3.5 h-3.5" />~{unit.estimated_minutes} דקות
+              <span className="inline-flex items-center gap-1 text-slate-500">
+                <Clock className="w-3.5 h-3.5" />
+                כ-{unit.estimated_minutes} דקות
               </span>
-              {unit.checkpoint_type === 'gap_filler' && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 font-bold">
-                  <AlertTriangle className="w-3.5 h-3.5" />
-                  <span>יחידת השלמת פער מאומתת</span>
-                </span>
-              )}
               {isCompleted && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-bold">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>היחידה הושלמה</span>
+                  <span>שיעור הושלם</span>
                 </span>
               )}
             </div>
 
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-snug">
               {unit.title}
             </h1>
           </div>
@@ -231,135 +219,107 @@ export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: U
             <button
               type="button"
               onClick={() => void toggleUnitCompleted(unit.id)}
-              className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+              className={`px-4 py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                 isCompleted
-                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                  : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100/70'
+                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
               }`}
             >
-              {isCompleted ? 'סומן כהושלם ✓' : 'סמן כהושלמה'}
+              {isCompleted ? 'סומן כהושלם ✓' : 'סמן כהושלם'}
             </button>
 
             <button
               type="button"
               onClick={() => void handleCompleteAndAdvance()}
               disabled={isAdvancing}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-l from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 shadow-md shadow-amber-500/20 transition-all disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition-colors disabled:opacity-60 cursor-pointer"
             >
               {isAdvancing ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <CheckCircle2 className="w-4 h-4" />
               )}
-              <span>סמן יחידה כהושלמה והמשך ליחידה הבאה</span>
+              <span>סיים והמשך לשיעור הבא</span>
               <ArrowLeft className="w-4 h-4" />
             </button>
           </div>
         </div>
 
-        {/* Soft Prerequisite Advisory (if entered directly before completing hard prereqs) */}
-        {evaluatedMod && evaluatedMod.missingHardPrereqs.length > 0 && (
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/8 px-3.5 py-2 text-xs text-amber-900 dark:text-amber-200 flex flex-wrap items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
-            <span>
-              <strong>תזכורת קדם:</strong> למודול זה קיימים מודולי קדם שטרם סומנו כהושלמו (
-            </span>
-            {evaluatedMod.missingHardPrereqs.map(({ module: pm }) => (
-              <span
-                key={pm.id}
-                className="font-mono px-1.5 py-0.5 rounded bg-amber-500/15 font-bold"
-                dir="ltr"
-              >
-                {pm.id}
-              </span>
-            ))}
-            <span>) — ניתן ללמוד כאן בחופשיות בכל זאת.</span>
+        {/* Sibling Lessons Strip inside Current Chapter */}
+        {siblingUnits.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+            <span className="text-xs font-semibold text-slate-500 ml-1">שיעורים בפרק זה:</span>
+            {siblingUnits.map((sib) => {
+              const sibDone = progressMap[sib.id]?.status === 'completed';
+              const isCurrent = sib.id === unit.id;
+              return (
+                <Link
+                  key={sib.id}
+                  href={`/workspace/${encodeURIComponent(sib.id)}`}
+                  title={sib.title}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${
+                    isCurrent
+                      ? 'bg-blue-50 text-blue-800 border border-blue-200'
+                      : sibDone
+                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100/60'
+                        : 'bg-slate-50 text-slate-700 border border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  <span>שיעור {sib.order_index}</span>
+                  {sibDone && <span className="text-emerald-700">✓</span>}
+                </Link>
+              );
+            })}
           </div>
         )}
 
-        {/* Sibling Units Fast Switcher (U1, U2, U3...) */}
-        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80 dark:border-slate-800">
-          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 ml-1">
-            יחידות במודול {moduleData.id}:
-          </span>
-          {siblingUnits.map((sib) => {
-            const sibDone = progressMap[sib.id]?.status === 'completed';
-            const isCurrent = sib.id === unit.id;
-            return (
-              <Link
-                key={sib.id}
-                href={`/workspace/${encodeURIComponent(sib.id)}`}
-                title={sib.title}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  isCurrent
-                    ? 'bg-slate-900 dark:bg-sky-500/20 text-white dark:text-cyan-200 border border-sky-400/50 shadow-sm'
-                    : sibDone
-                      ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20'
-                      : 'bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-400'
-                }`}
-              >
-                <span className="font-mono" dir="ltr">
-                  U{sib.order_index}
-                </span>
-                <span className="hidden md:inline max-w-[180px] truncate font-medium">
-                  {sib.title}
-                </span>
-                {sibDone && <span className="text-emerald-500">✓</span>}
-                {sib.checkpoint_type === 'gap_filler' && (
-                  <span className="w-2 h-2 rounded-full bg-rose-500" title="השלמת פער" />
-                )}
-              </Link>
-            );
-          })}
-        </div>
-
-        {/* 3 Workspace Tabs */}
+        {/* 3 Clean Natural-Hebrew Workspace Tabs */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
           <button
             type="button"
             onClick={() => handleTabChange('theory')}
-            className={`flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
               activeTab === 'theory'
-                ? 'bg-gradient-to-l from-sky-600 to-indigo-600 text-white shadow-md shadow-sky-600/20'
-                : 'bg-slate-100 dark:bg-[#091326] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400/50'
+                ? 'bg-blue-700 text-white shadow-xs'
+                : 'bg-[#F8FAFC] text-slate-700 border border-slate-200 hover:bg-blue-50 hover:text-blue-800 hover:border-blue-200'
             }`}
           >
             <BookOpen className="w-4 h-4" />
-            <span>1. תיאוריה והרצאה מסונכרנת</span>
+            <span>1. שיעור והסבר מלא</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleTabChange('practice')}
-            className={`flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
               activeTab === 'practice'
-                ? 'bg-gradient-to-l from-sky-600 to-indigo-600 text-white shadow-md shadow-sky-600/20'
-                : 'bg-slate-100 dark:bg-[#091326] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400/50'
+                ? 'bg-blue-700 text-white shadow-xs'
+                : 'bg-[#F8FAFC] text-slate-700 border border-slate-200 hover:bg-blue-50 hover:text-blue-800 hover:border-blue-200'
             }`}
           >
-            <FlaskConical className="w-4 h-4" />
-            <span>2. תרגול מדורג (3-Tier &amp; Drafts)</span>
+            <PenTool className="w-4 h-4" />
+            <span>2. תרגול עצמי (מהקל אל הכבד)</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleTabChange('notes')}
-            className={`flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+            className={`flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
               activeTab === 'notes'
-                ? 'bg-gradient-to-l from-sky-600 to-indigo-600 text-white shadow-md shadow-sky-600/20'
-                : 'bg-slate-100 dark:bg-[#091326] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-sky-400/50'
+                ? 'bg-blue-700 text-white shadow-xs'
+                : 'bg-[#F8FAFC] text-slate-700 border border-slate-200 hover:bg-blue-50 hover:text-blue-800 hover:border-blue-200'
             }`}
           >
             <FolderOpen className="w-4 h-4" />
-            <span>3. ספריית הקורס, נוסחאון ומחברת</span>
+            <span>3. הסיכומים שלי ודפי נוסחאות</span>
           </button>
         </div>
       </section>
 
-      {/* Tab Content Area */}
+      {/* TAB 1: Comfortable Single-Column Vertical Textbook Flow */}
       {activeTab === 'theory' && (
-        <div className="space-y-6">
-          {/* Synced YouTube Player */}
+        <div className="max-w-4xl mx-auto space-y-7">
+          {/* 1. Wide YouTube Lecture Player */}
           <YouTubeSyncedPlayer
             unit={unit}
             moduleData={moduleData}
@@ -369,47 +329,68 @@ export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: U
             onSyncTimestamp={handleVideoTimestampSync}
           />
 
-          {/* Theory + Worked Example Two-Column Academic Reading Layout */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
-            {/* Theory Summary Card */}
-            <article className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0D1A33] p-6 shadow-sm space-y-3">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-                <div className="flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-sky-500" />
-                  <h2 className="font-extrabold text-base text-slate-900 dark:text-white">
-                    תקציר תיאוריה ונוסחאות מפתח
-                  </h2>
-                </div>
-                <span className="text-[11px] font-mono text-slate-400" dir="ltr">
-                  KaTeX · RTL/LTR
-                </span>
-              </div>
+          {/* 2. Full-Width Lesson Explanation & Symbol Glossary */}
+          <article className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div className="px-6 sm:px-8 py-4 border-b border-slate-200 bg-[#F8FAFC] flex items-center gap-2.5">
+              <BookOpen className="w-5 h-5 text-blue-700" />
+              <h2 className="font-bold text-lg text-slate-900">הסבר השיעור ומילון סימנים</h2>
+            </div>
+            <div className="p-6 sm:p-8">
               <MathMarkdown content={unit.theory_md} />
-            </article>
+            </div>
+          </article>
 
-            {/* Worked Example Card */}
-            <article className="rounded-2xl border border-amber-500/25 dark:border-amber-500/25 bg-white dark:bg-[#0D1A33] p-6 shadow-sm space-y-3">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-amber-400" />
-                  <h2 className="font-extrabold text-base text-slate-900 dark:text-white">
-                    דוגמה פתורה מלאה (Worked Example)
-                  </h2>
-                </div>
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                  צעד אחר צעד
-                </span>
+          {/* 3. Full-Width Step-by-Step Worked Example */}
+          <article className="rounded-2xl border border-blue-200 bg-white shadow-sm overflow-hidden">
+            <div className="px-6 sm:px-8 py-4 border-b border-blue-100 bg-blue-50/70 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <Sparkles className="w-5 h-5 text-blue-700" />
+                <h2 className="font-bold text-lg text-slate-900">דוגמה פתורה שלב-אחר-שלב</h2>
               </div>
+              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-white text-blue-800 border border-blue-200">
+                פתרון מלא בלי לדלג על שלבים
+              </span>
+            </div>
+            <div className="p-6 sm:p-8">
               <MathMarkdown content={unit.worked_example_md} />
-            </article>
+            </div>
+          </article>
+
+          {/* 4. Clear Transition CTA to Practice */}
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h3 className="font-bold text-base text-slate-900">
+                סיימת לקרוא ולהבין את השיעור?
+              </h3>
+              <p className="text-sm text-slate-600">
+                עבור לתרגול העצמי כדי לוודא שהחומר באמת יושב — מהתרגיל הקל אל הכבד.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleTabChange('practice', true)}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm sm:text-base shadow-sm transition-colors shrink-0 cursor-pointer"
+            >
+              <span>הבנתי את השיעור — מעבר לתרגול עצמי</span>
+              <ArrowLeft className="w-5 h-5" />
+            </button>
           </div>
         </div>
       )}
 
-      {activeTab === 'practice' && <PracticeTab unit={unit} moduleData={moduleData} />}
+      {/* TAB 2: Graded Practice */}
+      {activeTab === 'practice' && (
+        <div className="max-w-4xl mx-auto">
+          <PracticeTab unit={unit} moduleData={moduleData} />
+        </div>
+      )}
 
+      {/* TAB 3: Personal Notes & Formula Sheets */}
       {activeTab === 'notes' && (
-        <ResourcesNotesTab unit={unit} moduleData={moduleData} course={course} />
+        <div className="max-w-4xl mx-auto">
+          <ResourcesNotesTab unit={unit} moduleData={moduleData} course={course} />
+        </div>
       )}
     </div>
   );

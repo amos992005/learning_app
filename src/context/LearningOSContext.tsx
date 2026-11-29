@@ -96,7 +96,7 @@ interface LearningOSContextValue {
 
 const LearningOSContext = createContext<LearningOSContextValue | null>(null);
 
-const THEME_LS_KEY = 'ee_prep_os_theme_v1';
+const THEME_LS_KEY = 'ee_prep_os_theme_v2';
 
 export function LearningOSProvider({
   initialDataset,
@@ -114,7 +114,7 @@ export function LearningOSProvider({
   const [isHydrating, setIsHydrating] = useState<boolean>(true);
   const [saveState, setSaveState] = useState<SaveIndicatorState>('idle');
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
-  const [theme, setTheme] = useState<ThemeMode>('dark');
+  const [theme, setTheme] = useState<ThemeMode>('light');
 
   const userStateRef = useRef(userState);
   userStateRef.current = userState;
@@ -125,15 +125,15 @@ export function LearningOSProvider({
   const datasetRef = useRef(dataset);
   datasetRef.current = dataset;
 
-  // Initialize theme from localStorage (defaults to Technion Deep Navy Dark)
+  // Always default to the clean Light Academic Paper theme
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(THEME_LS_KEY) as ThemeMode | null;
-      const initial: ThemeMode = saved === 'light' ? 'light' : 'dark';
+      const initial: ThemeMode = saved === 'dark' ? 'dark' : 'light';
       setTheme(initial);
       document.documentElement.classList.toggle('dark', initial === 'dark');
     } catch {
-      document.documentElement.classList.add('dark');
+      document.documentElement.classList.remove('dark');
     }
   }, []);
 

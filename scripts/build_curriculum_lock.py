@@ -37,6 +37,8 @@ from scripts.seed_data.exercises_brg_alg import EXERCISES_BRG_ALG
 from scripts.seed_data.exercises_calc import EXERCISES_CALC
 from scripts.seed_data.exercises_cs import EXERCISES_CS
 from scripts.seed_data.exercises_phys import EXERCISES_PHYS
+from scripts.seed_data.pedagogical_bridge import BRIDGE_REWRITES
+from scripts.seed_data.pedagogical_intros import INTRO_AND_VIDEO_REWRITES
 
 
 def sql_str(val: str | None) -> str:
@@ -349,6 +351,17 @@ def main() -> None:
         + cs_c.MODULES
         + physics.MODULES
     )
+
+    # Apply beginner-friendly pedagogical rewrites & verified Technion video mappings
+    all_rewrites = {**BRIDGE_REWRITES, **INTRO_AND_VIDEO_REWRITES}
+    for m in all_modules:
+        for u in m["units"]:
+            patch = all_rewrites.get(u["id"])
+            if patch:
+                for field in ("title", "theory_md", "worked_example_md", "video_resources_json"):
+                    if field in patch and patch[field] is not None:
+                        u[field] = patch[field]
+
     mod_rank = {m["id"]: i for i, m in enumerate(all_modules)}
 
     all_exercises = sorted(
@@ -360,12 +373,21 @@ def main() -> None:
         COURSES, all_modules, DEPENDENCIES, all_exercises
     )
 
+    # Verify 100% video coverage across all 138 atomic units
+    units_without_video = [
+        u["id"]
+        for m in all_modules
+        for u in m["units"]
+        if not [v for v in (u.get("video_resources_json") or []) if v.get("source") != "campus_il"]
+    ]
+    assert not units_without_video, f"Units still missing YouTube video: {units_without_video}"
+
     # Emit Single Source of Truth JSON
     data_dir = ROOT / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
 
     lock_payload = {
-        "schema_version": "1.4.0",
+        "schema_version": "1.5.0",
         "project": "Technion EE Prep OS",
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "supabase_project_ref": "rkazsjjlhfshltfvywyz",
