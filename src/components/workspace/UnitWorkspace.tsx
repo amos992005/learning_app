@@ -93,7 +93,7 @@ export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: U
 
   const readMinutes = 10;
   const practiceMinutes = 10;
-  const totalLessonMinutes = readMinutes + primaryClipMinutes + practiceMinutes;
+  const totalLessonMinutes = Math.round(readMinutes + primaryClipMinutes + practiceMinutes);
 
   const unitProg = unit ? progressMap[unit.id] : undefined;
   const isCompleted = unitProg?.status === 'completed';
@@ -358,10 +358,14 @@ export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: U
             userState={userState}
             shouldResumeSavedPosition={isResumeQuery || userState.last_atomic_unit_id === unit.id}
             onSyncTimestamp={handleVideoTimestampSync}
+            onGoToPractice={() => handleTabChange('practice', true)}
           />
 
           {/* 2. Full-Width Lesson Explanation & Symbol Glossary */}
-          <article className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <article
+            id="lesson-explanation"
+            className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden"
+          >
             <div className="px-6 sm:px-8 py-4 border-b border-slate-200 bg-[#F8FAFC] flex items-center gap-2.5">
               <BookOpen className="w-5 h-5 text-blue-700" />
               <h2 className="font-bold text-lg text-slate-900">הסבר השיעור ומילון סימנים</h2>

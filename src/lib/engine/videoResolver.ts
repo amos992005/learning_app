@@ -11,12 +11,12 @@ export interface ResolvedVideoSegment {
   playlistIndex: number; // 0-based YouTube playlist index
   rawItem: string | number;
   videoId: string; // Exact 11-character YouTube videoId
-  clipStartSeconds: number; // Focused clip start in seconds
+  clipStartSeconds: number; // Focused clip start in seconds (>= 1 for YouTube embed enforcement)
   clipEndSeconds: number; // Focused clip end in seconds
-  clipDurationMinutes: number; // Focused clip length in minutes (typically 10-15)
-  embedUrl: string; // Focused single-video embed URL with &start=...&end=...
-  fullEmbedUrl: string; // Full unclipped single-video embed URL
-  watchUrl: string; // Direct YouTube watch URL with &list=... (and &t=...s if start > 0)
+  clipDurationMinutes: number; // Focused clip length in minutes (e.g. 11.5, 12, 13, 14)
+  embedUrl: string; // Focused single-video embed URL with enablejsapi=1&start=...&end=...
+  fullEmbedUrl: string; // Full unclipped single-video embed URL with enablejsapi=1
+  watchUrl: string; // Direct YouTube watch URL with &list=... (and &t=...s if start > 1)
 }
 
 export interface ResolvedVideoTrack {
@@ -87,10 +87,28 @@ function barYehudaUnitToIndex(chapter: number, sub: number): number {
 }
 
 /**
- * Build a clean direct single-video YouTube embed URL that prevents Error 153
- * across desktop, mobile Safari/Chrome, and GitHub Pages (`github.io`).
- * Never uses `listType=playlist`, `videoseries`, `origin=`, or `enablejsapi=1`.
- * When `endSeconds` is provided (> startSeconds), YouTube starts at `start` and stops cleanly at `end`.
+ * Logical clip start for UI display and duration math:
+ * YouTube requires `start=1` (instead of 0) to activate native `&end=` clipping reliably,
+ * while visually and mathematically `1s` represents the very start of the lecture (`00:00`).
+ */
+export function getLogicalClipStart(clipStartSeconds: number): number {
+  const safe = Math.max(0, Math.floor(clipStartSeconds || 0));
+  return safe <= 1 ? 0 : safe;
+}
+
+export function getClipDurationSeconds(clipStartSeconds: number, clipEndSeconds: number): number {
+  const start = getLogicalClipStart(clipStartSeconds);
+  const end = Math.max(start, Math.floor(clipEndSeconds || 0));
+  return Math.max(1, end - start);
+}
+
+/**
+ * Build a clean direct single-video YouTube embed URL with PostMessage JS API telemetry
+ * (`enablejsapi=1`) while preventing Error 153 across desktop, mobile Safari/Chrome, and GitHub Pages:
+ * - Never uses `origin=`, `listType=playlist`, or `videoseries`.
+ * - Paired with `<iframe referrerPolicy="strict-origin-when-cross-origin">`.
+ * - In focused clip mode (`endSeconds` provided), ALWAYS passes `start=${Math.max(1, start)}`
+ *   and `end=${endSeconds}` so YouTube's internal clip engine activates alongside our active Hard Stop Enforcer.
  */
 export function buildDirectEmbedUrl(
   videoId: string,
@@ -103,10 +121,15 @@ export function buildDirectEmbedUrl(
       ? Math.floor(endSeconds)
       : undefined;
 
-  let url = `https://www.youtube.com/embed/${videoId}?playsinline=1&rel=0`;
+  let url = `https://www.youtube.com/embed/${videoId}?playsinline=1&rel=0&enablejsapi=1`;
   if (safeEnd !== undefined && safeEnd > safeStart) {
-    url += `&start=${safeStart}&end=${safeEnd}`;
-  } else if (safeStart > 0) {
+    const enforcedStart = Math.max(1, safeStart);
+    if (safeEnd > enforcedStart) {
+      url += `&start=${enforcedStart}&end=${safeEnd}`;
+    } else {
+      url += `&start=${enforcedStart}`;
+    }
+  } else if (safeStart > 1) {
     url += `&start=${safeStart}`;
   }
   return url;
@@ -114,7 +137,7 @@ export function buildDirectEmbedUrl(
 
 /**
  * Build a direct YouTube watch URL pointing to the exact video within its playlist
- * (and optional start timestamp) so mobile & desktop open the exact lesson segment immediately.
+ * (and optional start timestamp when starting mid-lecture).
  */
 export function buildDirectWatchUrl(
   videoId: string,
@@ -126,7 +149,7 @@ export function buildDirectWatchUrl(
   if (playlistId) {
     url += `&list=${playlistId}`;
   }
-  if (safeStart > 0) {
+  if (safeStart > 1) {
     url += `&t=${safeStart}s`;
   }
   return url;
@@ -135,6 +158,10 @@ export function buildDirectWatchUrl(
 function getUnitNumberSuffix(unitId: string): number {
   const match = unitId.match(/-U(\d+)$/i);
   return match ? Number(match[1]) : 1;
+}
+
+function roundToHalfMinute(seconds: number): number {
+  return Math.round((seconds / 60) * 2) / 2;
 }
 
 /**
@@ -168,8 +195,9 @@ function countEarlierSiblingOccurrences(
 }
 
 /**
- * Compute a focused 10-15 minute clip window (`clipStartSeconds` .. `clipEndSeconds`)
- * tailored to the unit's position in the module and whether sibling units share the same video.
+ * Compute a focused 10-14 minute clip window (`clipStartSeconds` .. `clipEndSeconds`)
+ * tailored to the unit's pedagogical scope and whether sibling units share the same video.
+ * Always uses `clipStartSeconds >= 1` so YouTube reliably recognizes the clip window.
  */
 function computeClipWindow(params: {
   unit: EEAtomicUnit;
@@ -181,50 +209,68 @@ function computeClipWindow(params: {
 }): { clipStartSeconds: number; clipEndSeconds: number; clipDurationMinutes: number } {
   const { unit, siblingUnits, source, rawItem, videoId, segmentIndexInTrack } = params;
 
-  // 1. High-precision pedagogical overrides for anchor opening units
-  if (unit.id === 'BRG-01-U1' && videoId === 'kFlHwC7epHM') {
-    // Prof. Censor Lecture #01: 00:00-12:30 (intro to university mathematical language before Calculus axioms)
-    return { clipStartSeconds: 0, clipEndSeconds: 750, clipDurationMinutes: 13 };
+  // 1. High-precision pedagogical overrides for anchor Bridge & opening course units
+  if (unit.id === 'BRG-01-U1' && source === 'censor' && videoId === 'kFlHwC7epHM') {
+    // Prof. Censor Lecture #01: 00:00–11:30 (11.5 min) — stops cleanly BEFORE Rolle's theorem at 11:45–12:00!
+    return { clipStartSeconds: 1, clipEndSeconds: 690, clipDurationMinutes: 11.5 };
   }
-  if (unit.id === 'CALC-01-U1' && videoId === 'kFlHwC7epHM') {
-    // Prof. Censor Lecture #01 continuation: 12:30-26:30 (real numbers field & order axioms)
-    return { clipStartSeconds: 750, clipEndSeconds: 1590, clipDurationMinutes: 14 };
+  if (unit.id === 'BRG-01-U1' && source === 'chilag') {
+    // Prof. Chilag Lecture #01 optional angle: 00:00–12:00 (intro to university mathematical precision)
+    return { clipStartSeconds: 1, clipEndSeconds: 720, clipDurationMinutes: 12 };
+  }
+  if (unit.id === 'CALC-01-U1' && source === 'censor' && videoId === 'kFlHwC7epHM') {
+    // Prof. Censor Lecture #01 continuation: 12:00–26:00 (real numbers & order axioms)
+    return { clipStartSeconds: 720, clipEndSeconds: 1560, clipDurationMinutes: 14 };
+  }
+  if (unit.id === 'ALG-01-U1' && source === 'chilag' && segmentIndexInTrack === 0) {
+    // Prof. Chilag Lecture #01 continuation after BRG-01-U1: 12:00–26:00 (fields & axioms)
+    return { clipStartSeconds: 720, clipEndSeconds: 1560, clipDurationMinutes: 14 };
   }
   if (source === 'nabwani' && String(rawItem).toLowerCase() === 'intro') {
     // Nabwani Intro & Admin is 9:31 total
-    return { clipStartSeconds: 0, clipEndSeconds: 570, clipDurationMinutes: 10 };
+    return { clipStartSeconds: 1, clipEndSeconds: 570, clipDurationMinutes: 9.5 };
   }
 
   // 2. Check if earlier sibling units in this module share this exact lecture video
   const sharedOcc = countEarlierSiblingOccurrences(unit, siblingUnits, source, rawItem);
 
   if (sharedOcc === 1) {
-    // Second unit sharing this lecture (e.g. U2 after U1, or U3 after U2): 13:00-27:00 (14 min)
+    // Second unit sharing this lecture (e.g. U2 after U1, or U3 after U2): 13:00–27:00 (14 min)
     return { clipStartSeconds: 780, clipEndSeconds: 1620, clipDurationMinutes: 14 };
   }
   if (sharedOcc === 2) {
-    // Third unit sharing this lecture (e.g. U3 after U1 & U2): 27:00-40:00 (13 min, fits safely inside 41+ min)
+    // Third unit sharing this lecture: 27:00–40:00 (13 min, fits cleanly inside 41+ min lectures)
     return { clipStartSeconds: 1620, clipEndSeconds: 2400, clipDurationMinutes: 13 };
   }
   if (sharedOcc >= 3) {
-    // Fourth unit sharing this lecture: 30:00-44:00 (14 min)
+    // Fourth unit sharing this lecture: 30:00–44:00 (14 min)
     return { clipStartSeconds: 1800, clipEndSeconds: 2640, clipDurationMinutes: 14 };
   }
 
   // 3. Dedicated video for this unit (not shared with an earlier sibling)
   if (source === 'bar_yehuda') {
-    // Bar-Yehuda videos are already short micro-lectures (5-20 min); cap gently at 12 min
-    return { clipStartSeconds: 0, clipEndSeconds: 720, clipDurationMinutes: 12 };
+    // Bar-Yehuda videos are already short micro-lectures (5–20 min); cap gently at 12 min
+    return { clipStartSeconds: 1, clipEndSeconds: 720, clipDurationMinutes: 12 };
+  }
+
+  // Bridge units (BRG-01..BRG-03): keep tightly focused (12–13 min) so they stay strictly on preparatory concepts
+  if (unit.id.startsWith('BRG-')) {
+    return { clipStartSeconds: 1, clipEndSeconds: 720, clipDurationMinutes: 12 };
   }
 
   const unitSuffix = getUnitNumberSuffix(unit.id);
   if (unitSuffix === 1 && segmentIndexInTrack === 0) {
-    // U1 opening segment: 00:00-13:00 (13 focused minutes)
-    return { clipStartSeconds: 0, clipEndSeconds: 780, clipDurationMinutes: 13 };
+    // U1 opening segment: 00:00–13:00 (13 focused minutes)
+    return { clipStartSeconds: 1, clipEndSeconds: 780, clipDurationMinutes: 13 };
   }
 
-  // Dedicated video for U2/U3/U4 or follow-up segment: 00:00-14:00 (14 focused minutes)
-  return { clipStartSeconds: 0, clipEndSeconds: 840, clipDurationMinutes: 14 };
+  // Dedicated video for U2/U3/U4 or follow-up segment: 00:00–14:00 (14 focused minutes)
+  const clipEnd = 840;
+  return {
+    clipStartSeconds: 1,
+    clipEndSeconds: clipEnd,
+    clipDurationMinutes: roundToHalfMinute(clipEnd),
+  };
 }
 
 function makeSegment(params: {
@@ -416,7 +462,28 @@ function cleanNoteText(rawNote: string | undefined): string {
   return rawNote
     .replace(/חן מרמור/g, 'עופר מרמור')
     .replace(/אילנה מאלק/g, 'ד"ר עליזה מלק')
-    .replace(/נימר נבואני/g, "נג'יב נבוואני");
+    .replace(/נימר נבואני/g, "נג'יב נבוואני")
+    .replace(/פרופ' דוד צילג/g, "פרופ' דוד צ'ילג");
+}
+
+function getCustomPedagogicalNote(
+  unitId: string,
+  source: string,
+  clipStartSeconds: number,
+  clipEndSeconds: number,
+  fallbackCleanedNote: string,
+  unitTitle: string
+): string {
+  if (unitId === 'BRG-01-U1' && source === 'censor') {
+    return 'דקות 00:00–11:30 בלבד: פרופ\' אביב צנזור מסביר למה במתמטיקה אוניברסיטאית אי אפשר להסתמך רק על אינטואיציה מתיכון וחייבים הגדרות ולוגיקה מדויקת. (הנגן יעצור אוטומטית ב-11:30 לפני שהמרצה עובר לדוגמאות מחדו"א).';
+  }
+  if (unitId === 'BRG-01-U1' && source === 'chilag') {
+    return 'דקות 00:00–12:00 בלבד (רשות): פרופ\' דוד צ\'ילג פותח את הקורס באלגברה ומציג את המעבר לשפה מתמטית מדויקת. הנגן יעצור אוטומטית ב-12:00.';
+  }
+  if (fallbackCleanedNote) {
+    return fallbackCleanedNote;
+  }
+  return `קטע ממוקד מתוך השיעור (דקות ${formatClipStartMMSS(clipStartSeconds)}–${formatSecondsMMSS(clipEndSeconds)}) בנושא: ${unitTitle}.`;
 }
 
 export function resolveUnitVideoTracks(
@@ -486,7 +553,7 @@ export function resolveUnitVideoTracks(
 
     const finalSegments = segments.length > 0 ? segments : fallbackSeg ? [fallbackSeg] : [];
     const leadSeg = finalSegments[0];
-    const clipStartSeconds = leadSeg?.clipStartSeconds ?? 0;
+    const clipStartSeconds = leadSeg?.clipStartSeconds ?? 1;
     const clipEndSeconds = leadSeg?.clipEndSeconds ?? 780;
     const clipDurationMinutes = leadSeg?.clipDurationMinutes ?? 13;
     const cleanedNote = cleanNoteText(res.note);
@@ -500,9 +567,14 @@ export function resolveUnitVideoTracks(
       instructor: cleanInstructorName(source, res.instructor || playlistMeta?.instructor),
       isPrimary: false, // Assigned cleanly after sorting below
       roleLabel: '',
-      pedagogicalNote:
-        cleanedNote ||
-        `קטע ממוקד מתוך השיעור (דקות ${formatSecondsMMSS(clipStartSeconds)}–${formatSecondsMMSS(clipEndSeconds)}) בנושא: ${unit.title}.`,
+      pedagogicalNote: getCustomPedagogicalNote(
+        unit.id,
+        source,
+        clipStartSeconds,
+        clipEndSeconds,
+        cleanedNote,
+        unit.title
+      ),
       clipStartSeconds,
       clipEndSeconds,
       clipDurationMinutes,
@@ -587,6 +659,13 @@ export function formatSecondsMMSS(totalSeconds: number): string {
     return `${hours}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+/**
+ * Display formatter for clip start timestamps (`1s` -> `00:00`, `720s` -> `12:00`).
+ */
+export function formatClipStartMMSS(clipStartSeconds: number): string {
+  return formatSecondsMMSS(getLogicalClipStart(clipStartSeconds));
 }
 
 export function parseMMSSInput(raw: string): number | null {
