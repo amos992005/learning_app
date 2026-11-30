@@ -1,3 +1,7 @@
+import {
+  getBarYehudaVideoId,
+  getDirectVideoId,
+} from '@/data/youtubePlaylistVideoIds';
 import type { EEAtomicUnit, EEModule, PlaylistMeta, UnitVideoResource } from '@/types/curriculum';
 
 export type VideoTrackKind = 'lecture' | 'recitation' | 'external';
@@ -6,6 +10,9 @@ export interface ResolvedVideoSegment {
   label: string;
   playlistIndex: number; // 0-based YouTube playlist index
   rawItem: string | number;
+  videoId: string; // Exact 11-character YouTube videoId
+  embedUrl: string; // https://www.youtube.com/embed/${videoId}?playsinline=1&rel=0
+  watchUrl: string; // https://www.youtube.com/watch?v=${videoId}&list=${playlistId}
 }
 
 export interface ResolvedVideoTrack {
@@ -25,13 +32,16 @@ export interface ResolvedVideoTrack {
 const LECTURE_SOURCES = new Set(['chilag', 'censor', 'bar_yehuda', 'dado']);
 const RECITATION_SOURCES = new Set(['malek', 'marmor', 'nabwani', 'livio']);
 
-const SOURCE_LABELS_HE: Record<string, { kind: VideoTrackKind; kindLabelHe: string; defaultInstructor: string }> = {
-  chilag: { kind: 'lecture', kindLabelHe: 'הרצאה', defaultInstructor: "פרופ' דוד צילג" },
-  malek: { kind: 'recitation', kindLabelHe: 'תרגול', defaultInstructor: 'אילנה מאלק' },
+const SOURCE_LABELS_HE: Record<
+  string,
+  { kind: VideoTrackKind; kindLabelHe: string; defaultInstructor: string }
+> = {
+  chilag: { kind: 'lecture', kindLabelHe: 'הרצאה', defaultInstructor: "פרופ' דוד צ'ילג" },
+  malek: { kind: 'recitation', kindLabelHe: 'תרגול', defaultInstructor: 'ד"ר עליזה מלק' },
   censor: { kind: 'lecture', kindLabelHe: 'הרצאה', defaultInstructor: "פרופ' אביב צנזור" },
-  marmor: { kind: 'recitation', kindLabelHe: 'תרגול', defaultInstructor: 'חן מרמור' },
+  marmor: { kind: 'recitation', kindLabelHe: 'תרגול', defaultInstructor: 'עופר מרמור' },
   bar_yehuda: { kind: 'lecture', kindLabelHe: 'הרצאה', defaultInstructor: "פרופ' ראובן בר-יהודה" },
-  nabwani: { kind: 'recitation', kindLabelHe: 'תרגול', defaultInstructor: 'נימר נבואני' },
+  nabwani: { kind: 'recitation', kindLabelHe: 'תרגול', defaultInstructor: "נג'יב נבוואני" },
   dado: { kind: 'lecture', kindLabelHe: "הרצאה (1מ')", defaultInstructor: "פרופ' שלמה דדו" },
   livio: { kind: 'recitation', kindLabelHe: 'השלמה / יסודות', defaultInstructor: "פרופ' מריו ליביו" },
   campus_il: { kind: 'external', kindLabelHe: 'קמפוס IL', defaultInstructor: 'הטכניון — קמפוס IL' },
@@ -63,18 +73,76 @@ function barYehudaUnitToIndex(chapter: number, sub: number): number {
   return Math.max(0, offset + (sub - 1));
 }
 
-function expandSegments(source: string, items: Array<number | string> = []): ResolvedVideoSegment[] {
+/**
+ * Build a clean direct single-video YouTube embed URL that prevents Error 153
+ * across desktop, mobile Safari/Chrome, and GitHub Pages (`github.io`).
+ * Never uses `listType=playlist`, `videoseries`, `origin=`, or `enablejsapi=1`.
+ */
+export function buildDirectEmbedUrl(videoId: string, startSeconds = 0): string {
+  const safeStart = Math.max(0, Math.floor(startSeconds || 0));
+  const base = `https://www.youtube.com/embed/${videoId}?playsinline=1&rel=0`;
+  return safeStart > 0 ? `${base}&start=${safeStart}` : base;
+}
+
+/**
+ * Build a direct YouTube watch URL pointing to the exact video within its playlist
+ * (and optional timestamp) so mobile & desktop open the exact lesson immediately.
+ */
+export function buildDirectWatchUrl(
+  videoId: string,
+  playlistId?: string,
+  startSeconds = 0
+): string {
+  const safeStart = Math.max(0, Math.floor(startSeconds || 0));
+  let url = `https://www.youtube.com/watch?v=${videoId}`;
+  if (playlistId) {
+    url += `&list=${playlistId}`;
+  }
+  if (safeStart > 0) {
+    url += `&t=${safeStart}s`;
+  }
+  return url;
+}
+
+function makeSegment(
+  label: string,
+  playlistIndex: number,
+  rawItem: string | number,
+  playlistId: string | undefined,
+  explicitVideoId?: string
+): ResolvedVideoSegment | null {
+  const videoId =
+    explicitVideoId || (playlistId ? getDirectVideoId(playlistId, playlistIndex) : undefined);
+  if (!videoId) return null;
+
+  return {
+    label,
+    playlistIndex,
+    rawItem,
+    videoId,
+    embedUrl: buildDirectEmbedUrl(videoId),
+    watchUrl: buildDirectWatchUrl(videoId, playlistId),
+  };
+}
+
+function expandSegments(
+  source: string,
+  playlistId: string | undefined,
+  items: Array<number | string> = []
+): ResolvedVideoSegment[] {
   const segments: ResolvedVideoSegment[] = [];
 
   for (const raw of items) {
     if (source === 'nabwani') {
       if (typeof raw === 'string' && raw.toLowerCase() === 'intro') {
-        segments.push({ label: 'מבוא (Intro)', playlistIndex: 0, rawItem: raw });
+        const seg = makeSegment('מבוא (Intro)', 0, raw, playlistId);
+        if (seg) segments.push(seg);
       } else {
         const n = Number(raw);
         if (!Number.isNaN(n)) {
           // Nabwani playlist has Intro at index 0, so Tutorial #n is at index n
-          segments.push({ label: `תרגול #${n}`, playlistIndex: Math.max(0, n), rawItem: raw });
+          const seg = makeSegment(`תרגול #${n}`, Math.max(0, n), raw, playlistId);
+          if (seg) segments.push(seg);
         }
       }
       continue;
@@ -90,11 +158,15 @@ function expandSegments(source: string, items: Array<number | string> = []): Res
         const s2 = Number(rangeMatch[4]);
         if (ch1 === ch2 && s2 >= s1) {
           for (let s = s1; s <= s2; s++) {
-            segments.push({
-              label: `יחידה ${ch1}.${s}`,
-              playlistIndex: barYehudaUnitToIndex(ch1, s),
-              rawItem: `${ch1}.${s}`,
-            });
+            const chapterKey = `${ch1}.${s}`;
+            const seg = makeSegment(
+              `יחידה ${chapterKey}`,
+              barYehudaUnitToIndex(ch1, s),
+              chapterKey,
+              playlistId,
+              getBarYehudaVideoId(chapterKey)
+            );
+            if (seg) segments.push(seg);
           }
           continue;
         }
@@ -103,20 +175,21 @@ function expandSegments(source: string, items: Array<number | string> = []): Res
       if (singleMatch) {
         const ch = Number(singleMatch[1]);
         const s = Number(singleMatch[2]);
-        segments.push({
-          label: `יחידה ${ch}.${s}`,
-          playlistIndex: barYehudaUnitToIndex(ch, s),
-          rawItem: str,
-        });
+        const chapterKey = `${ch}.${s}`;
+        const seg = makeSegment(
+          `יחידה ${chapterKey}`,
+          barYehudaUnitToIndex(ch, s),
+          str,
+          playlistId,
+          getBarYehudaVideoId(chapterKey)
+        );
+        if (seg) segments.push(seg);
         continue;
       }
       const num = Number(str);
       if (!Number.isNaN(num)) {
-        segments.push({
-          label: `הרצאה #${num}`,
-          playlistIndex: Math.max(0, num - 1),
-          rawItem: raw,
-        });
+        const seg = makeSegment(`הרצאה #${num}`, Math.max(0, num - 1), raw, playlistId);
+        if (seg) segments.push(seg);
       }
       continue;
     }
@@ -125,11 +198,13 @@ function expandSegments(source: string, items: Array<number | string> = []): Res
     const n = Number(raw);
     if (!Number.isNaN(n) && n >= 1) {
       const prefix = RECITATION_SOURCES.has(source) ? '#' : '#';
-      segments.push({
-        label: `${prefix}${String(n).padStart(2, '0')}`,
-        playlistIndex: n - 1,
-        rawItem: raw,
-      });
+      const seg = makeSegment(
+        `${prefix}${String(n).padStart(2, '0')}`,
+        n - 1,
+        raw,
+        playlistId
+      );
+      if (seg) segments.push(seg);
     }
   }
 
@@ -179,7 +254,9 @@ export function resolveUnitVideoTracks(
       playlistMeta?.url ||
       (playlistId ? `https://www.youtube.com/playlist?list=${playlistId}` : undefined);
 
-    const segments = expandSegments(source, res.items ?? []);
+    const segments = expandSegments(source, playlistId, res.items ?? []);
+    const fallbackSeg =
+      segments.length === 0 ? makeSegment('שיעור #01', 0, 1, playlistId) : null;
 
     tracks.push({
       id: `${source}-${idx}`,
@@ -191,16 +268,12 @@ export function resolveUnitVideoTracks(
       playlistId,
       playlistUrl,
       note: res.note,
-      segments:
-        segments.length > 0
-          ? segments
-          : [{ label: 'פלייליסט מלא', playlistIndex: 0, rawItem: 1 }],
+      segments: segments.length > 0 ? segments : fallbackSeg ? [fallbackSeg] : [],
     });
   }
 
   // Sort: primary lectures first, then recitations, then external Campus IL
   const order: Record<VideoTrackKind, number> = { lecture: 0, recitation: 1, external: 2 };
-  // Special case: PHYS-08 has Livio as primary
   return tracks.sort((a, b) => {
     if (moduleData?.id === 'PHYS-08') {
       if (a.source === 'livio') return -1;
@@ -210,6 +283,9 @@ export function resolveUnitVideoTracks(
   });
 }
 
+/** Alias exported for convenience & validation scripts */
+export const resolveVideoSources = resolveUnitVideoTracks;
+
 export interface DecodedVideoPointer {
   source: string;
   playlistId: string;
@@ -218,7 +294,7 @@ export interface DecodedVideoPointer {
 }
 
 /**
- * Encodes the currently active YouTube playlist track & item index into `ee_user_state.video_id`.
+ * Encodes the currently active YouTube track & segment into `ee_user_state.video_id`.
  */
 export function encodeVideoPointer(ptr: DecodedVideoPointer): string {
   return [ptr.source, ptr.playlistId, String(ptr.playlistIndex), ptr.ytVideoId ?? ''].join('|');
@@ -247,4 +323,15 @@ export function formatSecondsMMSS(totalSeconds: number): string {
     return `${hours}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+export function parseMMSSInput(raw: string): number | null {
+  const cleaned = raw.trim();
+  if (!cleaned) return null;
+  const parts = cleaned.split(':').map((p) => Number(p.trim()));
+  if (parts.some((n) => Number.isNaN(n) || n < 0)) return null;
+  if (parts.length === 1) return Math.floor(parts[0] * 60);
+  if (parts.length === 2) return Math.floor(parts[0] * 60 + parts[1]);
+  if (parts.length === 3) return Math.floor(parts[0] * 3600 + parts[1] * 60 + parts[2]);
+  return null;
 }

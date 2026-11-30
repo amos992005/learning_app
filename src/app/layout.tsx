@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: 'הכנה להנדסת חשמל · הטכניון — סמסטר א׳',
   description:
     'פלטפורמת למידה מסודרת ובהירה להכנה לסמסטר א׳ בפקולטה להנדסת חשמל בטכניון — שיעורי וידאו, הסברים מאפס, תרגול מדורג וסימולטור מבחנים.',
+  referrer: 'strict-origin-when-cross-origin',
   manifest: withBasePath('/manifest.webmanifest'),
   icons: {
     icon: [
