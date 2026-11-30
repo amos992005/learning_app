@@ -21,6 +21,7 @@ import { YouTubeSyncedPlayer } from '@/components/workspace/YouTubeSyncedPlayer'
 import { PracticeTab } from '@/components/workspace/PracticeTab';
 import { ResourcesNotesTab } from '@/components/workspace/ResourcesNotesTab';
 import { getCourseVisual, mapDbTabToWorkspaceTab } from '@/lib/ui/courseTheme';
+import { resolveUnitVideoTracks } from '@/lib/engine/videoResolver';
 import type { ActiveTab } from '@/types/curriculum';
 
 type WorkspaceTab = 'theory' | 'practice' | 'notes';
@@ -77,6 +78,22 @@ export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: U
       .filter((u) => u.module_id === unit.module_id)
       .sort((a, b) => a.order_index - b.order_index);
   }, [dataset.atomicUnits, unit]);
+
+  const primaryClipMinutes = useMemo(() => {
+    if (!unit) return 13;
+    const tracks = resolveUnitVideoTracks(
+      unit,
+      moduleData,
+      dataset.verifiedPlaylists,
+      siblingUnits
+    );
+    const primary = tracks.find((t) => t.isPrimary) ?? tracks[0];
+    return primary?.clipDurationMinutes || 13;
+  }, [unit, moduleData, dataset.verifiedPlaylists, siblingUnits]);
+
+  const readMinutes = 10;
+  const practiceMinutes = 10;
+  const totalLessonMinutes = readMinutes + primaryClipMinutes + practiceMinutes;
 
   const unitProg = unit ? progressMap[unit.id] : undefined;
   const isCompleted = unitProg?.status === 'completed';
@@ -198,10 +215,7 @@ export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: U
               <span className={`px-2.5 py-0.5 rounded-full font-semibold ${visual.badgeClass}`}>
                 {visual.shortHe}
               </span>
-              <span className="inline-flex items-center gap-1 text-slate-500">
-                <Clock className="w-3.5 h-3.5" />
-                כ-{unit.estimated_minutes} דקות
-              </span>
+              <span className="text-slate-500 font-medium">{moduleData.title_he}</span>
               {isCompleted && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
                   <CheckCircle2 className="w-3.5 h-3.5" />
@@ -243,6 +257,22 @@ export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: U
               <ArrowLeft className="w-4 h-4" />
             </button>
           </div>
+        </div>
+
+        {/* Clear Lesson Time Breakdown Bar */}
+        <div className="rounded-xl border border-slate-200 bg-[#F8FAFC] px-4 py-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-700">
+          <span className="inline-flex items-center gap-1.5 font-bold text-slate-900">
+            <Clock className="w-3.5 h-3.5 text-blue-700 shrink-0" />
+            <span>זמן משוער לשיעור כולו: ~{totalLessonMinutes} דק׳</span>
+          </span>
+          <span className="text-slate-400">·</span>
+          <span>📖 {readMinutes} דק׳ קריאת ההסבר</span>
+          <span className="text-slate-400">·</span>
+          <span className="font-semibold text-blue-800">
+            🎥 {primaryClipMinutes} דק׳ קטע וידאו ממוקד
+          </span>
+          <span className="text-slate-400">·</span>
+          <span>✏️ {practiceMinutes} דק׳ תרגול</span>
         </div>
 
         {/* Sibling Lessons Strip inside Current Chapter */}
@@ -323,6 +353,7 @@ export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: U
           <YouTubeSyncedPlayer
             unit={unit}
             moduleData={moduleData}
+            siblingUnits={siblingUnits}
             verifiedPlaylists={dataset.verifiedPlaylists}
             userState={userState}
             shouldResumeSavedPosition={isResumeQuery || userState.last_atomic_unit_id === unit.id}

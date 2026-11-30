@@ -6,11 +6,13 @@ import {
   Check,
   Clock,
   ExternalLink,
-  GraduationCap,
+  Film,
   Info,
+  Lightbulb,
   Play,
   RotateCcw,
-  Users,
+  Scissors,
+  Video,
 } from 'lucide-react';
 import {
   buildDirectEmbedUrl,
@@ -27,6 +29,7 @@ import type { EEAtomicUnit, EEModule, EEUserState, PlaylistMeta } from '@/types/
 interface YouTubeSyncedPlayerProps {
   unit: EEAtomicUnit;
   moduleData: EEModule | undefined;
+  siblingUnits?: EEAtomicUnit[];
   verifiedPlaylists: Record<string, PlaylistMeta>;
   userState: EEUserState;
   shouldResumeSavedPosition: boolean;
@@ -36,14 +39,15 @@ interface YouTubeSyncedPlayerProps {
 export function YouTubeSyncedPlayer({
   unit,
   moduleData,
+  siblingUnits,
   verifiedPlaylists,
   userState,
   shouldResumeSavedPosition,
   onSyncTimestamp,
 }: YouTubeSyncedPlayerProps) {
   const tracks = useMemo(
-    () => resolveUnitVideoTracks(unit, moduleData, verifiedPlaylists),
-    [unit, moduleData, verifiedPlaylists]
+    () => resolveUnitVideoTracks(unit, moduleData, verifiedPlaylists, siblingUnits),
+    [unit, moduleData, verifiedPlaylists, siblingUnits]
   );
 
   const playableTracks = useMemo(
@@ -69,7 +73,7 @@ export function YouTubeSyncedPlayer({
         return {
           trackIndex: matchedTrackIdx,
           segmentIndex: segIdx >= 0 ? segIdx : 0,
-          startSeconds:
+          savedSeconds:
             shouldResumeSavedPosition && isSameUnit
               ? Math.max(0, Math.floor(userState.video_timestamp_seconds || 0))
               : 0,
@@ -79,7 +83,7 @@ export function YouTubeSyncedPlayer({
     return {
       trackIndex: 0,
       segmentIndex: 0,
-      startSeconds:
+      savedSeconds:
         shouldResumeSavedPosition && isSameUnit
           ? Math.max(0, Math.floor(userState.video_timestamp_seconds || 0))
           : 0,
@@ -95,40 +99,72 @@ export function YouTubeSyncedPlayer({
 
   const [activeTrackIdx, setActiveTrackIdx] = useState<number>(initialSelection.trackIndex);
   const [activeSegmentIdx, setActiveSegmentIdx] = useState<number>(initialSelection.segmentIndex);
-  const [startSeconds, setStartSeconds] = useState<number>(initialSelection.startSeconds);
+  const [customStartSeconds, setCustomStartSeconds] = useState<number | null>(
+    initialSelection.savedSeconds > 0 ? initialSelection.savedSeconds : null
+  );
+  const [fullLectureMode, setFullLectureMode] = useState<boolean>(false);
   const [showBookmarkInput, setShowBookmarkInput] = useState<boolean>(false);
   const [bookmarkText, setBookmarkText] = useState<string>(
-    initialSelection.startSeconds > 0 ? formatSecondsMMSS(initialSelection.startSeconds) : ''
+    initialSelection.savedSeconds > 0 ? formatSecondsMMSS(initialSelection.savedSeconds) : ''
   );
   const [bookmarkSavedFlash, setBookmarkSavedFlash] = useState<boolean>(false);
 
   useEffect(() => {
     setActiveTrackIdx(initialSelection.trackIndex);
     setActiveSegmentIdx(initialSelection.segmentIndex);
-    setStartSeconds(initialSelection.startSeconds);
+    setCustomStartSeconds(
+      initialSelection.savedSeconds > 0 ? initialSelection.savedSeconds : null
+    );
+    setFullLectureMode(false);
     setBookmarkText(
-      initialSelection.startSeconds > 0 ? formatSecondsMMSS(initialSelection.startSeconds) : ''
+      initialSelection.savedSeconds > 0 ? formatSecondsMMSS(initialSelection.savedSeconds) : ''
     );
     setShowBookmarkInput(false);
   }, [
     unit.id,
     initialSelection.trackIndex,
     initialSelection.segmentIndex,
-    initialSelection.startSeconds,
+    initialSelection.savedSeconds,
   ]);
 
   const activeTrack: ResolvedVideoTrack | undefined = playableTracks[activeTrackIdx];
   const activeSegment = activeTrack?.segments[activeSegmentIdx] ?? activeTrack?.segments[0];
 
+  const effectiveStartSeconds = useMemo(() => {
+    if (!activeSegment) return 0;
+    if (customStartSeconds !== null && customStartSeconds >= 0) {
+      if (fullLectureMode) return customStartSeconds;
+      // In focused clip mode, only apply custom start if it lies cleanly inside the clip window
+      if (
+        customStartSeconds >= activeSegment.clipStartSeconds &&
+        customStartSeconds < activeSegment.clipEndSeconds - 15
+      ) {
+        return customStartSeconds;
+      }
+    }
+    return fullLectureMode ? 0 : activeSegment.clipStartSeconds;
+  }, [activeSegment, customStartSeconds, fullLectureMode]);
+
   const embedSrc = useMemo(() => {
     if (!activeSegment?.videoId) return '';
-    return buildDirectEmbedUrl(activeSegment.videoId, startSeconds);
-  }, [activeSegment?.videoId, startSeconds]);
+    if (fullLectureMode) {
+      return buildDirectEmbedUrl(activeSegment.videoId, effectiveStartSeconds);
+    }
+    return buildDirectEmbedUrl(
+      activeSegment.videoId,
+      effectiveStartSeconds,
+      activeSegment.clipEndSeconds
+    );
+  }, [activeSegment, effectiveStartSeconds, fullLectureMode]);
 
   const watchUrl = useMemo(() => {
     if (!activeSegment?.videoId) return activeTrack?.playlistUrl;
-    return buildDirectWatchUrl(activeSegment.videoId, activeTrack?.playlistId, startSeconds);
-  }, [activeSegment?.videoId, activeTrack?.playlistId, activeTrack?.playlistUrl, startSeconds]);
+    return buildDirectWatchUrl(
+      activeSegment.videoId,
+      activeTrack?.playlistId,
+      effectiveStartSeconds
+    );
+  }, [activeSegment?.videoId, activeTrack?.playlistId, activeTrack?.playlistUrl, effectiveStartSeconds]);
 
   const persistSelection = (track: ResolvedVideoTrack | undefined, segIdx: number, sec: number) => {
     const seg = track?.segments[segIdx] ?? track?.segments[0];
@@ -146,24 +182,32 @@ export function YouTubeSyncedPlayer({
     if (index === activeTrackIdx) return;
     setActiveTrackIdx(index);
     setActiveSegmentIdx(0);
-    setStartSeconds(0);
+    setCustomStartSeconds(null);
+    setFullLectureMode(false);
     setBookmarkText('');
-    persistSelection(playableTracks[index], 0, 0);
+    const nextTrack = playableTracks[index];
+    persistSelection(nextTrack, 0, nextTrack?.clipStartSeconds ?? 0);
   };
 
   const handleSelectSegment = (segIndex: number) => {
     if (segIndex === activeSegmentIdx) return;
     setActiveSegmentIdx(segIndex);
-    setStartSeconds(0);
+    setCustomStartSeconds(null);
+    setFullLectureMode(false);
     setBookmarkText('');
-    persistSelection(activeTrack, segIndex, 0);
+    const nextSeg = activeTrack?.segments[segIndex];
+    persistSelection(activeTrack, segIndex, nextSeg?.clipStartSeconds ?? 0);
   };
 
   const handleSaveManualBookmark = (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = parseMMSSInput(bookmarkText);
     if (parsed === null || !activeTrack || !activeSegment) return;
-    setStartSeconds(parsed);
+    setCustomStartSeconds(parsed);
+    // If the user bookmarked a time past the focused clip end, automatically switch to full lecture mode
+    if (parsed >= activeSegment.clipEndSeconds - 10) {
+      setFullLectureMode(true);
+    }
     persistSelection(activeTrack, activeSegmentIdx, parsed);
     setBookmarkSavedFlash(true);
     setShowBookmarkInput(false);
@@ -173,7 +217,10 @@ export function YouTubeSyncedPlayer({
   const handleResumeSavedSeek = () => {
     const saved = Math.max(0, Math.floor(userState.video_timestamp_seconds || 0));
     if (saved > 0) {
-      setStartSeconds(saved);
+      setCustomStartSeconds(saved);
+      if (activeSegment && saved >= activeSegment.clipEndSeconds - 10) {
+        setFullLectureMode(true);
+      }
     }
   };
 
@@ -183,12 +230,15 @@ export function YouTubeSyncedPlayer({
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
-      {/* Top Video Controls Bar */}
+      {/* Top Source Switcher & Direct YouTube Link */}
       <div className="p-4 border-b border-slate-200 bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-3">
-        {/* Track Switcher (Lecture / Recitation) */}
+        {/* Clearly Labeled Primary vs Optional Source Buttons */}
         <div className="flex flex-wrap items-center gap-2">
           {playableTracks.map((track, idx) => {
             const isSelected = idx === activeTrackIdx;
+            const optionalLabel =
+              track.kind === 'recitation' ? 'רשות / תרגול' : 'רשות / זווית נוספת';
+
             return (
               <button
                 key={track.id}
@@ -200,19 +250,27 @@ export function YouTubeSyncedPlayer({
                     : 'bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 hover:text-blue-800 hover:border-blue-200'
                 }`}
               >
-                {track.kind === 'lecture' ? (
-                  <GraduationCap className="w-4 h-4" />
+                {track.isPrimary ? (
+                  <>
+                    <Video className="w-4 h-4 shrink-0" />
+                    <span>
+                      קטע עיקרי ({track.clipDurationMinutes} דק׳) · {track.instructor}
+                    </span>
+                  </>
                 ) : (
-                  <Users className="w-4 h-4" />
+                  <>
+                    <Lightbulb className="w-4 h-4 shrink-0" />
+                    <span>
+                      {optionalLabel} · {track.instructor}
+                    </span>
+                  </>
                 )}
-                <span>{track.kindLabelHe}:</span>
-                <span className="font-medium">{track.instructor}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Direct YouTube Link + Bookmark Timestamp Controls */}
+        {/* Bookmark + Direct Watch in YouTube Button */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {activeSegment && (
             <button
@@ -224,14 +282,16 @@ export function YouTubeSyncedPlayer({
               {bookmarkSavedFlash ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-700" />
-                  <span className="text-emerald-800">נשמר ({formatSecondsMMSS(startSeconds)})</span>
+                  <span className="text-emerald-800">
+                    נשמר ({formatSecondsMMSS(effectiveStartSeconds)})
+                  </span>
                 </>
               ) : (
                 <>
                   <BookmarkCheck className="w-3.5 h-3.5 text-emerald-700" />
                   <span>
-                    {startSeconds > 0
-                      ? `עצרת ב-${formatSecondsMMSS(startSeconds)}`
+                    {customStartSeconds !== null && customStartSeconds > 0
+                      ? `עצרת ב-${formatSecondsMMSS(customStartSeconds)}`
                       : 'שמור דקת צפייה'}
                   </span>
                 </>
@@ -241,7 +301,7 @@ export function YouTubeSyncedPlayer({
 
           {userState.last_atomic_unit_id === unit.id &&
             userState.video_timestamp_seconds > 5 &&
-            startSeconds !== userState.video_timestamp_seconds && (
+            customStartSeconds !== userState.video_timestamp_seconds && (
               <button
                 type="button"
                 onClick={handleResumeSavedSeek}
@@ -266,7 +326,38 @@ export function YouTubeSyncedPlayer({
         </div>
       </div>
 
-      {/* Optional compact bookmark bar (zero JS API needed) */}
+      {/* Clear Student Guidance Banner: How to Watch Without Overwhelm */}
+      {activeTrack && activeSegment && (
+        <div className="px-4 py-2.5 bg-amber-50/70 border-b border-amber-200/80 text-xs text-slate-700 leading-relaxed flex items-start gap-2">
+          <Lightbulb className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+          {playableTracks.length >= 2 ? (
+            <p>
+              <strong className="text-slate-900">איך לצפות?</strong> אין צורך לצפות בשני הסרטונים
+              בשלמותם! הנגן חתוך אוטומטית רק ל-
+              <strong className="text-blue-900">
+                דקות {formatSecondsMMSS(activeSegment.clipStartSeconds)}–
+                {formatSecondsMMSS(activeSegment.clipEndSeconds)} (
+                {activeSegment.clipDurationMinutes} דק׳ בלבד)
+              </strong>{' '}
+              הרלוונטיות לשיעור זה. המקור השני הוא <strong className="text-slate-900">רשות</strong>{' '}
+              למי שרוצה הסבר נוסף או תרגול.
+            </p>
+          ) : (
+            <p>
+              <strong className="text-slate-900">צפייה ממוקדת:</strong> אין צורך לצפות בהרצאה שלמה —
+              הנגן חתוך אוטומטית רק ל-
+              <strong className="text-blue-900">
+                דקות {formatSecondsMMSS(activeSegment.clipStartSeconds)}–
+                {formatSecondsMMSS(activeSegment.clipEndSeconds)} (
+                {activeSegment.clipDurationMinutes} דק׳ בלבד)
+              </strong>{' '}
+              הרלוונטיות לשיעור זה.
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Optional compact bookmark bar */}
       {showBookmarkInput && (
         <form
           onSubmit={handleSaveManualBookmark}
@@ -274,7 +365,7 @@ export function YouTubeSyncedPlayer({
         >
           <Clock className="w-4 h-4 text-blue-700 shrink-0" />
           <label htmlFor="yt-bookmark-input" className="font-semibold text-slate-800">
-            באיזו דקה עצרת? (למשל 14:30):
+            באיזו דקה עצרת? (למשל 08:30):
           </label>
           <input
             id="yt-bookmark-input"
@@ -282,7 +373,7 @@ export function YouTubeSyncedPlayer({
             dir="ltr"
             value={bookmarkText}
             onChange={(e) => setBookmarkText(e.target.value)}
-            placeholder="14:30"
+            placeholder="08:30"
             className="w-24 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-blue-600/30"
           />
           <button
@@ -301,12 +392,12 @@ export function YouTubeSyncedPlayer({
         </form>
       )}
 
-      {/* Direct Single-Video YouTube Embed (100% Error-153 Proof) */}
+      {/* Direct Single-Video YouTube Embed (Focused Start..End Clip, 100% Error-153 Proof) */}
       {activeTrack && activeSegment && embedSrc && (
         <>
           <div className="relative aspect-video w-full bg-slate-900">
             <iframe
-              key={`${activeSegment.videoId}-${startSeconds}`}
+              key={`${activeSegment.videoId}-${effectiveStartSeconds}-${fullLectureMode ? 'full' : activeSegment.clipEndSeconds}`}
               src={embedSrc}
               title={`${activeTrack.instructor} — ${activeSegment.label}`}
               className="w-full h-full border-0"
@@ -316,33 +407,87 @@ export function YouTubeSyncedPlayer({
             />
           </div>
 
-          {/* Lecture Segment Picker & Note */}
+          {/* Focused Clip Window Box + Toggle Full Lecture + Segment Picker */}
           <div className="p-4 space-y-3 bg-[#F8FAFC] border-t border-slate-200">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-slate-600 ml-1">
-                שיעורים מומלצים בפלייליסט:
-              </span>
-              {activeTrack.segments.map((seg, idx) => (
-                <button
-                  key={`${activeTrack.id}-${seg.videoId}-${idx}`}
-                  type="button"
-                  onClick={() => handleSelectSegment(idx)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                    idx === activeSegmentIdx
-                      ? 'bg-blue-700 text-white shadow-xs'
-                      : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-blue-800'
-                  }`}
-                >
-                  <Play className="w-3 h-3 fill-current" />
-                  <span>{seg.label}</span>
-                </button>
-              ))}
+            {/* Exact Minutes Indicator + Full Lecture Toggle */}
+            <div className="rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-start gap-2 text-xs text-blue-950">
+                {fullLectureMode ? (
+                  <>
+                    <Film className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>מצב הרצאה מלאה ללא חיתוך</strong> — מנגן את ההרצאה השלמה של{' '}
+                      {activeTrack.instructor}.
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Scissors className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
+                    <span>
+                      <strong>
+                        קטע ממוקד לשיעור זה: דקות {formatSecondsMMSS(activeSegment.clipStartSeconds)}{' '}
+                        עד {formatSecondsMMSS(activeSegment.clipEndSeconds)} (
+                        {activeSegment.clipDurationMinutes} דק׳ צפייה
+                      </strong>{' '}
+                      — הנגן מתחיל ועוצר אוטומטית בקטע זה)
+                    </span>
+                  </>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setFullLectureMode((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-blue-100/70 text-blue-800 border border-blue-200 transition-colors shrink-0 cursor-pointer"
+              >
+                {fullLectureMode ? (
+                  <>
+                    <Scissors className="w-3.5 h-3.5" />
+                    <span>חזור לקטע הממוקד ({activeSegment.clipDurationMinutes} דק׳)</span>
+                  </>
+                ) : (
+                  <>
+                    <Film className="w-3.5 h-3.5" />
+                    <span>החלף להרצאה המלאה</span>
+                  </>
+                )}
+              </button>
             </div>
 
-            {activeTrack.note && (
-              <div className="rounded-xl border border-blue-200/80 bg-blue-50/60 px-3.5 py-2.5 text-xs text-slate-700 flex items-start gap-2">
+            {/* Segment Selector (when a track spans multiple videos) */}
+            {activeTrack.segments.length > 1 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-slate-600 ml-1">
+                  קטעים נוספים בפלייליסט:
+                </span>
+                {activeTrack.segments.map((seg, idx) => (
+                  <button
+                    key={`${activeTrack.id}-${seg.videoId}-${idx}`}
+                    type="button"
+                    onClick={() => handleSelectSegment(idx)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      idx === activeSegmentIdx
+                        ? 'bg-blue-700 text-white shadow-xs'
+                        : 'bg-white border border-slate-200 text-slate-700 hover:border-blue-300 hover:text-blue-800'
+                    }`}
+                  >
+                    <Play className="w-3 h-3 fill-current" />
+                    <span>
+                      {seg.label} ({seg.clipDurationMinutes} דק׳)
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Pedagogical Note */}
+            {activeTrack.pedagogicalNote && (
+              <div className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs text-slate-700 flex items-start gap-2">
                 <Info className="w-4 h-4 shrink-0 mt-0.5 text-blue-700" />
-                <span>{activeTrack.note}</span>
+                <span>
+                  <strong className="text-slate-900">{activeTrack.roleLabel}:</strong>{' '}
+                  {activeTrack.pedagogicalNote}
+                </span>
               </div>
             )}
           </div>
@@ -355,7 +500,7 @@ export function YouTubeSyncedPlayer({
           {externalTracks.map((ext) => (
             <div key={ext.id} className="flex flex-wrap items-center justify-between gap-3 w-full">
               <div className="text-xs text-slate-700">
-                <strong className="text-emerald-800">{ext.kindLabelHe}:</strong> {ext.instructor}
+                <strong className="text-emerald-800">{ext.roleLabel}:</strong> {ext.instructor}
                 {ext.weeks && ext.weeks.length > 0 && (
                   <span className="mr-2 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
                     שבועות {ext.weeks.join(', ')}
