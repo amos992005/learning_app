@@ -140,7 +140,12 @@ export async function fetchCurriculumAndLearner(
           .select('*')
           .order('module_id', { ascending: true })
           .order('order_index', { ascending: true }),
-        supabase.from('ee_exercises').select('*').order('tier', { ascending: true }),
+        supabase
+          .from('ee_exercises')
+          .select('*')
+          .order('atomic_unit_id', { ascending: true })
+          .order('tier', { ascending: true })
+          .order('id', { ascending: true }),
         supabase
           .from('ee_user_state')
           .select('*')

@@ -12,6 +12,7 @@ import {
   Lightbulb,
   Loader2,
   Save,
+  ShieldCheck,
   Sparkles,
   Trophy,
   XCircle,
@@ -91,35 +92,51 @@ export function PracticeTab({ unit, moduleData }: PracticeTabProps) {
     setDraftC(userState.draft_c_code ?? '');
   }, [userState.draft_answer_md, userState.draft_c_code]);
 
-  const { unitExercises, moduleExercises } = useMemo(() => {
-    const exact = dataset.exercises
+  // Strictly unit-scoped exercises ONLY (Zero Forward-Reference Guarantee)
+  const unitExercises = useMemo(() => {
+    return dataset.exercises
       .filter((e) => e.atomic_unit_id === unit.id)
-      .sort((a, b) => a.tier - b.tier);
-    const sibling = dataset.exercises
-      .filter((e) => e.module_id === moduleData.id && e.atomic_unit_id !== unit.id)
-      .sort((a, b) => a.tier - b.tier);
-    return { unitExercises: exact, moduleExercises: sibling };
-  }, [dataset.exercises, unit.id, moduleData.id]);
+      .sort((a, b) => a.tier - b.tier || a.id.localeCompare(b.id));
+  }, [dataset.exercises, unit.id]);
 
-  const allExercises = useMemo(
-    () => [...unitExercises, ...moduleExercises],
-    [unitExercises, moduleExercises]
-  );
+  // Reset ephemeral per-lesson practice state cleanly whenever switching to a different unit
+  useEffect(() => {
+    setExerciseAnswers({});
+    setSelectedMcq({});
+    setRevealedHints({});
+    setRevealedSolutions({});
+    setGradingExerciseId(null);
+    setGradeReports({});
+    setGradeErrors({});
+    const initialCodes: Record<string, string> = {};
+    for (const ex of unitExercises) {
+      if (ex.exercise_type === 'c_code') {
+        initialCodes[ex.id] =
+          userState.last_atomic_unit_id === unit.id && userState.draft_c_code?.trim()
+            ? userState.draft_c_code
+            : ex.starter_code ?? '';
+      }
+    }
+    setExerciseCodes(initialCodes);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [unit.id]);
 
   useEffect(() => {
     setExerciseCodes((prev) => {
+      let changed = false;
       const next = { ...prev };
-      for (const ex of allExercises) {
+      for (const ex of unitExercises) {
         if (ex.exercise_type === 'c_code' && next[ex.id] === undefined) {
           next[ex.id] =
             userState.last_atomic_unit_id === unit.id && userState.draft_c_code?.trim()
               ? userState.draft_c_code
               : ex.starter_code ?? '';
+          changed = true;
         }
       }
-      return next;
+      return changed ? next : prev;
     });
-  }, [allExercises, unit.id, userState.last_atomic_unit_id, userState.draft_c_code]);
+  }, [unitExercises, unit.id, userState.last_atomic_unit_id, userState.draft_c_code]);
 
   const scheduleDraftSave = (nextMd: string, nextC: string) => {
     if (draftTimerRef.current) {
@@ -250,7 +267,7 @@ export function PracticeTab({ unit, moduleData }: PracticeTabProps) {
     }
   };
 
-  const renderExerciseCard = (ex: EEExercise, isDirectUnit: boolean) => {
+  const renderExerciseCard = (ex: EEExercise) => {
     const levelInfo = LEVEL_INFO[ex.tier];
     const hintCount = revealedHints[ex.id] ?? 0;
     const isSolutionOpen = revealedSolutions[ex.id] ?? false;
@@ -271,18 +288,15 @@ export function PracticeTab({ unit, moduleData }: PracticeTabProps) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className={`px-3 py-0.5 rounded-full font-semibold ${levelInfo.badgeClass}`}>
-              רמה {ex.tier}
+              {levelInfo.title}
             </span>
-            {isDirectUnit ? (
-              <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-medium">
-                תרגיל לשיעור זה
-              </span>
-            ) : (
-              <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
-                תרגיל נוסף בפרק
-              </span>
-            )}
+            <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-medium">
+              תרגיל לשיעור זה
+            </span>
           </div>
+          <span dir="ltr" className="text-[11px] font-mono text-slate-400">
+            {ex.id}
+          </span>
         </div>
 
         <h4 className="font-bold text-lg text-slate-900">{ex.title}</h4>
@@ -639,6 +653,22 @@ export function PracticeTab({ unit, moduleData }: PracticeTabProps) {
 
   return (
     <div className="space-y-6">
+      {/* Focused-Lesson Reassurance Banner (Strictly Unit-Scoped, Zero Forward References) */}
+      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/75 px-5 py-4 shadow-xs flex items-start gap-3.5">
+        <div className="p-2 rounded-xl bg-white border border-emerald-200 text-emerald-700 shrink-0 mt-0.5">
+          <ShieldCheck className="w-5 h-5" />
+        </div>
+        <div className="space-y-1">
+          <h3 className="font-bold text-sm sm:text-base text-emerald-950">
+            תרגול ממוקד אך ורק לשיעור זה: {unit.title}
+          </h3>
+          <p className="text-xs sm:text-sm text-emerald-900/85 leading-relaxed">
+            כל התרגילים כאן ({unitExercises.length} תרגילים מדורגים — מרמת חימום ועד רמת מבחן)
+            מבוססים על החומר שנלמד עד כה בלבד, ללא נושאים מתקדמים משיעורים עתידיים.
+          </p>
+        </div>
+      </div>
+
       {/* 3-Level Progress Checklist */}
       <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -712,22 +742,21 @@ export function PracticeTab({ unit, moduleData }: PracticeTabProps) {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-bold text-lg text-slate-900">
-            תרגילים לתרגול עצמי ({allExercises.length})
+            תרגילים לתרגול עצמי בשיעור זה ({unitExercises.length})
           </h3>
         </div>
 
-        {allExercises.length === 0 ? (
+        {unitExercises.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center space-y-2 shadow-sm">
             <Sparkles className="w-6 h-6 text-blue-700 mx-auto" />
-            <h4 className="font-bold text-sm text-slate-900">דף טיוטה חופשי לפרק זה</h4>
+            <h4 className="font-bold text-sm text-slate-900">דף טיוטה חופשי לשיעור זה</h4>
             <p className="text-xs text-slate-600 max-w-xl mx-auto">
               השתמש בדף הטיוטה או בעורך הקוד למטה כדי לתרגל בעצמך שאלות מהתרגול והסיכומים.
             </p>
           </div>
         ) : (
           <div className="space-y-5">
-            {unitExercises.map((ex) => renderExerciseCard(ex, true))}
-            {moduleExercises.map((ex) => renderExerciseCard(ex, false))}
+            {unitExercises.map((ex) => renderExerciseCard(ex))}
           </div>
         )}
       </div>
@@ -800,7 +829,7 @@ export function PracticeTab({ unit, moduleData }: PracticeTabProps) {
           )}
         </div>
 
-        {(isCSCourse || !allExercises.some((e) => e.exercise_type === 'c_code')) && (
+        {(isCSCourse || !unitExercises.some((e) => e.exercise_type === 'c_code')) && (
           <div className="pt-3 border-t border-slate-100">
             <C99IdePanel
               code={draftC}

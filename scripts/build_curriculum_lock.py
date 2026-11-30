@@ -32,11 +32,12 @@ sys.path.insert(0, str(ROOT))
 
 from scripts.seed_data.courses_and_deps import COURSES, DEPENDENCIES, DRIVE_FOLDERS, PLAYLISTS
 from scripts.seed_data import bridge_and_algebra, calculus, cs_c, physics
-from scripts.seed_data.starter_exercises import DEFAULT_USER_STATE, STARTER_EXERCISES
-from scripts.seed_data.exercises_brg_alg import EXERCISES_BRG_ALG
-from scripts.seed_data.exercises_calc import EXERCISES_CALC
-from scripts.seed_data.exercises_cs import EXERCISES_CS
-from scripts.seed_data.exercises_phys import EXERCISES_PHYS
+from scripts.seed_data.starter_exercises import DEFAULT_USER_STATE
+from scripts.seed_data.unit_exercises_brg import UNIT_EXERCISES_BRG
+from scripts.seed_data.unit_exercises_alg import UNIT_EXERCISES_ALG
+from scripts.seed_data.unit_exercises_calc import UNIT_EXERCISES_CALC
+from scripts.seed_data.unit_exercises_cs import UNIT_EXERCISES_CS
+from scripts.seed_data.unit_exercises_phys import UNIT_EXERCISES_PHYS
 from scripts.seed_data.pedagogical_bridge import BRIDGE_REWRITES
 from scripts.seed_data.pedagogical_intros import INTRO_AND_VIDEO_REWRITES
 
@@ -148,29 +149,54 @@ def validate_and_toposort(courses, modules, deps, exercises):
         f"Sorted {len(topo_order)}/{len(modules)}; remaining: {set(module_ids) - set(topo_order)}"
     )
 
-    # 4. Exercises check + 100% 3-Tier coverage + strict C99 GCC compile/run verification
+    # 4. Exercises check + 100% 3-Tier PER-UNIT coverage (138 x 3 = 414) + strict C99 GCC compile/run verification
     ex_ids = set()
     gcc_path = shutil.which("gcc")
     c_verified = 0
     c_tests_passed = 0
     mod_tiers = defaultdict(set)
+    unit_tiers = defaultdict(list)
 
     for ex in exercises:
         eid = ex["id"]
         assert eid not in ex_ids, f"Duplicate exercise ID: {eid}"
         ex_ids.add(eid)
         assert ex["module_id"] in module_ids, f"Unknown module_id in {eid}"
-        if ex.get("atomic_unit_id"):
-            assert ex["atomic_unit_id"] in unit_ids, f"Unknown unit_id in {eid}"
-            assert unit_to_module[ex["atomic_unit_id"]] == ex["module_id"], (
-                f"Unit {ex['atomic_unit_id']} does not belong to {ex['module_id']}"
-            )
+        uid = ex.get("atomic_unit_id")
+        assert uid, f"Exercise {eid} is missing required atomic_unit_id!"
+        assert uid in unit_ids, f"Unknown unit_id in {eid}: {uid}"
+        assert unit_to_module[uid] == ex["module_id"], (
+            f"Unit {uid} does not belong to {ex['module_id']}"
+        )
         assert ex["tier"] in (1, 2, 3), f"Invalid tier in {eid}"
+        expected_id = f"EX-{uid}-T{ex['tier']}"
+        assert eid == expected_id, f"Non-deterministic exercise ID {eid} (expected {expected_id})"
         mod_tiers[ex["module_id"]].add(ex["tier"])
+        unit_tiers[uid].append(ex["tier"])
         assert ex["exercise_type"] in {"math_proof", "math_calc", "physics_problem", "c_code", "multiple_choice"}
         assert ex.get("prompt_md", "").strip(), f"Empty prompt_md in {eid}"
         assert ex.get("official_solution_md", "").strip(), f"Empty official_solution_md in {eid}"
+        assert ex.get("grading_rubric", "").strip(), f"Empty grading_rubric in {eid}"
         assert ex.get("hints_json") and len(ex["hints_json"]) >= 1, f"Missing hints_json in {eid}"
+
+        if ex["exercise_type"] == "multiple_choice":
+            opts = ex.get("options_json") or []
+            assert len(opts) >= 3, f"MC exercise {eid} must have >= 3 options"
+            correct_opts = [o for o in opts if o.get("is_correct") is True]
+            assert len(correct_opts) == 1, f"MC exercise {eid} must have exactly 1 correct option, got {len(correct_opts)}"
+
+        # Zero Forward-Reference Guard on BRG-01-U1 (propositions & truth tables ONLY)
+        if uid == "BRG-01-U1":
+            combined = " ".join([
+                ex.get("title", ""),
+                ex.get("prompt_md", ""),
+                ex.get("official_solution_md", ""),
+                " ".join(ex.get("hints_json") or []),
+            ])
+            for forbidden in ("כמת", "\\forall", "\\exists", "אינדוקציה"):
+                assert forbidden not in combined, (
+                    f"Forward-reference violation in {eid}: found {forbidden!r}"
+                )
 
         if ex["exercise_type"] == "c_code":
             assert ex.get("starter_code") and ex.get("reference_solution") and ex.get("test_cases_json"), (
@@ -215,6 +241,17 @@ def validate_and_toposort(courses, modules, deps, exercises):
                         c_tests_passed += 1
                 c_verified += 1
 
+    # Verify 100% EXACT 3-tier coverage on EVERY SINGLE ONE of the 138 atomic units!
+    bad_units = []
+    for uid in sorted(unit_ids):
+        tiers = sorted(unit_tiers[uid])
+        if tiers != [1, 2, 3]:
+            bad_units.append((uid, tiers))
+    assert not bad_units, f"Incomplete/duplicate per-unit 3-tier coverage: {bad_units[:15]}"
+    assert len(exercises) == len(unit_ids) * 3, (
+        f"Expected exactly {len(unit_ids) * 3} exercises (3 per unit), got {len(exercises)}"
+    )
+
     # Verify 100% Tier 1, 2, 3 coverage across all 42 modules
     missing_coverage = []
     for mid in sorted(module_ids):
@@ -222,7 +259,6 @@ def validate_and_toposort(courses, modules, deps, exercises):
         if missing:
             missing_coverage.append((mid, sorted(missing)))
     assert not missing_coverage, f"Incomplete 3-tier coverage: {missing_coverage}"
-    assert len(exercises) >= 126, f"Expected >= 126 exercises, got {len(exercises)}"
 
     # 5. Default user state check
     assert DEFAULT_USER_STATE["last_course_id"] in course_ids
@@ -363,10 +399,23 @@ def main() -> None:
                         u[field] = patch[field]
 
     mod_rank = {m["id"]: i for i, m in enumerate(all_modules)}
+    unit_rank = {
+        u["id"]: idx
+        for idx, u in enumerate(u for m in all_modules for u in m["units"])
+    }
 
     all_exercises = sorted(
-        STARTER_EXERCISES + EXERCISES_BRG_ALG + EXERCISES_CALC + EXERCISES_CS + EXERCISES_PHYS,
-        key=lambda ex: (mod_rank.get(ex["module_id"], 999), ex["tier"], ex["id"]),
+        UNIT_EXERCISES_BRG
+        + UNIT_EXERCISES_ALG
+        + UNIT_EXERCISES_CALC
+        + UNIT_EXERCISES_CS
+        + UNIT_EXERCISES_PHYS,
+        key=lambda ex: (
+            mod_rank.get(ex["module_id"], 999),
+            unit_rank.get(ex.get("atomic_unit_id", ""), 9999),
+            ex["tier"],
+            ex["id"],
+        ),
     )
 
     topo_order, total_units, c_verified, c_tests_passed = validate_and_toposort(
@@ -387,7 +436,7 @@ def main() -> None:
     data_dir.mkdir(parents=True, exist_ok=True)
 
     lock_payload = {
-        "schema_version": "1.5.0",
+        "schema_version": "1.6.0",
         "project": "Technion EE Prep OS",
         "generated_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "supabase_project_ref": "rkazsjjlhfshltfvywyz",
@@ -401,6 +450,8 @@ def main() -> None:
             "atomic_units_total": total_units,
             "starter_exercises_total": len(all_exercises),
             "exercises_total": len(all_exercises),
+            "exercises_per_unit": 3,
+            "unit_exercise_coverage_pct": 100,
             "c_code_exercises_total": c_verified,
             "c_code_test_cases_total": c_tests_passed,
             "tier_coverage_pct": 100,
