@@ -417,7 +417,7 @@ export function UnitWorkspace({ unitId, isResumeQuery: isResumeProp = false }: U
       {/* TAB 2: Graded Practice */}
       {activeTab === 'practice' && (
         <div className="max-w-4xl mx-auto">
-          <PracticeTab unit={unit} moduleData={moduleData} />
+          <PracticeTab key={unit.id} unit={unit} moduleData={moduleData} />
         </div>
       )}
 
